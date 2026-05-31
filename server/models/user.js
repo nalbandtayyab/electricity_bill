@@ -37,8 +37,15 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Prevent returning passwordHash in JSON
+// Prevent returning passwordHash in JSON/Object conversions
 userSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.passwordHash;
+    return ret;
+  }
+});
+
+userSchema.set('toObject', {
   transform: (doc, ret) => {
     delete ret.passwordHash;
     return ret;

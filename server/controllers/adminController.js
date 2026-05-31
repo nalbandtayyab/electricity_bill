@@ -18,7 +18,7 @@ const {
 // @access  Private/Admin
 const getUsers = async (req, res, next) => {
   try {
-    const users = await User.find({}).sort({ createdAt: -1 });
+    const users = await User.find({}).select('-passwordHash').sort({ createdAt: -1 });
     
     // Aggregate metadata per user
     const usersWithStats = await Promise.all(
@@ -154,7 +154,7 @@ const deleteUser = async (req, res, next) => {
 // @access  Private/Admin
 const getUserById = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findById(req.params.id).select('-passwordHash');
     if (!user) {
       return res.status(404).json({
         error: 'User not found',
