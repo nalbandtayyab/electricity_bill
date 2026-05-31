@@ -1,200 +1,191 @@
 import React, { useState } from 'react';
-import { X, User as UserIcon, Mail, Lock, Home, Shield, Loader2 } from 'lucide-react';
 import apiClient from '../api/client';
-import toast from 'react-hot-toast';
+import { X, Plus, Loader2, User as UserIcon, Mail, Lock, Home } from 'lucide-react';
 
 export const CreateUserModal = ({ isOpen, onClose, onSuccess }) => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [houseNumber, setHouseNumber] = useState('');
-  const [role, setRole] = useState('user');
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    houseNumber: '',
+    role: 'user'
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   if (!isOpen) return null;
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name || !email || !password) {
-      setError('Please fill in all required fields (Name, Email, Password).');
-      return;
-    }
-
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-
     setLoading(true);
     setError('');
 
     try {
-      await apiClient.post('/admin/users', {
-        name,
-        email,
-        password,
-        houseNumber,
-        role
+      await apiClient.post('/admin/users', formData);
+      setFormData({
+        name: '',
+        email: '',
+        password: '',
+        houseNumber: '',
+        role: 'user'
       });
-
-      toast.success(`User "${name}" registered successfully!`);
       onSuccess();
       onClose();
-      // Reset form
-      setName('');
-      setEmail('');
-      setPassword('');
-      setHouseNumber('');
-      setRole('user');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to create user account.');
+      setError(err.response?.data?.error || 'Failed to create user');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md bg-white dark:bg-dark-card border border-slate-200/50 dark:border-dark-border/50 rounded-2xl shadow-xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-meter-black/80 backdrop-blur-sm animate-fade-in">
+      <div 
+        className="glass-panel w-full max-w-md rounded-2xl border border-meter-border overflow-hidden shadow-[0_0_40px_rgba(0,0,0,0.5)] animate-slide-up"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-dark-border/30">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/10">
-              <Shield size={18} />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              Create New User Account
-            </h3>
-          </div>
+        <div className="px-6 py-4 border-b border-meter-border flex items-center justify-between relative overflow-hidden">
+          {/* Subtle green top border */}
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-meter-green to-transparent opacity-50" />
+          
+          <h3 className="font-orbitron font-bold text-lg text-white text-glow-green">
+            Create New User
+          </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-dark-hover transition-colors"
+            className="p-1 rounded-lg text-meter-text-dim hover:text-meter-text hover:bg-meter-surface transition-colors"
           >
-            <X size={18} />
+            <X size={20} />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
-          {error && (
-            <div className="p-3 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border border-red-200/30 rounded-xl animate-fade-in">
-              {error}
-            </div>
-          )}
+        {/* Content */}
+        <div className="p-6">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {error && (
+              <div className="p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl">
+                {error}
+              </div>
+            )}
 
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              Full Name *
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                required
-                placeholder="Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <UserIcon size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              Email Address *
-            </label>
-            <div className="relative">
-              <input
-                type="email"
-                required
-                placeholder="user@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <Mail size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-                House Number
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                Full Name *
               </label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="e.g. Unit 4"
-                  value={houseNumber}
-                  onChange={(e) => setHouseNumber(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
+                  name="name"
+                  required
+                  placeholder="John Doe"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="meter-input pl-10"
                 />
-                <Home size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+                <UserIcon size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-                Access Role
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                Email Address *
               </label>
               <div className="relative">
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-                >
-                  <option value="user">User</option>
-                  <option value="admin">Administrator</option>
-                </select>
-                <Shield size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="john@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="meter-input pl-10"
+                />
+                <Mail size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
               </div>
             </div>
-          </div>
 
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              Account Password *
-            </label>
-            <div className="relative">
-              <input
-                type="password"
-                required
-                placeholder="Min 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <Lock size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+            <div>
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                Password *
+              </label>
+              <div className="relative">
+                <input
+                  type="password"
+                  name="password"
+                  required
+                  placeholder="Min 6 characters"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="meter-input pl-10"
+                />
+                <Lock size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+              </div>
             </div>
-          </div>
 
-          <div className="mt-4 flex gap-2 justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-dark-border/50 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-dark-hover transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-md transition-all flex items-center gap-1.5"
-            >
-              {loading ? (
-                <>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                  House Info
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    name="houseNumber"
+                    placeholder="Optional"
+                    value={formData.houseNumber}
+                    onChange={handleChange}
+                    className="meter-input pl-10"
+                  />
+                  <Home size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                  Role *
+                </label>
+                <select
+                  name="role"
+                  value={formData.role}
+                  onChange={handleChange}
+                  className="meter-input appearance-none bg-meter-surface"
+                >
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-meter-border text-meter-text hover:bg-meter-surface transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="meter-btn-primary flex-1 flex items-center justify-center gap-1.5"
+              >
+                {loading ? (
                   <Loader2 size={16} className="animate-spin" />
-                  Creating...
-                </>
-              ) : (
-                'Create User'
-              )}
-            </button>
-          </div>
-        </form>
+                ) : (
+                  <Plus size={16} />
+                )}
+                Create User
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
 };
-export default CreateUserModal;

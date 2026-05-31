@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
-import { StatusBanner } from '../components/StatusBanner';
 import { MetricCard } from '../components/Cards';
-import { CircularProgress } from '../components/CircularProgress';
 import { AddReadingModal } from '../components/AddReadingModal';
 import { formatKwh } from '../utils/formatters';
 import {
@@ -15,7 +13,9 @@ import {
   Tooltip,
   ResponsiveContainer,
   ReferenceLine,
-  Legend
+  BarChart,
+  Bar,
+  Cell
 } from 'recharts';
 import { 
   Zap, 
@@ -25,30 +25,55 @@ import {
   ArrowRight, 
   TrendingUp, 
   TrendingDown, 
-  FileText,
   Loader2,
-  Settings
+  Activity
 } from 'lucide-react';
+
+// Tiny inline chart for top cards
+const Sparkline = ({ data, dataKey, color, id }) => (
+  <ResponsiveContainer width="100%" height="100%">
+    <AreaChart data={data} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
+      <defs>
+        <linearGradient id={`gradient-${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+          <stop offset="95%" stopColor={color} stopOpacity={0.0} />
+        </linearGradient>
+      </defs>
+      <Area 
+        type="monotone" 
+        dataKey={dataKey} 
+        stroke={color} 
+        strokeWidth={2} 
+        fillOpacity={1} 
+        fill={`url(#gradient-${id})`} 
+        isAnimationActive={true}
+      />
+    </AreaChart>
+  </ResponsiveContainer>
+);
 
 export const Dashboard = () => {
   const navigate = useNavigate();
   const [period, setPeriod] = useState(null);
   const [readings, setReadings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [error, setError] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenModal = () => setIsModalOpen(true);
+    window.addEventListener('open-log-reading-modal', handleOpenModal);
+    return () => window.removeEventListener('open-log-reading-modal', handleOpenModal);
+  }, []);
 
   const fetchDashboardData = async () => {
     try {
       setError('');
-      // 1. Fetch periods list
       const periodRes = await apiClient.get('/periods');
-      const activePeriod = periodRes.data[0]; // Most recent period is active
+      const activePeriod = periodRes.data[0];
 
       if (activePeriod) {
         setPeriod(activePeriod);
-        
-        // 2. Fetch readings + estimates
         const readingsRes = await apiClient.get(`/periods/${activePeriod._id}/readings`);
         setReadings(readingsRes.data);
       } else {
@@ -69,10 +94,10 @@ export const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-2">
-        <Loader2 size={32} className="animate-spin text-brand-500" />
-        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-          Loading dashboard...
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <Loader2 size={32} className="animate-spin text-meter-green" />
+        <span className="text-sm font-bold font-orbitron text-meter-text-dim tracking-wider uppercase">
+          Initializing Dashboard...
         </span>
       </div>
     );
@@ -80,35 +105,32 @@ export const Dashboard = () => {
 
   if (error) {
     return (
-      <div className="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-dark-border/50 text-center max-w-md mx-auto my-10">
-        <p className="text-red-500 font-medium">{error}</p>
-        <button
-          onClick={fetchDashboardData}
-          className="mt-4 px-4 py-2 text-xs font-bold text-white bg-brand-500 rounded-xl hover:bg-brand-600 transition-colors"
-        >
+      <div className="glass-panel p-6 rounded-2xl border border-meter-border text-center max-w-md mx-auto my-10">
+        <div className="w-16 h-16 rounded-2xl bg-meter-surface border border-meter-border text-meter-text-dim flex items-center justify-center mb-4 mx-auto">
+          <Activity size={28} />
+        </div>
+        <h3 className="text-lg font-bold font-orbitron text-white">Error Loading Data</h3>
+        <p className="text-sm text-meter-text-dim mt-2">{error}</p>
+        <button onClick={fetchDashboardData} className="mt-4 meter-btn-primary px-6 py-2">
           Retry
         </button>
       </div>
     );
   }
 
-  // Scenario: No period created yet
   if (!period) {
     return (
       <div className="max-w-md mx-auto text-center py-12 px-4 flex flex-col items-center animate-slide-up">
-        <div className="w-16 h-16 rounded-3xl bg-brand-50 text-brand-500 dark:bg-brand-500/10 flex items-center justify-center mb-4 border border-brand-100 dark:border-brand-500/20">
-          <Zap size={28} className="fill-current text-brand-500 animate-bounce" />
+        <div className="w-20 h-20 rounded-3xl bg-meter-green-muted text-meter-green flex items-center justify-center mb-6 border border-meter-green/20 glow-green">
+          <Zap size={36} className="animate-pulse" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-2xl font-bold font-orbitron text-white text-glow-green">
           No Tracking Active
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-[320px] leading-relaxed">
-          Initialize a new billing period by setting your start date, starting meter reading, and monthly subsidy kWh.
+        <p className="text-sm text-meter-text-dim mt-3 max-w-[320px] leading-relaxed">
+          Initialize a new billing period by setting your start date, starting meter reading, and monthly cap.
         </p>
-        <Link
-          to="/periods/new"
-          className="mt-6 px-6 py-3 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-lg hover:shadow-brand-500/25 transition-all flex items-center gap-1.5 active:scale-95"
-        >
+        <Link to="/periods/new" className="meter-btn-primary mt-8 flex items-center gap-2">
           Initialize First Period
           <ArrowRight size={16} />
         </Link>
@@ -116,12 +138,10 @@ export const Dashboard = () => {
     );
   }
 
-  // Active period variables
   const summary = period.summary || {};
   const totalDays = period.totalDays;
   const subsidyKwh = period.subsidyKwh;
   
-  // Find latest real reading to extract current daily usage rates and differences
   const realReadings = readings.filter(r => !r.isEstimated);
   const latestRealReading = realReadings[realReadings.length - 1] || {
     dayNumber: 0,
@@ -133,209 +153,290 @@ export const Dashboard = () => {
 
   const daysElapsed = Math.min(totalDays, latestRealReading.dayNumber);
   const daysRemaining = Math.max(0, totalDays - daysElapsed);
+  const currentDailyRate = summary.currentDailyRate || 0;
 
-  // Recharts chart helper formatting: map readings to chart points
-  const chartData = readings.map(r => ({
-    name: `Day ${r.dayNumber}`,
-    'Actual Used': r.isEstimated ? null : Number(r.totalUsed.toFixed(1)),
-    'Estimated Used': Number(r.totalUsed.toFixed(1)),
-    'Expected Allowance': Number(r.expectedByDay.toFixed(1))
+  // Chart Mappings
+  const sparklineData = readings.map(r => ({
+    day: r.dayNumber,
+    used: r.isEstimated ? 0 : r.totalUsed,
+    rate: r.totalUsed / Math.max(1, r.dayNumber),
+    remaining: Math.max(0, subsidyKwh - r.totalUsed)
   }));
 
-  // Setup trend indicators
-  const currentDailyRate = summary.currentDailyRate || 0;
-  const isSaving = currentDailyRate <= period.dailyAvg;
-  const rateTrend = {
-    value: `${Math.abs(((currentDailyRate - period.dailyAvg) / period.dailyAvg) * 100).toFixed(0)}%`,
-    direction: isSaving ? 'down' : 'up'
-  };
+  const mainChartData = readings.map(r => ({
+    name: `D${r.dayNumber}`,
+    actual: r.isEstimated ? null : Number(r.totalUsed.toFixed(1)),
+    estimated: Number(r.totalUsed.toFixed(1)),
+    expected: Number(r.expectedByDay.toFixed(1))
+  }));
+
+  // Bar Chart Data (Prediction)
+  const predictionData = [];
+  for (let i = 1; i <= totalDays; i += Math.ceil(totalDays/20)) {
+    let reading = readings.find(r => r.dayNumber === i) || readings[readings.length - 1];
+    predictionData.push({
+      day: `Day ${i}`,
+      val: (reading.totalUsed / Math.max(1, reading.dayNumber)) * totalDays,
+      isFuture: i > daysElapsed
+    });
+  }
+
+  // Mini-log data (last 4 days)
+  const recentLog = [...readings].reverse().slice(0, 4);
+
+  const isOverBudget = latestRealReading.totalUsed > latestRealReading.expectedByDay;
 
   return (
-    <div className="flex flex-col gap-6 animate-slide-up">
-      {/* Upper Grid: Status & Controls */}
-      <div className="flex flex-col md:flex-row gap-4 items-stretch justify-between">
-        <div className="flex-1">
-          <StatusBanner
-            status={summary.status}
-            summary={summary}
-            subsidyKwh={subsidyKwh}
-            totalUsed={latestRealReading.totalUsed}
-            difference={latestRealReading.difference}
-          />
-        </div>
-        
-        {/* Buttons Panel */}
-        <div className="flex md:flex-col justify-stretch gap-2.5 min-w-[200px]">
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="flex-1 px-5 py-3 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-lg hover:shadow-brand-500/25 active:scale-95 transition-all flex items-center justify-center gap-1.5"
-          >
-            <Plus size={16} />
-            Log Reading
-          </button>
-          
-          <Link
-            to={`/periods/${period._id}`}
-            className="flex-1 px-5 py-3 rounded-2xl text-sm font-bold border border-slate-200 dark:border-dark-border/50 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-hover transition-colors flex items-center justify-center gap-1.5"
-          >
-            <FileText size={16} />
-            View Log Table
-          </Link>
-        </div>
-      </div>
-
-      {/* Metrics Cards Grid */}
+    <div className="flex flex-col gap-6 animate-fade-in pb-10 max-w-7xl mx-auto">
+      
+      {/* Top 4 Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="kWh Used So Far"
+          title="Total KWh Used So Far"
           value={formatKwh(latestRealReading.totalUsed)}
           description={`baseline: ${period.startReading} kWh`}
           icon={Zap}
-        />
+        >
+          <Sparkline data={sparklineData} dataKey="used" color="#00ff88" id="used" />
+        </MetricCard>
         
         <MetricCard
-          title="kWh Remaining"
+          title="KWh Remaining"
           value={formatKwh(summary.kwhRemaining)}
           description={`monthly cap: ${subsidyKwh} kWh`}
           icon={Battery}
-        />
+        >
+          <Sparkline data={sparklineData} dataKey="remaining" color="#3b82f6" id="rem" />
+        </MetricCard>
 
         <MetricCard
           title="Current Daily Rate"
-          value={`${currentDailyRate.toFixed(2)} kWh/d`}
+          value={`${currentDailyRate.toFixed(2)} KWh/d`}
           description={`allowed average: ${period.dailyAvg.toFixed(2)} kWh/d`}
-          trend={latestRealReading.dayNumber > 0 ? rateTrend : null}
-          icon={isSaving ? TrendingDown : TrendingUp}
-        />
+          icon={TrendingDown}
+        >
+          <Sparkline data={sparklineData} dataKey="rate" color="#06b6d4" id="rate" />
+        </MetricCard>
 
-        <CircularProgress
-          value={daysElapsed}
-          max={totalDays}
-          title={`${daysRemaining} Days Left`}
-          subtitle={`Billing cycle ends on ${new Date(new Date(period.startDate).getTime() + (totalDays * 24 * 60 * 60 * 1000)).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}`}
-        />
+        <div className="glass-panel p-4 flex flex-col relative overflow-hidden rounded-2xl h-[120px] justify-center items-center">
+          <span className="absolute top-4 left-4 text-[11px] font-bold text-meter-text-dim">Days Left</span>
+          <div className="relative w-16 h-16 mt-2">
+            <svg className="w-full h-full transform -rotate-90">
+              <circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,0.05)" strokeWidth="6" fill="none" />
+              <circle 
+                cx="32" cy="32" r="28" 
+                stroke="#00ff88" strokeWidth="6" fill="none"
+                strokeDasharray="175.9"
+                strokeDashoffset={175.9 - (175.9 * (daysRemaining / totalDays))}
+                className="transition-all duration-1000 ease-out"
+                style={{ filter: 'drop-shadow(0 0 4px rgba(0,255,136,0.5))' }}
+              />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-[13px] font-bold text-white font-orbitron">{Math.round((daysRemaining/totalDays)*100)}%</span>
+            </div>
+          </div>
+          <span className="text-[11px] font-bold text-white mt-2 font-lcd tracking-wide">{daysRemaining} Days Left</span>
+        </div>
       </div>
 
-      {/* Chart Section */}
-      <div className="glass-panel p-5 md:p-6 rounded-3xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+      {/* Billing Period Usage Curve (Glowing Hero Panel) */}
+      <div className="glass-panel-neon-green rounded-2xl flex flex-col overflow-hidden relative group">
+        
+        <div className="p-5 md:p-6 pb-0 flex flex-col md:flex-row items-start justify-between relative z-10 gap-3">
           <div>
-            <h3 className="text-base md:text-lg font-bold text-slate-900 dark:text-white">
-              Billing Period Usage Curve
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Comparing your cumulative kWh against uniform allowance
-            </p>
+            <h3 className="text-lg font-bold font-orbitron text-white">Billing Period Usage Curve</h3>
+            <p className="text-xs text-meter-text-dim mt-0.5">Comparing your cumulative kWh against uniform allowance</p>
           </div>
           
-          <div className="text-right">
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-              EOM Projection
-            </span>
-            <span className={`text-sm md:text-base font-bold ${
-              summary.projectedTotal > subsidyKwh 
-                ? 'text-red-600 dark:text-red-400' 
-                : 'text-emerald-600 dark:text-emerald-400'
-            }`}>
-              {formatKwh(summary.projectedTotal)}
-            </span>
+          <div className="flex flex-wrap items-center gap-5 text-[12px] font-bold tracking-wider">
+             <div className="flex items-center gap-2">
+               <span className={`w-3 h-3 rounded-full ${isOverBudget ? 'bg-meter-red shadow-[0_0_8px_#ff4444]' : 'bg-meter-green shadow-[0_0_8px_#00ff88]'}`} />
+               <span>Actual Usage</span>
+             </div>
+             <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-transparent border border-dashed border-meter-green/70"></span> Estimated</div>
+             <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-meter-cyan shadow-[0_0_8px_#00e5ff]"></span> Expected</div>
+             
+             <div className="px-3 py-1.5 bg-meter-green/10 text-meter-green border border-meter-green/30 rounded-full font-bold text-[11px]">
+               {summary.status === 'success' ? '● On Track' : summary.status === 'warning' ? '● At Risk' : '● Over Budget'}
+             </div>
           </div>
         </div>
 
-        {/* Recharts AreaChart Container */}
-        <div className="w-full h-[280px] md:h-[350px]">
+        <div className="w-full h-[400px] mt-4 relative z-10 pr-2">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={chartData}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-            >
+            <AreaChart data={mainChartData} margin={{ top: 20, right: 30, left: 10, bottom: 20 }}>
               <defs>
-                <linearGradient id="colorActual" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.2}/>
-                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0}/>
+                <linearGradient id="curveActualGood" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#00ff88" stopOpacity={0.5}/>
+                  <stop offset="50%" stopColor="#00ff88" stopOpacity={0.15}/>
+                  <stop offset="100%" stopColor="#00ff88" stopOpacity={0.0}/>
                 </linearGradient>
-                <linearGradient id="colorEstimated" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.1}/>
-                  <stop offset="95%" stopColor="#94a3b8" stopOpacity={0.0}/>
+                <linearGradient id="curveActualWarning" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ff4444" stopOpacity={0.4}/>
+                  <stop offset="50%" stopColor="#ff4444" stopOpacity={0.12}/>
+                  <stop offset="100%" stopColor="#ff4444" stopOpacity={0.0}/>
+                </linearGradient>
+                <linearGradient id="curveEstimated" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#00ff88" stopOpacity={0.15}/>
+                  <stop offset="100%" stopColor="#00ff88" stopOpacity={0.0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-slate-200/50 dark:stroke-dark-border/40" />
+              
+              <CartesianGrid strokeDasharray="3 6" vertical={false} stroke="rgba(255,255,255,0.08)" />
+              
               <XAxis 
                 dataKey="name" 
                 tickLine={false} 
-                axisLine={false}
-                tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }}
+                axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
+                tick={{ fill: '#aaa', fontSize: 12, fontFamily: 'Share Tech Mono', fontWeight: 600 }}
+                minTickGap={30}
+                dy={8}
               />
               <YAxis 
                 tickLine={false} 
-                axisLine={false}
-                tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }}
+                axisLine={{ stroke: 'rgba(255,255,255,0.1)' }}
+                tick={{ fill: '#aaa', fontSize: 12, fontFamily: 'Share Tech Mono', fontWeight: 600 }}
+                label={{ value: 'kWh', angle: -90, position: 'insideLeft', fill: '#888', fontSize: 13, fontFamily: 'Share Tech Mono', dy: -10 }}
+                dx={-5}
               />
+              
               <Tooltip 
-                contentStyle={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '16px',
-                  boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)',
-                  color: '#1e293b'
-                }}
-                itemStyle={{ fontSize: 12, fontWeight: 600 }}
-                labelStyle={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 4 }}
+                contentStyle={{ backgroundColor: 'rgba(10, 14, 18, 0.95)', border: '1px solid #00ff88', borderRadius: '12px', color: '#fff', padding: '12px 16px', boxShadow: '0 0 20px rgba(0,255,136,0.2)' }}
+                itemStyle={{ fontFamily: 'Share Tech Mono', fontSize: 14, padding: '2px 0' }}
+                labelStyle={{ color: '#aaa', marginBottom: 8, fontSize: 13, fontWeight: 'bold' }}
+                cursor={{ stroke: 'rgba(0,255,136,0.3)', strokeWidth: 1, strokeDasharray: '4 4' }}
               />
-              <Legend 
-                verticalAlign="top" 
-                height={36} 
-                iconType="circle"
-                wrapperStyle={{ fontSize: 12, fontWeight: 600, color: '#64748b' }}
-              />
-              {/* Subsidy Cap reference line */}
+
               <ReferenceLine 
                 y={subsidyKwh} 
-                stroke="#ef4444" 
+                stroke="#ff4444" 
                 strokeWidth={1.5}
-                strokeDasharray="4 4"
-                label={{ value: `Cap: ${subsidyKwh} kWh`, fill: '#ef4444', fontSize: 10, fontWeight: 750, position: 'top' }}
+                strokeDasharray="6 4"
+                label={{ value: `⚡ Cap: ${subsidyKwh} kWh`, fill: '#ff6666', fontSize: 12, fontWeight: 'bold', position: 'top' }}
               />
-              {/* Expected allowance line */}
-              <Area
-                name="Expected Allowance"
-                type="monotone"
-                dataKey="Expected Allowance"
-                stroke="#fbbf24"
-                strokeWidth={1.5}
-                fill="none"
+
+              <Area type="monotone" dataKey="expected" stroke="#00e5ff" strokeWidth={2} fill="none" dot={false} strokeOpacity={0.8} style={{ filter: 'drop-shadow(0 0 5px rgba(0,229,255,0.4))' }} />
+              <Area type="monotone" dataKey="estimated" stroke="#00ff88" strokeWidth={2.5} fill="url(#curveEstimated)" dot={false} strokeDasharray="6 4" strokeOpacity={0.4} />
+              <Area 
+                type="monotone" 
+                dataKey="actual" 
+                stroke={isOverBudget ? '#ff4444' : '#00ff88'} 
+                strokeWidth={3.5} 
+                fill={isOverBudget ? 'url(#curveActualWarning)' : 'url(#curveActualGood)'} 
+                activeDot={{ r: 8, fill: isOverBudget ? '#ff4444' : '#00ff88', stroke: '#000', strokeWidth: 2 }} 
                 dot={false}
-              />
-              {/* Estimated projection line */}
-              <Area
-                name="Estimated Projection"
-                type="monotone"
-                dataKey="Estimated Used"
-                stroke="#94a3b8"
-                strokeWidth={1.5}
-                strokeDasharray="4 4"
-                fillOpacity={1}
-                fill="url(#colorEstimated)"
-                dot={false}
-              />
-              {/* Actual recorded readings line */}
-              <Area
-                name="Actual Usage"
-                type="monotone"
-                dataKey="Actual Used"
-                stroke="#0ea5e9"
-                strokeWidth={3}
-                fillOpacity={1}
-                fill="url(#colorActual)"
-                activeDot={{ r: 6, strokeWidth: 0 }}
-                connectNulls={false}
+                connectNulls={false} 
+                style={{ filter: `drop-shadow(0 0 8px ${isOverBudget ? 'rgba(255,68,68,0.9)' : 'rgba(0,255,136,0.9)'})` }}
               />
             </AreaChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Modal Add Reading Form */}
+      {/* Bottom Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        
+        {/* Detailed Daily Log Panel */}
+        <div className="glass-panel p-5 rounded-2xl">
+          <div className="flex justify-between items-end mb-5">
+            <div>
+              <h3 className="text-sm font-bold text-white font-orbitron">Detailed Daily Log (Animated)</h3>
+            </div>
+            <div className="flex gap-10 text-[10px] text-meter-text-dim uppercase tracking-wider font-bold">
+              <span>Day</span>
+              <span>KWh Used</span>
+              <span className="text-center w-24">Live-updating</span>
+              <span className="text-right w-24">Target allowance</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {recentLog.map((log, idx) => (
+              <div key={log.dayNumber} className="flex items-center justify-between py-2 border-b border-meter-border/30 group">
+                <span className="text-xs font-bold text-white w-10">Day {log.dayNumber}</span>
+                <div className="w-16 flex flex-col">
+                  <span className="text-[10px] text-meter-text-dim">KWh Used</span>
+                  <span className="text-sm font-bold text-white font-lcd">{log.totalUsed.toFixed(1)}</span>
+                </div>
+                
+                {/* Micro sparkline */}
+                <div className="w-24 h-6 opacity-50 group-hover:opacity-100 transition-opacity">
+                  <Sparkline 
+                    data={sparklineData.slice(Math.max(0, log.dayNumber-5), log.dayNumber)} 
+                    dataKey="used" 
+                    color="#00ff88" 
+                    id={`micro-${log.dayNumber}`} 
+                  />
+                </div>
+
+                {/* Progress Bar vs Target */}
+                <div className="w-32 flex flex-col items-end gap-1">
+                  <span className="text-[10px] font-bold text-meter-text-dim">{period.dailyAvg.toFixed(1)} kWh</span>
+                  <div className="w-full h-1.5 bg-meter-black rounded-full overflow-hidden border border-meter-border">
+                    <div 
+                      className={`h-full rounded-full ${log.totalUsed > period.dailyAvg * log.dayNumber ? 'bg-meter-red' : 'bg-meter-green'} shadow-[0_0_8px_currentColor]`}
+                      style={{ width: `${Math.min(100, (log.totalUsed / (period.dailyAvg * log.dayNumber)) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Usage Prediction Panel */}
+        <div className="glass-panel p-5 rounded-2xl">
+          <div className="flex justify-between items-start mb-2">
+            <div>
+              <h3 className="text-sm font-bold text-white font-orbitron">Usage Prediction</h3>
+              <span className="text-[10px] text-meter-text-dim uppercase tracking-wider font-bold mt-1 block">EOM PROJECTION</span>
+              <span className="text-2xl font-bold text-meter-cyan font-lcd tracking-wide mt-1 block">
+                {summary.projectedTotal ? summary.projectedTotal.toFixed(1) : '0.0'} KWh
+              </span>
+              <span className="text-[10px] text-meter-text-dim">Actual vs. Expected</span>
+            </div>
+            
+            <div className="text-right flex flex-col items-end">
+              <span className="text-[10px] text-meter-text-dim uppercase tracking-wider font-bold mb-1">Confidence Score</span>
+              <div className="w-24 h-1 bg-meter-green shadow-[0_0_8px_#00ff88] rounded-full"></div>
+            </div>
+          </div>
+
+          <div className="w-full h-[180px] mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={predictionData} margin={{ top: 10, right: 10, left: -10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 6" vertical={false} stroke="rgba(255,255,255,0.06)" />
+                <XAxis 
+                  dataKey="day" 
+                  tickLine={false} 
+                  axisLine={false}
+                  tick={{ fill: '#888', fontSize: 11, fontFamily: 'Share Tech Mono' }}
+                  interval={Math.max(0, Math.floor(predictionData.length / 5) - 1)}
+                />
+                <YAxis 
+                  tickLine={false} 
+                  axisLine={false}
+                  tick={{ fill: '#888', fontSize: 11, fontFamily: 'Share Tech Mono' }}
+                  width={40}
+                />
+                <Tooltip 
+                  cursor={{ fill: 'rgba(0,255,136,0.06)' }}
+                  contentStyle={{ backgroundColor: 'rgba(10, 14, 18, 0.95)', border: '1px solid #333', borderRadius: '8px', padding: '8px 12px' }}
+                  itemStyle={{ fontFamily: 'Share Tech Mono', fontSize: 13, color: '#fff' }}
+                  labelStyle={{ color: '#aaa', fontSize: 12, marginBottom: 4 }}
+                />
+                <Bar dataKey="val" radius={[3, 3, 0, 0]} maxBarSize={16} name="Projected kWh">
+                  {predictionData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.isFuture ? '#444444' : '#00ff88'} fillOpacity={entry.isFuture ? 0.6 : 1} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
       <AddReadingModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -345,4 +446,3 @@ export const Dashboard = () => {
     </div>
   );
 };
-export default Dashboard;

@@ -31,51 +31,57 @@ export const formatDate = (dateInput) => {
 };
 
 /**
- * Returns a CSS class name matching a specific status.
+ * Returns a CSS class name matching a specific status for the meter dark theme.
  */
 export const getStatusColors = (status) => {
   switch (status?.toUpperCase()) {
     case 'EXCEEDED':
       return {
-        bg: 'bg-red-50 dark:bg-red-950/20',
-        text: 'text-red-700 dark:text-red-400',
-        border: 'border-red-200 dark:border-red-900/35',
-        badge: 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
+        bg: 'bg-meter-red/10',
+        text: 'text-meter-red',
+        border: 'border-meter-red/30',
+        badge: 'bg-meter-red/20 text-meter-red border-meter-red/40',
+        glow: 'shadow-[0_0_15px_rgba(255,68,68,0.15)]'
       };
     case 'AT_RISK':
       return {
-        bg: 'bg-amber-50 dark:bg-amber-950/20',
-        text: 'text-amber-700 dark:text-amber-400',
-        border: 'border-amber-200 dark:border-amber-900/35',
-        badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
+        bg: 'bg-orange-500/10',
+        text: 'text-orange-400',
+        border: 'border-orange-500/30',
+        badge: 'bg-orange-500/20 text-orange-400 border-orange-500/40',
+        glow: 'shadow-[0_0_15px_rgba(249,115,22,0.15)]'
       };
     case 'RUNNING_HIGH':
       return {
-        bg: 'bg-orange-50 dark:bg-orange-950/20',
-        text: 'text-orange-700 dark:text-orange-400',
-        border: 'border-orange-200 dark:border-orange-900/35',
-        badge: 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300'
+        bg: 'bg-meter-amber/10',
+        text: 'text-meter-amber',
+        border: 'border-meter-amber/30',
+        badge: 'bg-meter-amber/20 text-meter-amber border-meter-amber/40',
+        glow: 'shadow-[0_0_15px_rgba(255,170,0,0.15)]'
       };
     case 'ON_TRACK':
       return {
-        bg: 'bg-emerald-50 dark:bg-emerald-950/20',
-        text: 'text-emerald-700 dark:text-emerald-400',
-        border: 'border-emerald-200 dark:border-emerald-900/35',
-        badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+        bg: 'bg-meter-green/5',
+        text: 'text-meter-green',
+        border: 'border-meter-green/20',
+        badge: 'bg-meter-green/20 text-meter-green border-meter-green/30',
+        glow: 'shadow-[0_0_15px_rgba(0,255,136,0.15)]'
       };
     case 'COMPLETED':
       return {
-        bg: 'bg-blue-50 dark:bg-blue-950/20',
-        text: 'text-blue-700 dark:text-blue-400',
-        border: 'border-blue-200 dark:border-blue-900/35',
-        badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'
+        bg: 'bg-meter-cyan/10',
+        text: 'text-meter-cyan',
+        border: 'border-meter-cyan/30',
+        badge: 'bg-meter-cyan/20 text-meter-cyan border-meter-cyan/40',
+        glow: 'shadow-[0_0_15px_rgba(0,229,255,0.15)]'
       };
     default:
       return {
-        bg: 'bg-slate-50 dark:bg-slate-900/20',
-        text: 'text-slate-700 dark:text-slate-400',
-        border: 'border-slate-200 dark:border-slate-900/35',
-        badge: 'bg-slate-100 text-slate-800 dark:bg-slate-900/50 dark:text-slate-300'
+        bg: 'bg-meter-surface',
+        text: 'text-meter-text',
+        border: 'border-meter-border',
+        badge: 'bg-meter-surface text-meter-text-dim border-meter-border',
+        glow: 'shadow-none'
       };
   }
 };

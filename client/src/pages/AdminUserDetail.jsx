@@ -283,9 +283,9 @@ export const AdminUserDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-2">
-        <Loader2 size={32} className="animate-spin text-brand-500" />
-        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <Loader2 size={32} className="animate-spin text-meter-green" />
+        <span className="text-sm font-bold font-orbitron text-meter-text-dim tracking-wider uppercase">
           Fetching account portfolio...
         </span>
       </div>
@@ -342,60 +342,64 @@ export const AdminUserDetail = () => {
       <div className="flex items-center justify-between">
         <Link
           to="/admin"
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-500 transition-colors uppercase tracking-wider"
+          className="flex items-center gap-1.5 text-xs font-bold text-meter-text-dim hover:text-meter-green transition-colors uppercase tracking-wider"
         >
           <ArrowLeft size={14} />
           Back to Directory
         </Link>
-        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider">
           User Operations Node
         </span>
       </div>
 
       {/* User Info Header Panel */}
-      <div className="glass-panel p-5 md:p-6 rounded-3xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-md">
-            <User size={26} />
+      <div className="glass-panel p-5 md:p-6 rounded-2xl border border-meter-border shadow-[0_0_20px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden">
+        {/* Subtle green top border accent */}
+        <div className="absolute top-0 left-0 right-0 h-[2px]"
+          style={{ background: 'linear-gradient(90deg, transparent, #00ff88, transparent)' }} />
+
+        <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap relative z-10">
+          <div className="w-14 h-14 rounded-2xl bg-meter-green-muted text-meter-green flex items-center justify-center shadow-md border border-meter-green/20 glow-green">
+            <User size={26} className="text-meter-green" />
           </div>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h2 className="text-lg md:text-xl font-bold font-orbitron text-white text-glow-green">
                 {user?.name}
               </h2>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+              <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider border ${
                 user?.role === 'admin' 
-                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400' 
-                  : 'bg-slate-100 text-slate-700 dark:bg-dark-hover dark:text-slate-400'
+                  ? 'bg-meter-cyan/10 text-meter-cyan border-meter-cyan/30' 
+                  : 'bg-meter-surface text-meter-text-dim border-meter-border'
               }`}>
                 {user?.role}
               </span>
             </div>
             
-            <div className="flex items-center gap-4 mt-1.5 flex-wrap">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                <Mail size={12} className="text-slate-400" />
+            <div className="flex items-center gap-4 mt-2 flex-wrap">
+              <span className="text-xs font-medium text-meter-text-dim flex items-center gap-1.5">
+                <Mail size={12} />
                 {user?.email}
               </span>
               {user?.houseNumber && (
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Home size={12} className="text-slate-400" />
+                <span className="text-xs font-medium text-meter-text-dim flex items-center gap-1.5">
+                  <Home size={12} />
                   House Unit: {user.houseNumber}
                 </span>
               )}
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                <Calendar size={12} className="text-slate-400" />
+              <span className="text-xs font-medium text-meter-text-dim flex items-center gap-1.5">
+                <Calendar size={12} />
                 Registered: {new Date(user?.createdAt).toLocaleDateString()}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col items-end flex-shrink-0 text-center sm:text-right">
-          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+        <div className="flex flex-col items-end flex-shrink-0 text-center sm:text-right relative z-10">
+          <span className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider">
             Total Cycles Active
           </span>
-          <strong className="text-2xl font-bold text-slate-800 dark:text-white mt-0.5">
+          <strong className="text-2xl font-bold font-lcd text-white mt-1">
             {periods.length}
           </strong>
         </div>
@@ -406,30 +410,30 @@ export const AdminUserDetail = () => {
         {/* Billing Periods List Section */}
         <div className="lg:col-span-2 flex flex-col gap-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <FileSpreadsheet size={18} className="text-slate-400" />
+            <h3 className="text-base font-bold font-orbitron text-white flex items-center gap-2">
+              <FileSpreadsheet size={18} className="text-meter-text-dim" />
               Billing Periods
             </h3>
             
             <button
               onClick={() => setIsAddingPeriod(!isAddingPeriod)}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-slate-800 dark:bg-dark-hover hover:bg-slate-700 dark:hover:bg-dark-hover/80 transition-colors flex items-center gap-1"
+              className="px-4 py-2 rounded-lg text-xs font-bold text-meter-text bg-meter-surface border border-meter-border hover:bg-meter-green hover:border-meter-green hover:text-meter-black transition-colors flex items-center gap-1.5"
             >
-              {isAddingPeriod ? <X size={13} /> : <Plus size={13} />}
+              {isAddingPeriod ? <X size={14} /> : <Plus size={14} />}
               {isAddingPeriod ? 'Cancel' : 'Initialize Period'}
             </button>
           </div>
 
           {/* Create Period Form (Collapsible) */}
           {isAddingPeriod && (
-            <div className="glass-panel p-5 rounded-3xl border border-brand-200/50 dark:border-brand-500/10 shadow-sm animate-slide-up">
-              <h4 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-1">
-                <PlusCircle size={14} className="text-brand-500" />
+            <div className="glass-panel p-5 rounded-2xl border border-meter-border shadow-sm animate-slide-up">
+              <h4 className="text-xs font-bold font-orbitron text-meter-green uppercase tracking-wider mb-4 flex items-center gap-1.5">
+                <PlusCircle size={14} />
                 Configure New Period Settings
               </h4>
 
               {periodError && (
-                <div className="mb-4 p-3 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border border-red-200/30 rounded-2xl">
+                <div className="mb-4 p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl">
                   {periodError}
                 </div>
               )}
@@ -437,7 +441,7 @@ export const AdminUserDetail = () => {
               <form onSubmit={handleCreatePeriod} className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
+                    <label className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                       Start Date
                     </label>
                     <input
@@ -445,12 +449,12 @@ export const AdminUserDetail = () => {
                       required
                       value={periodForm.startDate}
                       onChange={(e) => setPeriodForm(prev => ({ ...prev, startDate: e.target.value }))}
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-xs focus:outline-none focus:border-brand-500 dark:text-white"
+                      className="meter-input w-full"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
+                    <label className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                       Period Label
                     </label>
                     <input
@@ -458,14 +462,14 @@ export const AdminUserDetail = () => {
                       required
                       value={periodForm.label}
                       onChange={(e) => setPeriodForm(prev => ({ ...prev, label: e.target.value }))}
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-xs focus:outline-none focus:border-brand-500 dark:text-white"
+                      className="meter-input w-full"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
+                    <label className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                       Subsidy Cap (kWh)
                     </label>
                     <input
@@ -474,12 +478,12 @@ export const AdminUserDetail = () => {
                       min="1"
                       value={periodForm.subsidyKwh}
                       onChange={(e) => setPeriodForm(prev => ({ ...prev, subsidyKwh: e.target.value }))}
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-xs focus:outline-none focus:border-brand-500 dark:text-white"
+                      className="meter-input w-full font-lcd"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
+                    <label className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                       Total Cycle Days
                     </label>
                     <input
@@ -489,12 +493,12 @@ export const AdminUserDetail = () => {
                       max="31"
                       value={periodForm.totalDays}
                       onChange={(e) => setPeriodForm(prev => ({ ...prev, totalDays: e.target.value }))}
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-xs focus:outline-none focus:border-brand-500 dark:text-white"
+                      className="meter-input w-full"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
+                    <label className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                       Start Reading (kWh)
                     </label>
                     <input
@@ -504,14 +508,14 @@ export const AdminUserDetail = () => {
                       placeholder="e.g. 10420"
                       value={periodForm.startReading}
                       onChange={(e) => setPeriodForm(prev => ({ ...prev, startReading: e.target.value }))}
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-xs focus:outline-none focus:border-brand-500 dark:text-white"
+                      className="meter-input w-full font-lcd"
                     />
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-md transition-all flex items-center justify-center gap-1.5"
+                  className="meter-btn-primary w-full flex items-center justify-center gap-1.5 mt-2"
                 >
                   <Plus size={14} />
                   Initialize Period
@@ -522,10 +526,10 @@ export const AdminUserDetail = () => {
 
           {/* Periods Cards List */}
           {periods.length === 0 ? (
-            <div className="glass-panel p-8 rounded-3xl text-center border border-slate-200/50 dark:border-dark-border/50 text-slate-400 dark:text-slate-500">
-              <Activity size={24} className="mx-auto mb-2 opacity-55" />
-              <p className="text-sm font-semibold">No active billing periods initialized for this user.</p>
-              <p className="text-xs mt-1">Configure period baseline metrics to log meter readings.</p>
+            <div className="glass-panel p-8 rounded-2xl text-center border border-meter-border text-meter-text-dim">
+              <Activity size={24} className="mx-auto mb-3 opacity-50" />
+              <p className="text-sm font-bold font-orbitron text-white">No active billing periods initialized</p>
+              <p className="text-xs mt-2 text-meter-text-dim">Configure period baseline metrics to log meter readings.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -536,54 +540,59 @@ export const AdminUserDetail = () => {
                 return (
                   <div
                     key={p._id}
-                    className={`glass-panel p-5 rounded-3xl border transition-all flex flex-col justify-between gap-4 cursor-pointer hover:shadow-sm ${
+                    className={`glass-panel p-5 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-4 cursor-pointer relative overflow-hidden group ${
                       isSelected 
-                        ? 'border-brand-500 ring-1 ring-brand-500 shadow-sm' 
-                        : 'border-slate-200/50 dark:border-dark-border/50'
+                        ? 'border-meter-green shadow-[0_0_15px_rgba(0,255,136,0.15)] bg-meter-green/5' 
+                        : 'border-meter-border hover:border-meter-green/30 hover:shadow-[0_0_15px_rgba(0,255,136,0.05)]'
                     }`}
                     onClick={() => setSelectedPeriod(isSelected ? null : p)}
                   >
+                    {/* Hover green border top */}
+                    {!isSelected && (
+                      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-green/0 to-transparent group-hover:via-meter-green/50 transition-all duration-500" />
+                    )}
+
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <strong className="text-sm font-bold text-slate-800 dark:text-white block">
+                        <strong className={`text-sm font-bold font-orbitron block transition-colors ${isSelected ? 'text-meter-green text-glow-green' : 'text-white'}`}>
                           {p.label}
                         </strong>
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${statusColors.badge}`}>
+                        <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full border uppercase tracking-wider ${statusColors.badge}`}>
                           {p.summary?.status}
                         </span>
                       </div>
                       
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 block mt-1">
+                      <span className="text-[10px] text-meter-text-dim block mt-1.5 uppercase tracking-wider">
                         Started: {formatDate(p.startDate)} ({p.totalDays} Days)
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-center">
-                      <div className="p-2 bg-slate-50/50 dark:bg-dark-hover/40 border border-slate-100/50 dark:border-dark-border/20 rounded-xl">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">
+                    <div className="grid grid-cols-2 gap-3 text-center">
+                      <div className="p-2.5 bg-meter-surface border border-meter-border/50 rounded-xl">
+                        <span className="text-[9px] font-bold text-meter-text-dim uppercase tracking-wider block">
                           Allowance
                         </span>
-                        <strong className="text-xs font-bold text-slate-700 dark:text-slate-200 block mt-0.5">
-                          {p.subsidyKwh} kWh
+                        <strong className="text-xs font-bold text-white font-lcd tracking-wide block mt-1">
+                          {p.subsidyKwh}
                         </strong>
                       </div>
 
-                      <div className="p-2 bg-slate-50/50 dark:bg-dark-hover/40 border border-slate-100/50 dark:border-dark-border/20 rounded-xl">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">
+                      <div className="p-2.5 bg-meter-surface border border-meter-border/50 rounded-xl">
+                        <span className="text-[9px] font-bold text-meter-text-dim uppercase tracking-wider block">
                           Projected EOM
                         </span>
-                        <strong className={`text-xs font-bold block mt-0.5 ${
+                        <strong className={`text-xs font-bold font-lcd tracking-wide block mt-1 ${
                           p.summary?.projectedTotal > p.subsidyKwh
-                            ? 'text-red-500 dark:text-red-400'
-                            : 'text-emerald-500 dark:text-emerald-400'
+                            ? 'text-meter-red'
+                            : 'text-meter-green'
                         }`}>
-                          {p.summary?.projectedTotal != null ? p.summary.projectedTotal.toFixed(1) : '0.0'} kWh
+                          {p.summary?.projectedTotal != null ? p.summary.projectedTotal.toFixed(1) : '0.0'}
                         </strong>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-slate-100 dark:border-dark-border/20 pt-3">
-                      <span className="text-[10px] font-bold text-brand-500">
+                    <div className="flex items-center justify-between border-t border-meter-border/50 pt-3">
+                      <span className={`text-[10px] font-bold uppercase tracking-wider ${isSelected ? 'text-meter-green' : 'text-meter-text-dim group-hover:text-white transition-colors'}`}>
                         {isSelected ? 'Currently Selected' : 'Click to Manage'}
                       </span>
 
@@ -592,10 +601,10 @@ export const AdminUserDetail = () => {
                           e.stopPropagation();
                           handleDeletePeriod(p._id, p.label);
                         }}
-                        className="p-1.5 rounded-lg border border-slate-200 dark:border-dark-border/50 text-slate-400 hover:text-red-500 hover:border-red-200 transition-colors"
+                        className="p-1.5 rounded-lg border border-transparent text-meter-text-dim hover:text-meter-red hover:bg-red-950/30 hover:border-red-900/40 transition-all"
                         title="Delete Period & Readings"
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={14} />
                       </button>
                     </div>
                   </div>
@@ -607,71 +616,71 @@ export const AdminUserDetail = () => {
 
         {/* Selected Period Stats Overview Sidebar */}
         <div className="lg:col-span-1">
-          <div className="glass-panel p-5 rounded-3xl border border-slate-200/50 dark:border-dark-border/50 flex flex-col gap-4 shadow-sm">
-            <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 dark:border-dark-border/20 pb-3">
-              <Zap size={14} className="text-amber-500 animate-pulse" />
+          <div className="glass-panel p-5 rounded-2xl border border-meter-border flex flex-col gap-4 shadow-sm relative overflow-hidden group">
+            <h3 className="text-xs font-bold text-meter-text-dim uppercase tracking-wider flex items-center gap-1.5 border-b border-meter-border pb-3 relative z-10">
+              <Zap size={14} className="text-meter-amber animate-pulse" />
               Projections Summary
             </h3>
 
             {!selectedPeriod ? (
-              <div className="py-6 text-center text-slate-400 dark:text-slate-500">
-                <Info size={18} className="mx-auto mb-1.5 text-slate-300 dark:text-slate-600" />
-                <p className="text-xs font-medium leading-normal">
+              <div className="py-6 text-center text-meter-text-dim relative z-10">
+                <Info size={18} className="mx-auto mb-2 opacity-50" />
+                <p className="text-xs font-medium leading-relaxed">
                   Select a billing period on the left to see projections and manage daily logs.
                 </p>
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-4 relative z-10">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block">
                     Active Period
                   </span>
-                  <strong className="text-base font-bold text-slate-800 dark:text-white block mt-0.5">
+                  <strong className="text-base font-bold font-orbitron text-white text-glow-green block mt-1">
                     {selectedPeriod.label}
                   </strong>
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-semibold text-slate-500 dark:text-slate-400">Total Consumption</span>
-                    <strong className="font-bold text-slate-800 dark:text-white">
-                      {selectedPeriod.summary?.totalUsed != null ? selectedPeriod.summary.totalUsed.toFixed(1) : '0.0'} kWh
+                    <span className="font-bold text-meter-text-dim">Total Consumption</span>
+                    <strong className="font-bold font-lcd tracking-wide text-white">
+                      {selectedPeriod.summary?.totalUsed != null ? selectedPeriod.summary.totalUsed.toFixed(1) : '0.0'}
                     </strong>
                   </div>
 
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-semibold text-slate-500 dark:text-slate-400">Average Consumption</span>
-                    <strong className="font-bold text-slate-800 dark:text-white">
-                      {selectedPeriod.summary?.actualDailyAvg != null ? selectedPeriod.summary.actualDailyAvg.toFixed(2) : '0.00'} kWh/day
+                    <span className="font-bold text-meter-text-dim">Average Consumption</span>
+                    <strong className="font-bold font-lcd tracking-wide text-white">
+                      {selectedPeriod.summary?.actualDailyAvg != null ? selectedPeriod.summary.actualDailyAvg.toFixed(2) : '0.00'}
                     </strong>
                   </div>
 
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-semibold text-slate-500 dark:text-slate-400">Daily Cap Allowance</span>
-                    <strong className="font-bold text-slate-800 dark:text-white text-brand-500">
-                      {selectedPeriod.dailyAvg != null ? selectedPeriod.dailyAvg.toFixed(2) : '0.00'} kWh/day
+                    <span className="font-bold text-meter-text-dim">Daily Cap Allowance</span>
+                    <strong className="font-bold font-lcd tracking-wide text-meter-green">
+                      {selectedPeriod.dailyAvg != null ? selectedPeriod.dailyAvg.toFixed(2) : '0.00'}
                     </strong>
                   </div>
 
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-semibold text-slate-500 dark:text-slate-400">Days Logged</span>
-                    <strong className="font-bold text-slate-800 dark:text-white">
+                    <span className="font-bold text-meter-text-dim">Days Logged</span>
+                    <strong className="font-bold font-lcd tracking-wide text-white">
                       {selectedPeriod.summary?.daysLogged} / {selectedPeriod.totalDays}
                     </strong>
                   </div>
                 </div>
 
                 {/* Progress bar */}
-                <div className="mt-2 border-t border-slate-100 dark:border-dark-border/20 pt-3">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase mb-1">
-                    <span className="text-slate-400">Cycle Progress</span>
-                    <span className="text-slate-500 dark:text-slate-300">
+                <div className="mt-3 border-t border-meter-border pt-4">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase mb-2">
+                    <span className="text-meter-text-dim">Cycle Progress</span>
+                    <span className="text-white font-lcd tracking-wider">
                       {Math.round((selectedPeriod.summary?.daysLogged / selectedPeriod.totalDays) * 100)}%
                     </span>
                   </div>
-                  <div className="w-full bg-slate-100 dark:bg-dark-hover h-2 rounded-full overflow-hidden">
+                  <div className="w-full bg-meter-surface h-2.5 rounded-full overflow-hidden border border-meter-border/50">
                     <div 
-                      className="bg-brand-500 h-full rounded-full transition-all duration-500"
+                      className="bg-meter-green h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(0,255,136,0.5)]"
                       style={{ width: `${Math.min((selectedPeriod.summary?.daysLogged / selectedPeriod.totalDays) * 100, 100)}%` }}
                     />
                   </div>
@@ -684,22 +693,22 @@ export const AdminUserDetail = () => {
 
       {/* Selected Period Readings Log Panel */}
       {selectedPeriod && (
-        <div className="glass-panel rounded-3xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm overflow-hidden flex flex-col animate-slide-up">
-          <div className="p-4 md:p-5 border-b border-slate-100 dark:border-dark-border/30 flex items-center justify-between flex-wrap gap-4">
+        <div className="glass-panel rounded-2xl border border-meter-border shadow-[0_0_30px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col animate-slide-up">
+          <div className="p-4 md:p-5 border-b border-meter-border/50 flex items-center justify-between flex-wrap gap-4 bg-meter-surface">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <h3 className="text-base font-bold font-orbitron text-white text-glow-green flex items-center gap-2">
                 Daily Readings Log for {selectedPeriod.label}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-meter-text-dim mt-1">
                 Italicized rows denote auto-estimated gap calculations.
               </p>
             </div>
 
             {/* Inline Add Meter Reading Form */}
             <form onSubmit={handleAddReading} className="flex items-end gap-3 flex-wrap sm:flex-nowrap">
-              <div className="flex gap-2.5 flex-wrap sm:flex-nowrap">
+              <div className="flex gap-3 flex-wrap sm:flex-nowrap">
                 <div>
-                  <label className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">
+                  <label className="text-[9px] font-bold text-meter-text-dim uppercase tracking-wider block mb-1">
                     Reading Date
                   </label>
                   <input
@@ -707,12 +716,12 @@ export const AdminUserDetail = () => {
                     required
                     value={readingForm.date}
                     onChange={(e) => setReadingForm(prev => ({ ...prev, date: e.target.value }))}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-xs focus:outline-none focus:border-brand-500 dark:text-white"
+                    className="meter-input py-1.5"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">
+                  <label className="text-[9px] font-bold text-meter-text-dim uppercase tracking-wider block mb-1">
                     Meter Reading (kWh)
                   </label>
                   <input
@@ -722,16 +731,16 @@ export const AdminUserDetail = () => {
                     placeholder="e.g. 10450.2"
                     value={readingForm.meterReading}
                     onChange={(e) => setReadingForm(prev => ({ ...prev, meterReading: e.target.value }))}
-                    className="px-3 py-1.5 w-36 rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-xs focus:outline-none focus:border-brand-500 dark:text-white"
+                    className="meter-input py-1.5 w-36 font-lcd"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-md transition-all flex items-center gap-1 select-none"
+                className="meter-btn-primary py-1.5 flex items-center gap-1.5"
               >
-                <Plus size={13} />
+                <Plus size={14} />
                 Submit Log
               </button>
             </form>
@@ -739,29 +748,29 @@ export const AdminUserDetail = () => {
 
           {/* Reading Form Error */}
           {readingError && (
-            <div className="mx-4 md:mx-5 mt-4 p-3 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border border-red-200/30 rounded-2xl">
+            <div className="mx-4 md:mx-5 mt-4 p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl">
               {readingError}
             </div>
           )}
 
           {readingsLoading ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-2">
-              <Loader2 size={24} className="animate-spin text-brand-500" />
-              <span className="text-xs text-slate-400">Loading period readings...</span>
+            <div className="py-12 flex flex-col items-center justify-center gap-3">
+              <Loader2 size={28} className="animate-spin text-meter-green" />
+              <span className="text-xs text-meter-text-dim uppercase tracking-wider font-bold">Loading period readings...</span>
             </div>
           ) : (
             <div className="flex flex-col">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px] text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50/50 dark:bg-dark-hover/30 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-dark-border/20">
-                      <th className="py-3 px-5 text-center">Day #</th>
-                      <th className="py-3 px-5">Date</th>
-                      <th className="py-3 px-5 text-right">Expected (kWh)</th>
-                      <th className="py-3 px-5 text-right">Meter Value (kWh)</th>
-                      <th className="py-3 px-5 text-right">Total Used</th>
-                      <th className="py-3 px-5 text-right">Difference</th>
-                      <th className="py-3 px-5 text-center">Source / Action</th>
+                    <tr className="bg-meter-dark/50 text-[11px] font-bold text-meter-text-dim uppercase tracking-wider border-b border-meter-border">
+                      <th className="py-4 px-5 text-center">Day #</th>
+                      <th className="py-4 px-5">Date</th>
+                      <th className="py-4 px-5 text-right">Expected (kWh)</th>
+                      <th className="py-4 px-5 text-right">Meter Value (kWh)</th>
+                      <th className="py-4 px-5 text-right">Total Used</th>
+                      <th className="py-4 px-5 text-right">Difference</th>
+                      <th className="py-4 px-5 text-center">Source / Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -771,50 +780,50 @@ export const AdminUserDetail = () => {
                       return (
                         <tr
                           key={row.dayNumber}
-                          className={`border-b border-slate-100/50 dark:border-dark-border/10 text-xs md:text-sm transition-colors hover:bg-slate-50/30 dark:hover:bg-dark-hover/10 ${
+                          className={`border-b border-meter-border/30 text-xs md:text-sm transition-colors hover:bg-meter-surface ${
                             row.isEstimated 
-                              ? 'italic text-slate-400 dark:text-slate-500 border-dashed border-slate-200 dark:border-dark-border/30' 
-                              : 'font-semibold text-slate-700 dark:text-slate-200'
+                              ? 'italic text-meter-text-dim border-dashed' 
+                              : 'text-white'
                           }`}
                         >
-                          <td className="py-3.5 px-5 text-center font-bold text-[10px] text-slate-400 uppercase tracking-wider">
+                          <td className="py-4 px-5 text-center font-bold text-[10px] text-meter-text-dim uppercase tracking-wider">
                             Day {row.dayNumber}
                           </td>
-                          <td className="py-3.5 px-5">
+                          <td className="py-4 px-5 font-medium">
                             {formatDate(row.date)}
                           </td>
-                          <td className="py-3.5 px-5 text-right font-medium text-slate-500 dark:text-slate-400">
-                            {row.expectedByDay.toFixed(1)} kWh
+                          <td className="py-4 px-5 text-right font-medium text-meter-text-dim">
+                            {row.expectedByDay.toFixed(1)}
                           </td>
-                          <td className="py-3.5 px-5 text-right font-bold text-slate-800 dark:text-white">
+                          <td className="py-4 px-5 text-right font-bold text-white font-lcd tracking-wide text-[15px]">
                             {row.meterReading.toFixed(1)}
                           </td>
-                          <td className="py-3.5 px-5 text-right text-slate-600 dark:text-slate-300">
-                            {row.totalUsed.toFixed(1)} kWh
+                          <td className="py-4 px-5 text-right text-meter-cyan font-bold font-lcd tracking-wide">
+                            {row.totalUsed.toFixed(1)}
                           </td>
-                          <td className={`py-3.5 px-5 text-right font-bold ${
+                          <td className={`py-4 px-5 text-right font-bold font-lcd tracking-wide ${
                             isOverBudget 
-                              ? 'text-orange-600 dark:text-orange-400' 
-                              : 'text-emerald-600 dark:text-emerald-400'
+                              ? 'text-meter-red' 
+                              : 'text-meter-green'
                           }`}>
-                            <span className="flex items-center justify-end gap-1">
+                            <span className="flex items-center justify-end gap-1.5">
                               {isOverBudget ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                               {isOverBudget ? '+' : '-'}
                               {Math.abs(row.difference).toFixed(1)} kWh
                             </span>
                           </td>
-                          <td className="py-3.5 px-5 text-center">
+                          <td className="py-4 px-5 text-center">
                             {row.isEstimated ? (
-                              <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-dark-hover text-slate-400 dark:text-slate-500 uppercase select-none">
+                              <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded border border-meter-border text-meter-text-dim uppercase select-none">
                                 Estimated
                               </span>
                             ) : (
                               <button
                                 onClick={() => handleDeleteReading(row._id)}
-                                className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/20 text-slate-400 hover:text-red-500"
+                                className="p-1.5 rounded-lg hover:bg-red-950/30 text-meter-text-dim hover:text-meter-red transition-colors"
                                 title="Remove Log"
                               >
-                                <Trash2 size={13} />
+                                <Trash2 size={16} />
                               </button>
                             )}
                           </td>
@@ -827,23 +836,23 @@ export const AdminUserDetail = () => {
 
               {/* Pagination controls */}
               {totalPages > 1 && (
-                <div className="p-4 border-t border-slate-100 dark:border-dark-border/20 flex items-center justify-between">
-                  <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                <div className="p-4 border-t border-meter-border/50 flex items-center justify-between">
+                  <span className="text-xs text-meter-text-dim font-bold">
                     Showing page {currentPage} of {totalPages}
                   </span>
 
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-2">
                     <button
                       disabled={currentPage === 1}
                       onClick={() => setCurrentPage(currentPage - 1)}
-                      className="p-1.5 rounded-lg border border-slate-200 dark:border-dark-border/50 text-slate-500 hover:bg-slate-50 dark:hover:bg-dark-hover disabled:opacity-40"
+                      className="p-1.5 rounded-lg border border-meter-border text-meter-text-dim hover:bg-meter-surface hover:text-white disabled:opacity-30 transition-colors"
                     >
                       <ChevronLeft size={16} />
                     </button>
                     <button
                       disabled={currentPage === totalPages}
                       onClick={() => setCurrentPage(currentPage + 1)}
-                      className="p-1.5 rounded-lg border border-slate-200 dark:border-dark-border/50 text-slate-500 hover:bg-slate-50 dark:hover:bg-dark-hover disabled:opacity-40"
+                      className="p-1.5 rounded-lg border border-meter-border text-meter-text-dim hover:bg-meter-surface hover:text-white disabled:opacity-30 transition-colors"
                     >
                       <ChevronRight size={16} />
                     </button>
@@ -856,38 +865,38 @@ export const AdminUserDetail = () => {
       )}
 
       {/* User Activity & Session History Panel */}
-      <div className="glass-panel rounded-3xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm overflow-hidden flex flex-col mt-6 animate-slide-up">
-        <div className="p-4 md:p-5 border-b border-slate-100 dark:border-dark-border/30">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Activity size={18} className="text-brand-500 animate-pulse" />
+      <div className="glass-panel rounded-2xl border border-meter-border shadow-[0_0_20px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col mt-6 animate-slide-up">
+        <div className="p-4 md:p-5 border-b border-meter-border/50 bg-meter-surface">
+          <h3 className="text-base font-bold font-orbitron text-white text-glow-green flex items-center gap-2">
+            <Activity size={18} className="text-meter-green animate-pulse" />
             User Session History & Activity Log
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-meter-text-dim mt-1">
             Audit logs tracking user login/logout timestamps and session durations.
           </p>
         </div>
 
         {sessionsLoading ? (
-          <div className="py-12 flex flex-col items-center justify-center gap-2">
-            <Loader2 size={24} className="animate-spin text-brand-500" />
-            <span className="text-xs text-slate-400">Loading activity logs...</span>
+          <div className="py-12 flex flex-col items-center justify-center gap-3">
+            <Loader2 size={28} className="animate-spin text-meter-green" />
+            <span className="text-xs text-meter-text-dim uppercase tracking-wider font-bold">Loading activity logs...</span>
           </div>
         ) : sessions.length === 0 ? (
-          <div className="py-8 text-center text-slate-400 dark:text-slate-500">
-            <Info size={24} className="mx-auto mb-2 opacity-55" />
-            <p className="text-sm font-semibold">No session logs recorded for this account.</p>
+          <div className="py-8 text-center text-meter-text-dim">
+            <Info size={24} className="mx-auto mb-3 opacity-50" />
+            <p className="text-sm font-bold font-orbitron">No session logs recorded for this account.</p>
           </div>
         ) : (
           <div className="flex flex-col">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/50 dark:bg-dark-hover/30 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-dark-border/20">
-                    <th className="py-3 px-5">Login Time</th>
-                    <th className="py-3 px-5">Logout Time</th>
-                    <th className="py-3 px-5">Duration</th>
-                    <th className="py-3 px-5">IP Address</th>
-                    <th className="py-3 px-5">Device / Browser</th>
+                  <tr className="bg-meter-dark/50 text-[11px] font-bold text-meter-text-dim uppercase tracking-wider border-b border-meter-border">
+                    <th className="py-4 px-5">Login Time</th>
+                    <th className="py-4 px-5">Logout Time</th>
+                    <th className="py-4 px-5">Duration</th>
+                    <th className="py-4 px-5">IP Address</th>
+                    <th className="py-4 px-5">Device / Browser</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -897,18 +906,18 @@ export const AdminUserDetail = () => {
                     return (
                       <tr
                         key={session._id}
-                        className="border-b border-slate-100/50 dark:border-dark-border/10 text-xs md:text-sm text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50/30 dark:hover:bg-dark-hover/10"
+                        className="border-b border-meter-border/30 text-xs md:text-sm text-white transition-colors hover:bg-meter-surface"
                       >
-                        <td className="py-3.5 px-5 font-semibold">
+                        <td className="py-4 px-5 font-bold">
                           {new Date(session.loginTime).toLocaleString(undefined, {
                             dateStyle: 'medium',
                             timeStyle: 'short'
                           })}
                         </td>
-                        <td className="py-3.5 px-5 font-semibold">
+                        <td className="py-4 px-5 font-bold">
                           {isOnline ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" />
+                            <span className="text-meter-green font-bold flex items-center gap-1.5 text-glow-green">
+                              <span className="w-2 h-2 rounded-full bg-meter-green animate-ping inline-block" />
                               Active Now
                             </span>
                           ) : (
@@ -918,14 +927,14 @@ export const AdminUserDetail = () => {
                             })
                           )}
                         </td>
-                        <td className="py-3.5 px-5 font-semibold">
+                        <td className="py-4 px-5 font-bold font-lcd tracking-wide">
                           {isOnline ? '-' : formatDuration(session.duration)}
                         </td>
-                        <td className="py-3.5 px-5 text-slate-500 dark:text-slate-400">
+                        <td className="py-4 px-5 text-meter-cyan font-lcd tracking-wide">
                           {session.ipAddress || '127.0.0.1'}
                         </td>
                         <td 
-                          className="py-3.5 px-5 text-slate-500 dark:text-slate-400 max-w-[200px] truncate"
+                          className="py-4 px-5 text-meter-text-dim max-w-[200px] truncate"
                           title={session.userAgent}
                         >
                           {getFriendlyUserAgent(session.userAgent)}
@@ -938,23 +947,23 @@ export const AdminUserDetail = () => {
             </div>
 
             {totalSessionPages > 1 && (
-              <div className="p-4 border-t border-slate-100 dark:border-dark-border/20 flex items-center justify-between">
-                <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+              <div className="p-4 border-t border-meter-border/50 flex items-center justify-between">
+                <span className="text-xs text-meter-text-dim font-bold">
                   Showing page {sessionsPage} of {totalSessionPages}
                 </span>
 
-                <div className="flex gap-1.5">
+                <div className="flex gap-2">
                   <button
                     disabled={sessionsPage === 1}
                     onClick={() => setSessionsPage(sessionsPage - 1)}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-dark-border/50 text-slate-500 hover:bg-slate-50 dark:hover:bg-dark-hover disabled:opacity-40"
+                    className="p-1.5 rounded-lg border border-meter-border text-meter-text-dim hover:bg-meter-surface hover:text-white disabled:opacity-30 transition-colors"
                   >
                     <ChevronLeft size={16} />
                   </button>
                   <button
                     disabled={sessionsPage === totalSessionPages}
                     onClick={() => setSessionsPage(sessionsPage + 1)}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-dark-border/50 text-slate-500 hover:bg-slate-50 dark:hover:bg-dark-hover disabled:opacity-40"
+                    className="p-1.5 rounded-lg border border-meter-border text-meter-text-dim hover:bg-meter-surface hover:text-white disabled:opacity-30 transition-colors"
                   >
                     <ChevronRight size={16} />
                   </button>

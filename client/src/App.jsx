@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { Layout } from './components/Layout';
 import { Login, Register } from './pages/Auth';
+import { MeterLanding } from './pages/MeterLanding';
 import { Dashboard } from './pages/Dashboard';
 import { NewPeriod } from './pages/NewPeriod';
 import { PeriodDetail } from './pages/PeriodDetail';
@@ -16,9 +17,9 @@ const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-dark-bg flex flex-col items-center justify-center gap-2">
-        <Loader2 size={32} className="animate-spin text-brand-500" />
-        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+      <div className="min-h-screen bg-meter-black flex flex-col items-center justify-center gap-2">
+        <Loader2 size={32} className="animate-spin text-meter-green" />
+        <span className="text-sm font-semibold text-meter-text-dim">
           Verifying session...
         </span>
       </div>
@@ -37,9 +38,9 @@ const AdminRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-dark-bg flex flex-col items-center justify-center gap-2">
-        <Loader2 size={32} className="animate-spin text-brand-500" />
-        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+      <div className="min-h-screen bg-meter-black flex flex-col items-center justify-center gap-2">
+        <Loader2 size={32} className="animate-spin text-meter-green" />
+        <span className="text-sm font-semibold text-meter-text-dim">
           Verifying admin session...
         </span>
       </div>
@@ -58,12 +59,31 @@ const PublicRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-dark-bg flex flex-col items-center justify-center gap-2">
-        <Loader2 size={32} className="animate-spin text-brand-500" />
+      <div className="min-h-screen bg-meter-black flex flex-col items-center justify-center gap-2">
+        <Loader2 size={32} className="animate-spin text-meter-green" />
       </div>
     );
   }
 
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+const LandingRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-meter-black flex flex-col items-center justify-center gap-2">
+        <Loader2 size={32} className="animate-spin text-meter-green" />
+      </div>
+    );
+  }
+
+  // Auto-redirect logged-in users to dashboard
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -76,6 +96,16 @@ export default function App() {
     <AuthProvider>
       <Router>
         <Routes>
+          {/* Landing Page — The Meter */}
+          <Route
+            path="/"
+            element={
+              <LandingRoute>
+                <MeterLanding />
+              </LandingRoute>
+            }
+          />
+
           {/* Public Routes */}
           <Route
             path="/login"
@@ -146,8 +176,8 @@ export default function App() {
             }
           />
 
-          {/* Catch-all redirect */}
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          {/* Catch-all redirect to landing */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
     </AuthProvider>

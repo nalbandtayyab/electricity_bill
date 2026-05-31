@@ -1,60 +1,57 @@
 import React from 'react';
 
 export const CircularProgress = ({ value, max, title, subtitle }) => {
-  const percentage = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
-  const radius = 40;
-  const strokeWidth = 8;
+  const percentage = Math.min(100, Math.max(0, (value / max) * 100)) || 0;
+  const radius = 36;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="flex flex-col items-center justify-center text-center p-4 glass-panel rounded-2xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm min-h-[160px]">
+    <div className="meter-card p-4 flex flex-col items-center justify-center gap-3 relative group">
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-green/30 to-transparent group-hover:via-meter-green/60 transition-all duration-500" />
+      
       <div className="relative w-24 h-24 flex items-center justify-center">
-        {/* Progress Circle SVG */}
-        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-          {/* Background circle */}
+        {/* Background track circle */}
+        <svg className="w-full h-full -rotate-90 transform">
           <circle
-            className="text-slate-100 dark:text-dark-border stroke-current"
-            strokeWidth={strokeWidth}
-            fill="transparent"
+            cx="48"
+            cy="48"
             r={radius}
-            cx="50"
-            cy="50"
+            stroke="currentColor"
+            strokeWidth="6"
+            fill="transparent"
+            className="text-meter-border"
           />
-          {/* Foreground circle */}
+          {/* Progress circle */}
           <circle
-            className="text-brand-500 dark:text-brand-500 stroke-current transition-all duration-500 ease-out"
-            strokeWidth={strokeWidth}
+            cx="48"
+            cy="48"
+            r={radius}
+            stroke="currentColor"
+            strokeWidth="6"
+            fill="transparent"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
-            fill="transparent"
-            r={radius}
-            cx="50"
-            cy="50"
+            className="text-meter-green transition-all duration-1000 ease-out"
+            style={{ 
+              filter: 'drop-shadow(0 0 4px rgba(0,255,136,0.5))'
+            }}
           />
         </svg>
-        {/* Center label */}
-        <div className="absolute flex flex-col items-center justify-center">
-          <span className="text-lg font-bold text-slate-800 dark:text-white leading-none">
-            {value}
-          </span>
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider mt-0.5">
-            of {max}
+        
+        {/* Center content */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-xl font-bold text-white font-lcd text-glow-green">
+            {percentage.toFixed(0)}%
           </span>
         </div>
       </div>
-      <div className="mt-3">
-        <h5 className="text-sm font-semibold text-slate-800 dark:text-white leading-none">
-          {title}
-        </h5>
-        {subtitle && (
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-            {subtitle}
-          </p>
-        )}
+
+      <div className="text-center">
+        <h4 className="text-sm font-bold text-white tracking-tight">{title}</h4>
+        <p className="text-[10px] font-medium text-meter-text-dim mt-0.5">{subtitle}</p>
       </div>
     </div>
   );
 };
-export default CircularProgress;

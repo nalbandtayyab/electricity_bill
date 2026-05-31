@@ -58,17 +58,17 @@ export const StatusBanner = ({ status, summary, subsidyKwh, totalUsed, differenc
   const { icon: Icon, title, desc } = getBannerDetails();
 
   return (
-    <div className={`p-4 rounded-2xl border ${colors.bg} ${colors.border} ${colors.text} flex items-start gap-3 shadow-sm transition-all duration-300 animate-fade-in`}>
-      <div className={`p-2 rounded-xl bg-white dark:bg-dark-card border ${colors.border} flex-shrink-0 mt-0.5 shadow-sm`}>
-        <Icon size={20} className="stroke-[2.5]" />
+    <div className={`p-5 rounded-2xl border glass-panel ${colors.bg} ${colors.border} ${colors.text} ${colors.glow} flex items-start gap-4 transition-all duration-300 animate-fade-in`}>
+      <div className={`p-2.5 rounded-xl bg-meter-surface border ${colors.border} flex-shrink-0 shadow-sm`}>
+        <Icon size={22} className="stroke-[2]" />
       </div>
       <div className="flex-1">
-        <h4 className="font-bold text-sm md:text-base leading-tight">{title}</h4>
-        <p className="text-xs md:text-sm mt-1 opacity-90 leading-relaxed">{desc}</p>
+        <h4 className="font-bold text-sm md:text-base leading-tight font-orbitron tracking-wide">{title}</h4>
+        <p className="text-xs md:text-sm mt-1.5 opacity-90 leading-relaxed font-medium">{desc}</p>
         
         {totalUsed > 200 && (
-          <div className="mt-3 p-2.5 rounded-xl bg-red-500/10 dark:bg-red-500/20 border border-red-500/25 text-red-700 dark:text-red-300 text-xs font-bold flex items-center gap-1.5">
-            <AlertTriangle size={14} className="flex-shrink-0 text-red-600 dark:text-red-400" />
+          <div className="mt-4 p-3 rounded-xl bg-red-950/40 border border-red-900/50 text-meter-red text-xs font-bold flex items-start gap-2 shadow-[0_0_15px_rgba(255,68,68,0.1)]">
+            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
             <span>Notice: You have exceeded the 200 units threshold. You need to pay the entire electricity bill without any subsidy.</span>
           </div>
         )}
@@ -76,4 +76,3 @@ export const StatusBanner = ({ status, summary, subsidyKwh, totalUsed, differenc
     </div>
   );
 };
-

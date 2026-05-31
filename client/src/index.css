@@ -1,19 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #f0f9ff;
-  --color-brand-100: #e0f2fe;
-  --color-brand-500: #0ea5e9;
-  --color-brand-600: #0284c7;
-  --color-brand-700: #0369a1;
+  /* Meter Color Palette */
+  --color-meter-black: #0a0a0a;
+  --color-meter-dark: #111111;
+  --color-meter-surface: #1a1a1a;
+  --color-meter-border: #2a2a2a;
+  --color-meter-green: #00ff88;
+  --color-meter-green-dim: #00cc6a;
+  --color-meter-green-glow: rgba(0,255,136,0.15);
+  --color-meter-green-muted: rgba(0,255,136,0.08);
+  --color-meter-text: #e0e0e0;
+  --color-meter-text-dim: #888888;
+  --color-meter-lcd-bg: #0d1a0d;
+  --color-meter-lcd-text: #00ff88;
+  --color-meter-red: #ff4444;
+  --color-meter-amber: #ffaa00;
+  --color-meter-cyan: #00e5ff;
 
-  --color-dark-bg: #0B0F19;
-  --color-dark-card: #161F30;
-  --color-dark-border: #23334D;
-  --color-dark-hover: #1F2C45;
+  /* Brand alias (green) */
+  --color-brand-50: #0d2618;
+  --color-brand-100: #0a3d1f;
+  --color-brand-500: #00ff88;
+  --color-brand-600: #00cc6a;
+  --color-brand-700: #009e52;
 
+  /* Dark tokens */
+  --color-dark-bg: #0a0a0a;
+  --color-dark-card: #111111;
+  --color-dark-border: #2a2a2a;
+  --color-dark-hover: #1a1a1a;
+
+  /* Animations */
   --animate-fade-in: fadeIn 0.3s ease-out forwards;
   --animate-slide-up: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-glow-pulse: glowPulse 2s ease-in-out infinite;
+  --animate-lcd-flicker: lcdFlicker 3s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
 
   @keyframes fadeIn {
     0% { opacity: 0; }
@@ -23,50 +46,208 @@
     0% { transform: translateY(12px); opacity: 0; }
     100% { transform: translateY(0); opacity: 1; }
   }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 15px rgba(0,255,136,0.2), 0 0 30px rgba(0,255,136,0.1); }
+    50% { box-shadow: 0 0 25px rgba(0,255,136,0.4), 0 0 50px rgba(0,255,136,0.2); }
+  }
+  @keyframes lcdFlicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.92; }
+    52% { opacity: 1; }
+    80% { opacity: 0.95; }
+    82% { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
 }
 
+/* ========== BASE STYLES ========== */
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 transition-colors duration-200 ease-in-out antialiased;
+    @apply bg-meter-black text-meter-text antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  }
-  
-  body.dark {
-    @apply bg-dark-bg text-slate-100;
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Outfit', sans-serif;
   }
+
+  /* Force dark mode always */
+  body.dark {
+    @apply bg-meter-black text-meter-text;
+  }
 }
 
-/* Custom premium styles */
+/* ========== GLASS PANEL (Dark Glassmorphism) ========== */
 .glass-panel {
-  @apply bg-white/70 backdrop-blur-md border border-slate-200/50 shadow-sm;
+  background: rgba(10, 14, 20, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.dark .glass-panel {
-  @apply bg-dark-card/70 backdrop-blur-md border-dark-border/50 shadow-lg shadow-black/20;
+.glass-panel-neon-green {
+  background: rgba(10, 15, 12, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 255, 136, 0.22);
+  box-shadow: 
+    0 12px 45px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(0, 255, 136, 0.2),
+    0 0 20px rgba(0, 255, 136, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Custom scrollbars */
+.glass-panel-neon-green:hover {
+  border-color: rgba(0, 255, 136, 0.45);
+  box-shadow: 
+    0 16px 50px rgba(0, 0, 0, 0.7),
+    inset 0 1px 2px rgba(0, 255, 136, 0.3),
+    0 0 35px rgba(0, 255, 136, 0.15);
+}
+
+.glass-panel-neon-cyan {
+  background: rgba(10, 14, 18, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  box-shadow: 
+    0 12px 45px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(0, 229, 255, 0.2),
+    0 0 20px rgba(0, 229, 255, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel-neon-cyan:hover {
+  border-color: rgba(0, 229, 255, 0.45);
+  box-shadow: 
+    0 16px 50px rgba(0, 0, 0, 0.7),
+    inset 0 1px 2px rgba(0, 229, 255, 0.3),
+    0 0 35px rgba(0, 229, 255, 0.15);
+}
+
+/* ========== LCD DISPLAY ========== */
+.lcd-display {
+  font-family: 'Share Tech Mono', monospace;
+  color: #00ff88;
+  text-shadow: 0 0 10px rgba(0,255,136,0.6), 0 0 20px rgba(0,255,136,0.3);
+  background: #0d1a0d;
+  letter-spacing: 0.1em;
+}
+
+/* ========== METER CARD ========== */
+.meter-card {
+  background: rgba(17, 17, 17, 0.8);
+  border: 1px solid rgba(42, 42, 42, 0.6);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+}
+
+.meter-card:hover {
+  border-color: rgba(0, 255, 136, 0.3);
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.08);
+}
+
+/* ========== GREEN GLOW UTILITIES ========== */
+.glow-green {
+  box-shadow: 0 0 15px rgba(0,255,136,0.2), 0 0 30px rgba(0,255,136,0.1);
+}
+
+.glow-green-strong {
+  box-shadow: 0 0 20px rgba(0,255,136,0.3), 0 0 40px rgba(0,255,136,0.15), 0 0 60px rgba(0,255,136,0.08);
+}
+
+.text-glow-green {
+  text-shadow: 0 0 10px rgba(0,255,136,0.5), 0 0 20px rgba(0,255,136,0.25);
+}
+
+/* ========== METER INPUT ========== */
+.meter-input {
+  @apply w-full px-4 py-3 rounded-xl text-sm transition-all duration-200;
+  background: rgba(17, 17, 17, 0.8);
+  border: 1px solid rgba(42, 42, 42, 0.6);
+  color: #e0e0e0;
+}
+
+/* Fix overlapping icons/emojis in inputs */
+.meter-input.pl-10 {
+  padding-left: 2.5rem !important;
+}
+
+
+.meter-input:focus {
+  outline: none;
+  border-color: rgba(0, 255, 136, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1), 0 0 15px rgba(0, 255, 136, 0.1);
+}
+
+.meter-input::placeholder {
+  color: #555;
+}
+
+/* ========== METER BUTTON ========== */
+.meter-btn-primary {
+  @apply px-6 py-3 rounded-xl text-sm font-bold transition-all duration-200;
+  background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+  color: #0a0a0a;
+  box-shadow: 0 0 15px rgba(0,255,136,0.2);
+}
+
+.meter-btn-primary:hover {
+  box-shadow: 0 0 25px rgba(0,255,136,0.4), 0 0 50px rgba(0,255,136,0.15);
+  transform: translateY(-1px);
+}
+
+.meter-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.meter-btn-primary:disabled {
+  opacity: 0.5;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ========== CUSTOM SCROLLBAR ========== */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-transparent;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  @apply bg-dark-border;
+  background: #2a2a2a;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400;
+  background: #00ff88;
+}
+
+/* ========== CIRCUIT PATTERN BACKGROUND ========== */
+.circuit-bg {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(0,255,136,0.03) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(0,255,136,0.02) 0%, transparent 50%),
+    linear-gradient(rgba(0,255,136,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* ========== TOOLTIP OVERRIDE FOR RECHARTS ========== */
+.recharts-default-tooltip {
+  background: rgba(17, 17, 17, 0.95) !important;
+  border: 1px solid rgba(0,255,136,0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4) !important;
 }

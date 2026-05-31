@@ -91,22 +91,27 @@ export const NewPeriod = () => {
     <div className="max-w-xl mx-auto py-4">
       <Link
         to="/dashboard"
-        className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-500 transition-colors uppercase tracking-wider mb-6"
+        className="flex items-center gap-1.5 text-xs font-bold text-meter-text-dim hover:text-meter-green transition-colors uppercase tracking-wider mb-6"
       >
         <ArrowLeft size={14} />
         Back to Dashboard
       </Link>
 
-      <div className="bg-white dark:bg-dark-card border border-slate-200/50 dark:border-dark-border/50 rounded-3xl shadow-xl p-6 md:p-8 animate-slide-up">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="p-2.5 rounded-2xl bg-brand-50 text-brand-500 dark:bg-brand-500/10">
-            <Calendar size={20} />
+      <div className="glass-panel border border-meter-border rounded-2xl p-6 md:p-8 animate-slide-up relative overflow-hidden">
+        {/* Subtle green top border accent */}
+        <div className="absolute top-0 left-0 right-0 h-[2px]"
+          style={{ background: 'linear-gradient(90deg, transparent, #00ff88, transparent)' }} />
+
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center glow-green"
+              style={{ background: 'linear-gradient(135deg, #00ff88, #00cc6a)' }}>
+            <Calendar size={20} className="text-meter-black" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold font-orbitron text-white text-glow-green">
               Initialize Billing Period
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-meter-text-dim mt-0.5">
               Set up your starting meter reading and subsidy allowance for the month
             </p>
           </div>
@@ -114,14 +119,14 @@ export const NewPeriod = () => {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {error && (
-            <div className="p-3 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border border-red-200/30 rounded-2xl animate-fade-in">
+            <div className="p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl animate-fade-in">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                 Start Date
               </label>
               <div className="relative">
@@ -130,14 +135,14 @@ export const NewPeriod = () => {
                   required
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
+                  className="meter-input pl-10"
                 />
-                <Calendar size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+                <Calendar size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                 Period Label
               </label>
               <div className="relative">
@@ -147,16 +152,16 @@ export const NewPeriod = () => {
                   placeholder="e.g. May 2026"
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
+                  className="meter-input pl-10"
                 />
-                <RefreshCw size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+                <RefreshCw size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                 Subsidy Allowance (kWh)
               </label>
               <div className="relative">
@@ -168,17 +173,17 @@ export const NewPeriod = () => {
                   placeholder="e.g. 108"
                   value={subsidyKwh}
                   onChange={(e) => setSubsidyKwh(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
+                  className="meter-input pl-10 font-lcd text-lg"
                 />
-                <Zap size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+                <Zap size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
               </div>
-              <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-1 block">
-                Daily average: <strong className="text-brand-500">{(subsidyKwh / totalDays).toFixed(2)} kWh/day</strong>
+              <span className="text-[10px] font-semibold text-meter-text-dim mt-1.5 block">
+                Daily average: <strong className="text-meter-green">{(subsidyKwh / totalDays).toFixed(2)} kWh/day</strong>
               </span>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                 Total Days in Cycle
               </label>
               <div className="relative">
@@ -189,15 +194,15 @@ export const NewPeriod = () => {
                   max="31"
                   value={totalDays}
                   onChange={(e) => setTotalDays(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
+                  className="meter-input pl-10"
                 />
-                <BarChart2 size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+                <BarChart2 size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
               </div>
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+            <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
               Starting Meter Reading (kWh)
             </label>
             <div className="relative">
@@ -208,11 +213,11 @@ export const NewPeriod = () => {
                 placeholder="e.g. 12720.4"
                 value={startReading}
                 onChange={(e) => setStartReading(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
+                className="meter-input pl-10 font-lcd text-lg"
               />
-              <Zap size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
+              <Zap size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
             </div>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 leading-normal">
+            <p className="text-[10px] text-meter-text-dim mt-1.5 leading-normal">
               Enter the exact reading on the first day of your billing period. This serves as the baseline for consumption calculations.
             </p>
           </div>
@@ -220,7 +225,7 @@ export const NewPeriod = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-lg hover:shadow-brand-500/25 active:scale-[0.98] disabled:scale-100 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 mt-2"
+            className="meter-btn-primary w-full flex items-center justify-center gap-1.5 mt-2"
           >
             {loading ? (
               <>

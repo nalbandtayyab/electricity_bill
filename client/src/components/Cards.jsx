@@ -1,38 +1,27 @@
 import React from 'react';
 
-export const MetricCard = ({ title, value, description, icon: Icon, trend, statusColor }) => {
+export const MetricCard = ({ title, value, description, icon: Icon, children }) => {
   return (
-    <div className="glass-panel p-5 rounded-2xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400">
-          {title}
-        </span>
+    <div className="glass-panel p-4 flex flex-col gap-1 relative overflow-hidden group hover:border-meter-green/45 hover:shadow-[0_0_20px_rgba(0,255,136,0.15)] transition-all duration-300 rounded-2xl h-[120px] justify-between">
+      <div className="flex items-center justify-between z-10">
+        <span className="text-[11px] font-bold text-meter-text-dim/80">{title}</span>
         {Icon && (
-          <div className={`p-2 rounded-xl bg-slate-100 dark:bg-dark-hover border border-slate-200/20 dark:border-dark-border/30 text-slate-500 dark:text-slate-400`}>
-            <Icon size={16} />
+          <div className="bg-meter-green/10 p-1.5 rounded-lg border border-meter-green/20">
+            <Icon size={14} className="text-meter-green" />
           </div>
         )}
       </div>
       
-      <div className="mt-3 flex items-baseline gap-2">
-        <h3 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">
-          {value}
-        </h3>
-        {trend && (
-          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-            trend.direction === 'up' 
-              ? 'bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400' 
-              : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400'
-          }`}>
-            {trend.value}
-          </span>
-        )}
+      <div className="z-10 flex flex-col mb-1">
+        <span className="text-2xl font-bold text-white tracking-tight font-orbitron">{value}</span>
+        <span className="text-[10px] text-meter-text-dim">{description}</span>
       </div>
 
-      {description && (
-        <p className="text-[11px] md:text-xs text-slate-400 dark:text-slate-500 mt-2 font-medium">
-          {description}
-        </p>
+      {/* Mini sparkline chart layer */}
+      {children && (
+        <div className="absolute inset-x-0 bottom-0 h-16 opacity-80 group-hover:opacity-100 transition-opacity z-0 pointer-events-none">
+          {children}
+        </div>
       )}
     </div>
   );

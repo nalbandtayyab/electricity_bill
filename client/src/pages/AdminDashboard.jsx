@@ -62,9 +62,9 @@ export const AdminDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-2">
-        <Loader2 size={32} className="animate-spin text-brand-500" />
-        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <Loader2 size={32} className="animate-spin text-meter-green" />
+        <span className="text-sm font-bold font-orbitron text-meter-text-dim tracking-wider uppercase">
           Loading administration database...
         </span>
       </div>
@@ -89,17 +89,17 @@ export const AdminDashboard = () => {
       {/* Header and Quick Add User */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl md:text-2xl font-bold font-orbitron text-white text-glow-green">
             Admin Console
           </h2>
-          <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs md:text-sm text-meter-text-dim mt-1">
             Monitor accounts, configure user metrics, and manage user billing database details
           </p>
         </div>
 
         <button
           onClick={() => setIsModalOpen(true)}
-          className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-md transition-all flex items-center gap-1.5"
+          className="meter-btn-primary flex items-center gap-1.5"
         >
           <Plus size={16} />
           Create User
@@ -109,45 +109,48 @@ export const AdminDashboard = () => {
       {/* Admin stats dashboard cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Users */}
-        <div className="glass-panel p-5 rounded-2xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm flex items-center gap-4">
-          <div className="p-3.5 rounded-2xl bg-brand-50 text-brand-500 dark:bg-brand-500/10 border border-brand-100/10 shadow-sm flex-shrink-0">
+        <div className="glass-panel p-5 rounded-2xl border border-meter-border shadow-[0_0_15px_rgba(0,255,136,0.05)] flex items-center gap-4 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-green/30 to-transparent group-hover:via-meter-green/60 transition-all duration-500" />
+          <div className="p-3.5 rounded-2xl bg-meter-green-muted text-meter-green border border-meter-green/20 shadow-sm flex-shrink-0">
             <Users size={22} />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block">
               Total Accounts
             </span>
-            <strong className="text-2xl font-bold text-slate-800 dark:text-white leading-none mt-1 block">
+            <strong className="text-2xl font-bold text-white font-lcd tracking-wide leading-none mt-1.5 block">
               {totalUsers}
             </strong>
           </div>
         </div>
 
         {/* Admin Count */}
-        <div className="glass-panel p-5 rounded-2xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm flex items-center gap-4">
-          <div className="p-3.5 rounded-2xl bg-indigo-50 text-indigo-500 dark:bg-indigo-500/10 border border-indigo-100/10 shadow-sm flex-shrink-0">
+        <div className="glass-panel p-5 rounded-2xl border border-meter-border shadow-[0_0_15px_rgba(0,229,255,0.05)] flex items-center gap-4 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-cyan/30 to-transparent group-hover:via-meter-cyan/60 transition-all duration-500" />
+          <div className="p-3.5 rounded-2xl bg-meter-cyan/10 text-meter-cyan border border-meter-cyan/20 shadow-sm flex-shrink-0">
             <ShieldCheck size={22} />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block">
               Administrators
             </span>
-            <strong className="text-2xl font-bold text-slate-800 dark:text-white leading-none mt-1 block">
+            <strong className="text-2xl font-bold text-white font-lcd tracking-wide leading-none mt-1.5 block">
               {adminCount}
             </strong>
           </div>
         </div>
 
         {/* Total Cycle Periods */}
-        <div className="glass-panel p-5 rounded-2xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm flex items-center gap-4">
-          <div className="p-3.5 rounded-2xl bg-amber-50 text-amber-500 dark:bg-amber-500/10 border border-amber-100/10 shadow-sm flex-shrink-0">
+        <div className="glass-panel p-5 rounded-2xl border border-meter-border shadow-[0_0_15px_rgba(255,170,0,0.05)] flex items-center gap-4 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-amber/30 to-transparent group-hover:via-meter-amber/60 transition-all duration-500" />
+          <div className="p-3.5 rounded-2xl bg-meter-amber/10 text-meter-amber border border-meter-amber/20 shadow-sm flex-shrink-0">
             <CalendarRange size={22} />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block">
               Billing Months
             </span>
-            <strong className="text-2xl font-bold text-slate-800 dark:text-white leading-none mt-1 block">
+            <strong className="text-2xl font-bold text-white font-lcd tracking-wide leading-none mt-1.5 block">
               {totalPeriods}
             </strong>
           </div>
@@ -155,9 +158,9 @@ export const AdminDashboard = () => {
       </div>
 
       {/* Directory Table */}
-      <div className="glass-panel rounded-3xl border border-slate-200/50 dark:border-dark-border/50 shadow-sm overflow-hidden flex flex-col">
-        <div className="p-4 md:p-5 border-b border-slate-100 dark:border-dark-border/30 flex items-center justify-between flex-wrap gap-2">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+      <div className="glass-panel rounded-2xl border border-meter-border shadow-[0_0_30px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col">
+        <div className="p-4 md:p-5 border-b border-meter-border/50 flex items-center justify-between flex-wrap gap-3 bg-meter-surface">
+          <h3 className="text-base font-bold font-orbitron text-white text-glow-green tracking-wide">
             User Accounts Directory
           </h3>
 
@@ -167,7 +170,7 @@ export const AdminDashboard = () => {
             placeholder="Search name, email, or house..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="px-4 py-2 w-64 text-xs md:text-sm rounded-xl border border-slate-200 dark:border-dark-border/60 bg-transparent focus:outline-none focus:border-brand-500 dark:text-white"
+            className="meter-input w-64 text-sm"
           />
         </div>
 
@@ -175,14 +178,14 @@ export const AdminDashboard = () => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[800px] text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/50 dark:bg-dark-hover/30 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-dark-border/20">
-                <th className="py-3 px-5">Name</th>
-                <th className="py-3 px-5">Email Address</th>
-                <th className="py-3 px-5">House/Unit</th>
-                <th className="py-3 px-5 text-center">Role</th>
-                <th className="py-3 px-5 text-center">Billing Periods</th>
-                <th className="py-3 px-5">Registered On</th>
-                <th className="py-3 px-5 text-center">Actions</th>
+              <tr className="bg-meter-dark/50 text-[11px] font-bold text-meter-text-dim uppercase tracking-wider border-b border-meter-border">
+                <th className="py-4 px-5">Name</th>
+                <th className="py-4 px-5">Email Address</th>
+                <th className="py-4 px-5">House/Unit</th>
+                <th className="py-4 px-5 text-center">Role</th>
+                <th className="py-4 px-5 text-center">Billing Periods</th>
+                <th className="py-4 px-5">Registered On</th>
+                <th className="py-4 px-5 text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -192,41 +195,41 @@ export const AdminDashboard = () => {
                 return (
                   <tr
                     key={u._id}
-                    className="border-b border-slate-100/50 dark:border-dark-border/10 text-xs md:text-sm transition-colors hover:bg-slate-50/30 dark:hover:bg-dark-hover/10 text-slate-700 dark:text-slate-200"
+                    className="border-b border-meter-border/30 text-xs md:text-sm transition-colors hover:bg-meter-surface text-meter-text"
                   >
                     {/* User Profile */}
-                    <td className="py-3.5 px-5 font-bold">
+                    <td className="py-4 px-5 font-bold text-white tracking-wide">
                       {u.name}
                     </td>
 
                     {/* Email */}
-                    <td className="py-3.5 px-5 font-medium text-slate-500 dark:text-slate-400">
+                    <td className="py-4 px-5 font-medium text-meter-text-dim">
                       {u.email}
                     </td>
 
                     {/* House Label */}
-                    <td className="py-3.5 px-5">
-                      {u.houseNumber || <span className="text-slate-400 italic">None</span>}
+                    <td className="py-4 px-5">
+                      {u.houseNumber || <span className="text-meter-text-dim italic">None</span>}
                     </td>
 
                     {/* Role */}
-                    <td className="py-3.5 px-5 text-center">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full select-none ${
+                    <td className="py-4 px-5 text-center">
+                      <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider border ${
                         u.role === 'admin' 
-                          ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400' 
-                          : 'bg-slate-100 text-slate-700 dark:bg-dark-hover dark:text-slate-400'
+                          ? 'bg-meter-cyan/10 text-meter-cyan border-meter-cyan/30' 
+                          : 'bg-meter-surface text-meter-text-dim border-meter-border'
                       }`}>
                         {u.role === 'admin' ? 'Admin' : 'User'}
                       </span>
                     </td>
 
                     {/* Periods Count */}
-                    <td className="py-3.5 px-5 text-center font-semibold text-brand-500">
+                    <td className="py-4 px-5 text-center font-bold text-meter-green font-lcd tracking-wider">
                       {u.periodCount || 0}
                     </td>
 
                     {/* Registration Date */}
-                    <td className="py-3.5 px-5 text-slate-500 dark:text-slate-400">
+                    <td className="py-4 px-5 text-meter-text-dim">
                       {new Date(u.createdAt).toLocaleDateString(undefined, {
                         year: 'numeric',
                         month: 'short',
@@ -235,43 +238,43 @@ export const AdminDashboard = () => {
                     </td>
 
                     {/* Admin Actions */}
-                    <td className="py-3.5 px-5 text-center">
-                      <div className="flex items-center justify-center gap-1.5">
+                    <td className="py-4 px-5 text-center">
+                      <div className="flex items-center justify-center gap-2">
                         {/* Go to Details */}
                         <Link
                           to={`/admin/users/${u._id}`}
-                          className="p-1 rounded border border-slate-200 dark:border-dark-border/50 text-slate-400 hover:text-brand-500 hover:border-brand-500 dark:hover:text-brand-400 transition-colors"
+                          className="p-1.5 rounded-lg border border-transparent hover:bg-meter-surface hover:border-meter-border text-meter-text-dim hover:text-white transition-all"
                           title="Monitor and manage user periods"
                         >
-                          <Eye size={13} />
+                          <Eye size={16} />
                         </Link>
 
                         {/* Toggle admin role */}
                         <button
                           disabled={isSelf}
                           onClick={() => handleToggleRole(u._id, u.name)}
-                          className={`p-1 rounded border border-slate-200 dark:border-dark-border/50 text-slate-400 transition-colors ${
+                          className={`p-1.5 rounded-lg border border-transparent transition-all ${
                             isSelf 
-                              ? 'opacity-40 cursor-not-allowed' 
-                              : 'hover:text-indigo-500 hover:border-indigo-500 dark:hover:text-indigo-400'
+                              ? 'opacity-30 cursor-not-allowed text-meter-text-dim' 
+                              : 'text-meter-text-dim hover:text-meter-cyan hover:bg-meter-cyan/10 hover:border-meter-cyan/30'
                           }`}
                           title={isSelf ? 'Cannot demote yourself' : 'Toggle user permissions (Admin / User)'}
                         >
-                          <UserCog size={13} />
+                          <UserCog size={16} />
                         </button>
 
                         {/* Delete User */}
                         <button
                           disabled={isSelf}
                           onClick={() => handleDeleteUser(u._id, u.name)}
-                          className={`p-1 rounded border border-slate-200 dark:border-dark-border/50 text-slate-400 transition-colors ${
+                          className={`p-1.5 rounded-lg border border-transparent transition-all ${
                             isSelf 
-                              ? 'opacity-40 cursor-not-allowed' 
-                              : 'hover:text-red-500 hover:border-red-500'
+                              ? 'opacity-30 cursor-not-allowed text-meter-text-dim' 
+                              : 'text-meter-text-dim hover:text-meter-red hover:bg-red-950/30 hover:border-red-900/40'
                           }`}
                           title={isSelf ? 'Cannot delete your own account' : 'Delete user and all logs'}
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={16} />
                         </button>
                       </div>
                     </td>

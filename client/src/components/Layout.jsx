@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { ElectricityBackground } from './ElectricityBackground';
 import { 
-  Sun, 
-  Moon, 
   LogOut, 
-  Home, 
   BarChart3, 
   History, 
-  PlusCircle, 
+  FileText,
+  Plus,
   Menu, 
   X,
   Zap,
@@ -19,22 +18,12 @@ export const Layout = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [darkMode, setDarkMode] = useState(() => {
-    // Check localStorage or system preference
-    return localStorage.getItem('theme') === 'dark' || 
-      (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (darkMode) {
-      document.body.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.body.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [darkMode]);
+    document.body.classList.add('dark');
+    localStorage.setItem('theme', 'dark');
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -44,7 +33,7 @@ export const Layout = ({ children }) => {
   const navItems = [
     { label: 'Dashboard', path: '/dashboard', icon: BarChart3 },
     { label: 'History', path: '/history', icon: History },
-    { label: 'New Period', path: '/periods/new', icon: PlusCircle },
+    { label: 'Log Table', path: '/periods/new', icon: FileText },
   ];
 
   if (user && user.role === 'admin') {
@@ -52,147 +41,173 @@ export const Layout = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col transition-colors duration-200">
-      {/* Navigation Header */}
-      <header className="sticky top-0 z-40 glass-panel border-b border-slate-200/50 dark:border-dark-border/50 py-3 px-4 md:px-8 flex items-center justify-between">
-        <Link to="/dashboard" className="flex items-center gap-2 select-none group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
-            <Zap size={18} className="fill-current text-white animate-pulse" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+    <div className="min-h-screen flex flex-col bg-transparent relative overflow-hidden font-inter text-meter-text">
+      <ElectricityBackground />
+
+      {/* ── Floating Pill Navbar (Desktop) ── */}
+      <div className="hidden md:flex justify-center w-full pt-5 px-6 sticky top-0 z-40 pointer-events-none">
+        <div className="pointer-events-auto flex items-center gap-1 bg-[#0d1117]/85 backdrop-blur-2xl border border-white/[0.08] rounded-full px-2.5 py-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
+          
+          {/* Logo */}
+          <Link to="/dashboard" className="flex items-center gap-2 pl-2 pr-3 select-none group">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-meter-green shadow-[0_0_12px_rgba(0,255,136,0.3)] group-hover:scale-110 transition-transform duration-200">
+              <Zap size={16} className="text-meter-black fill-current" />
+            </div>
+            <span className="text-sm font-extrabold text-meter-green tracking-tight leading-none">
               ElecTrack
-            </h1>
-            {user?.houseNumber && (
-              <span className="text-[10px] font-medium text-brand-600 dark:text-brand-500 uppercase tracking-wider block -mt-1">
-                {user.houseNumber}
-              </span>
-            )}
-          </div>
-        </Link>
+            </span>
+          </Link>
 
-        {/* Desktop Navigation */}
-        {user && (
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                    isActive
-                      ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-500'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-dark-hover'
-                  }`}
-                >
-                  <Icon size={16} />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        )}
+          {/* Divider */}
+          <div className="w-px h-6 bg-white/10 mx-1" />
 
-        {/* Right side controls */}
-        <div className="flex items-center gap-2">
-          {/* Theme Toggle */}
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-xl border border-slate-200/50 hover:bg-slate-100 dark:border-dark-border/50 dark:hover:bg-dark-hover text-slate-500 dark:text-slate-400 transition-colors"
-            title="Toggle theme"
-            aria-label="Toggle theme"
-          >
-            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
-          {/* User profile dropdown/logout */}
-          {user && (
-            <>
-              <div className="hidden md:flex flex-col text-right mr-2">
-                <span className="text-sm font-semibold leading-tight">{user.name}</span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[150px]">
-                  {user.email}
-                </span>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="hidden md:flex p-2 rounded-xl border border-slate-200/50 hover:bg-red-50 hover:text-red-600 dark:border-dark-border/50 dark:hover:bg-red-950/20 dark:hover:text-red-400 text-slate-500 dark:text-slate-400 transition-colors"
-                title="Logout"
-                aria-label="Logout"
-              >
-                <LogOut size={18} />
-              </button>
-            </>
-          )}
-
-          {/* Mobile menu toggle */}
-          {user && (
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl border border-slate-200/50 hover:bg-slate-100 dark:border-dark-border/50 dark:hover:bg-dark-hover text-slate-500 dark:text-slate-400 transition-colors"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Mobile Menu Panel */}
-      {user && mobileMenuOpen && (
-        <div className="md:hidden glass-panel border-b border-slate-200/50 dark:border-dark-border/50 px-4 py-4 flex flex-col gap-2 animate-fade-in">
-          <div className="px-2 py-1 mb-2 border-b border-slate-100 dark:border-dark-border/30 pb-3">
-            <p className="text-sm font-semibold">{user.name}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
-            {user.houseNumber && (
-              <p className="text-xs font-semibold text-brand-600 dark:text-brand-500 uppercase mt-1">
-                House: {user.houseNumber}
-              </p>
-            )}
-          </div>
+          {/* Nav Links */}
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
             return (
               <Link
-                key={item.path}
+                key={item.label}
                 to={item.path}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all duration-200 ${
                   isActive
-                    ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-500'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-dark-hover'
+                    ? 'bg-[#002b16] text-meter-green shadow-[0_0_12px_rgba(0,255,136,0.15)]'
+                    : 'text-white/50 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
-                <Icon size={18} />
-                {item.label}
+                <Icon size={14} className={isActive ? 'text-meter-green' : ''} />
+                <span className="hidden lg:inline">{item.label}</span>
               </Link>
             );
           })}
+
+          {/* Divider */}
+          <div className="w-px h-6 bg-white/10 mx-1" />
+
+          {/* Log Reading Button */}
           <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              handleLogout();
-            }}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/10 mt-2 transition-all"
+            onClick={() => window.dispatchEvent(new CustomEvent('open-log-reading-modal'))}
+            className="flex items-center gap-1.5 bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-xs px-4 py-2 rounded-full transition-all shadow-[0_0_14px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)]"
           >
-            <LogOut size={18} />
-            Logout
+            <Plus size={14} />
+            <span>Log Reading</span>
           </button>
+
+          {/* Divider */}
+          <div className="w-px h-6 bg-white/10 mx-1" />
+
+          {/* User Avatar + Logout */}
+          {user && (
+            <div className="flex items-center gap-1.5 ml-0.5">
+              <div className="w-8 h-8 rounded-full bg-[#222] border border-white/10 overflow-hidden cursor-pointer hover:border-meter-green/40 transition-colors">
+                <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`} alt="" className="w-full h-full object-cover" />
+              </div>
+              <button
+                onClick={handleLogout}
+                className="p-2 rounded-full text-white/30 hover:text-white hover:bg-white/[0.06] transition-colors"
+                title="Logout"
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Mobile Header ── */}
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-[#0d1117]/90 backdrop-blur-xl z-40 border-b border-white/[0.06] flex items-center justify-between px-4">
+        <Link to="/dashboard" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-meter-green shadow-[0_0_10px_rgba(0,255,136,0.3)]">
+            <Zap size={16} className="text-meter-black fill-current" />
+          </div>
+          <span className="font-extrabold text-meter-green text-sm">ElecTrack</span>
+        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent('open-log-reading-modal'))}
+            className="flex items-center gap-1 bg-[#0ea5e9] text-white font-bold text-xs px-3 py-2 rounded-full"
+          >
+            <Plus size={14} />
+            <span>Log</span>
+          </button>
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 text-white/50 hover:text-white"
+          >
+            <Menu size={22} />
+          </button>
+        </div>
+      </div>
+
+      {/* ── Mobile Sidebar Overlay ── */}
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="relative w-72 max-w-sm bg-[#0d1117] border-r border-white/[0.06] flex flex-col h-full animate-slide-in-right">
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute top-4 right-4 p-2 text-white/40 hover:text-white"
+            >
+              <X size={20} />
+            </button>
+            
+            <div className="p-6 pb-4">
+              <Link to="/dashboard" className="flex items-center gap-3 select-none" onClick={() => setMobileMenuOpen(false)}>
+                <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-meter-green shadow-[0_0_16px_rgba(0,255,136,0.25)]">
+                  <Zap size={20} className="text-meter-black fill-current" />
+                </div>
+                <span className="text-lg font-extrabold text-meter-green">ElecTrack</span>
+              </Link>
+            </div>
+
+            <nav className="flex-1 px-3 space-y-1 mt-4">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.path;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-bold transition-all duration-200 ${
+                      isActive
+                        ? 'bg-[#002b16] text-meter-green shadow-[inset_4px_0_0_#00ff88]'
+                        : 'text-white/50 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    <Icon size={18} className={isActive ? 'text-meter-green' : ''} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {user && (
+              <div className="p-4 mt-auto border-t border-white/5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#222] border border-white/10 overflow-hidden flex-shrink-0">
+                    <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`} alt="" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-white truncate">{user.name}</p>
+                    <p className="text-xs text-white/40 truncate">{user.email}</p>
+                  </div>
+                  <button onClick={handleLogout} className="p-2 rounded-xl text-white/30 hover:text-white hover:bg-white/10 transition-colors" title="Logout">
+                    <LogOut size={18} />
+                  </button>
+                </div>
+              </div>
+            )}
+          </aside>
         </div>
       )}
 
-      {/* Main Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-8 animate-slide-up">
-        {children}
+      {/* ── Main Content Area (full width now) ── */}
+      <main className="flex-1 pt-16 md:pt-4 min-h-screen relative z-10 flex flex-col">
+        <div className="flex-1 p-4 md:px-8 md:pb-8 md:pt-2 w-full max-w-7xl mx-auto">
+          {children}
+        </div>
       </main>
-
-      {/* Footer */}
-      <footer className="py-6 text-center border-t border-slate-200/40 dark:border-dark-border/40 text-xs text-slate-400 dark:text-slate-500">
-        <p>© 2026 ElecTrack. Your intelligent power budget assistant.</p>
-      </footer>
     </div>
   );
 };

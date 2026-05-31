@@ -32,88 +32,121 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-10">
-      <div className="w-full max-w-md bg-white dark:bg-dark-card border border-slate-200/50 dark:border-dark-border/50 rounded-3xl shadow-xl p-8 overflow-hidden animate-slide-up">
-        {/* Branding Header */}
-        <div className="text-center flex flex-col items-center">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20 mb-3 hover:scale-105 transition-transform duration-200">
-            <Zap size={24} className="fill-current text-white animate-pulse" />
+    <div className="min-h-screen flex items-center justify-center py-10 px-4 circuit-bg relative">
+      {/* Ambient glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none" 
+        style={{ background: 'radial-gradient(circle, rgba(0,255,136,0.15) 0%, transparent 70%)' }} 
+      />
+      
+      <div className="w-full max-w-md relative z-10 animate-slide-up">
+        {/* Meter LCD Header */}
+        <div className="flex flex-col items-center mb-6 gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center glow-green"
+              style={{ background: 'linear-gradient(135deg, #00ff88, #00cc6a)' }}>
+              <Zap size={20} className="text-meter-black fill-current" />
+            </div>
+            <span className="font-orbitron text-lg font-bold text-meter-green text-glow-green tracking-wider">
+              ELECTRACK
+            </span>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Welcome back
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-[280px]">
-            Log in to monitor your monthly electricity consumption and subsidy cap
-          </p>
+          
+          {/* LCD Welcome Display */}
+          <div className="lcd-display rounded-lg px-6 py-2 border border-meter-green/25 animate-lcd-flicker shadow-[inset_0_0_10px_rgba(0,255,136,0.15),0_0_15px_rgba(0,255,136,0.05)]">
+            <span className="text-sm font-bold tracking-[0.25em]">WELCOME</span>
+          </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-          {error && (
-            <div className="p-3 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border border-red-200/30 rounded-2xl">
-              {error}
-            </div>
-          )}
+        {/* Login Card */}
+        <div className="glass-panel rounded-2xl p-8 border border-meter-border/50 relative overflow-hidden"
+          style={{ boxShadow: '0 0 30px rgba(0,255,136,0.05)' }}>
+          
+          {/* Subtle green top border accent */}
+          <div className="absolute top-0 left-0 right-0 h-[2px]"
+            style={{ background: 'linear-gradient(90deg, transparent, #00ff88, transparent)' }} />
 
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              Email Address
-            </label>
-            <div className="relative">
-              <input
-                type="email"
-                required
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <Mail size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
+          <div className="text-center">
+            <h2 className="text-2xl font-bold tracking-tight text-white">
+              Welcome back
+            </h2>
+            <p className="text-xs text-meter-text-dim mt-1.5 max-w-[280px] mx-auto">
+              Log in to monitor your monthly electricity consumption and subsidy cap
+            </p>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+            {error && (
+              <div className="p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl">
+                {error}
+              </div>
+            )}
+
+            <div>
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                Email Address
+              </label>
+              <div className="relative">
+                <input
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="meter-input pl-10"
+                />
+                <Mail size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
                 Password
               </label>
+              <div className="relative">
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="meter-input pl-10"
+                />
+                <Lock size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+              </div>
             </div>
-            <div className="relative">
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <Lock size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="meter-btn-primary w-full flex items-center justify-center gap-2 mt-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  Sign In
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 text-center text-xs text-meter-text-dim">
+            New to ElecTrack?{' '}
+            <Link to="/register" className="font-bold text-meter-green hover:underline">
+              Create an account
+            </Link>
           </div>
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-lg hover:shadow-brand-500/25 active:scale-[0.98] disabled:scale-100 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 mt-2"
-          >
-            {loading ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Signing in...
-              </>
-            ) : (
-              <>
-                Sign In
-                <ArrowRight size={16} />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          New to ElecTrack?{' '}
-          <Link to="/register" className="font-bold text-brand-600 dark:text-brand-500 hover:underline">
-            Create an account
+        {/* Back to Meter link */}
+        <div className="mt-4 text-center">
+          <Link to="/" className="text-xs text-meter-text-dim hover:text-meter-green transition-colors">
+            ← Back to Meter
           </Link>
         </div>
       </div>
@@ -162,119 +195,154 @@ export const Register = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-10">
-      <div className="w-full max-w-md bg-white dark:bg-dark-card border border-slate-200/50 dark:border-dark-border/50 rounded-3xl shadow-xl p-8 overflow-hidden animate-slide-up">
-        {/* Branding Header */}
-        <div className="text-center flex flex-col items-center">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20 mb-3 hover:scale-105 transition-transform duration-200">
-            <Zap size={24} className="fill-current text-white animate-pulse" />
+    <div className="min-h-screen flex items-center justify-center py-10 px-4 circuit-bg relative">
+      {/* Ambient glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none" 
+        style={{ background: 'radial-gradient(circle, rgba(0,255,136,0.15) 0%, transparent 70%)' }} 
+      />
+
+      <div className="w-full max-w-md relative z-10 animate-slide-up">
+        {/* Meter LCD Header */}
+        <div className="flex flex-col items-center mb-6 gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center glow-green"
+              style={{ background: 'linear-gradient(135deg, #00ff88, #00cc6a)' }}>
+              <Zap size={20} className="text-meter-black fill-current" />
+            </div>
+            <span className="font-orbitron text-lg font-bold text-meter-green text-glow-green tracking-wider">
+              ELECTRACK
+            </span>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Create Account
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-[280px]">
-            Set up your dashboard to track daily readings and save on power bills
-          </p>
+          
+          {/* LCD New User Display */}
+          <div className="lcd-display rounded-lg px-6 py-2 border border-meter-green/25 animate-lcd-flicker shadow-[inset_0_0_10px_rgba(0,255,136,0.15),0_0_15px_rgba(0,255,136,0.05)]">
+            <span className="text-sm font-bold tracking-[0.25em]">NEW USER</span>
+          </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          {error && (
-            <div className="p-3 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border border-red-200/30 rounded-2xl">
-              {error}
-            </div>
-          )}
+        {/* Register Card */}
+        <div className="glass-panel rounded-2xl p-8 border border-meter-border/50 relative overflow-hidden"
+          style={{ boxShadow: '0 0 30px rgba(0,255,136,0.05)' }}>
+          
+          {/* Subtle green top border accent */}
+          <div className="absolute top-0 left-0 right-0 h-[2px]"
+            style={{ background: 'linear-gradient(90deg, transparent, #00ff88, transparent)' }} />
 
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              Full Name *
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                required
-                placeholder="Jane Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <UserIcon size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
+          <div className="text-center">
+            <h2 className="text-2xl font-bold tracking-tight text-white">
+              Create Account
+            </h2>
+            <p className="text-xs text-meter-text-dim mt-1.5 max-w-[280px] mx-auto">
+              Set up your dashboard to track daily readings and save on power bills
+            </p>
           </div>
 
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              Email Address *
-            </label>
-            <div className="relative">
-              <input
-                type="email"
-                required
-                placeholder="jane@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <Mail size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              House Number / Name (Optional)
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="e.g. House 108"
-                value={houseNumber}
-                onChange={(e) => setHouseNumber(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <Home size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-              Password *
-            </label>
-            <div className="relative">
-              <input
-                type="password"
-                required
-                placeholder="Min 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-dark-border/60 bg-transparent text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:text-white"
-              />
-              <Lock size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:shadow-lg hover:shadow-brand-500/25 active:scale-[0.98] disabled:scale-100 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 mt-2"
-          >
-            {loading ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Creating Account...
-              </>
-            ) : (
-              <>
-                Create Account
-                <ArrowRight size={16} />
-              </>
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+            {error && (
+              <div className="p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl">
+                {error}
+              </div>
             )}
-          </button>
-        </form>
 
-        <div className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          Already have an account?{' '}
-          <Link to="/login" className="font-bold text-brand-600 dark:text-brand-500 hover:underline">
-            Log in
+            <div>
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                Full Name *
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  placeholder="Jane Doe"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="meter-input pl-10"
+                />
+                <UserIcon size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                Email Address *
+              </label>
+              <div className="relative">
+                <input
+                  type="email"
+                  required
+                  placeholder="jane@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="meter-input pl-10"
+                />
+                <Mail size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                House Number / Name (Optional)
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="e.g. House 108"
+                  value={houseNumber}
+                  onChange={(e) => setHouseNumber(e.target.value)}
+                  className="meter-input pl-10"
+                />
+                <Home size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
+                Password *
+              </label>
+              <div className="relative">
+                <input
+                  type="password"
+                  required
+                  placeholder="Min 6 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="meter-input pl-10"
+                />
+                <Lock size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="meter-btn-primary w-full flex items-center justify-center gap-2 mt-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Creating Account...
+                </>
+              ) : (
+                <>
+                  Create Account
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 text-center text-xs text-meter-text-dim">
+            Already have an account?{' '}
+            <Link to="/login" className="font-bold text-meter-green hover:underline">
+              Log in
+            </Link>
+          </div>
+        </div>
+
+        {/* Back to Meter link */}
+        <div className="mt-4 text-center">
+          <Link to="/" className="text-xs text-meter-text-dim hover:text-meter-green transition-colors">
+            ← Back to Meter
           </Link>
         </div>
       </div>
