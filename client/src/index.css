@@ -251,3 +251,38 @@
   border-radius: 12px !important;
   box-shadow: 0 8px 32px rgba(0,0,0,0.4) !important;
 }
+
+/* ========== BODY TRANSITIONS ON LOGIN/AUTH SUCCESS & PAGE LOAD ========== */
+@keyframes exitZoomIn {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes entranceZoomOut {
+  0% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.exit-zoom-active {
+  animation: exitZoomIn 0.7s ease-in forwards;
+  transform-origin: center center;
+  overflow: hidden;
+}
+
+.entrance-zoom-active {
+  animation: entranceZoomOut 0.7s ease-out forwards;
+  transform-origin: center center;
+  overflow: hidden;
+}

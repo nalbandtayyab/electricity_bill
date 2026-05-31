@@ -22,7 +22,16 @@ export const Layout = ({ children }) => {
 
   useEffect(() => {
     document.body.classList.add('dark');
+    document.body.classList.remove('exit-zoom-active');
+    document.body.classList.add('entrance-zoom-active');
+
+    const timer = setTimeout(() => {
+      document.body.classList.remove('entrance-zoom-active');
+    }, 700);
+
     localStorage.setItem('theme', 'dark');
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleLogout = async () => {

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Zap, Mail, Lock, User as UserIcon, Home, Loader2, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Home, Loader2, ArrowRight, Eye, EyeOff, LogIn, HardHat } from 'lucide-react';
 
 export const Login = () => {
   const { login } = useAuth();
@@ -10,6 +10,13 @@ export const Login = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSuccessful, setIsSuccessful] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.remove('exit-zoom-active');
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,135 +29,396 @@ export const Login = () => {
     setError('');
 
     try {
-      await login(email, password);
-      navigate('/dashboard');
+      const loggedUser = await login(email, password);
+      // Trigger zoom out animation
+      setIsSuccessful(true);
+      document.body.classList.add('exit-zoom-active');
+
+      // Wait for the 700-millisecond animation to finish before navigating
+      setTimeout(() => {
+        if (loggedUser?.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/dashboard');
+        }
+      }, 700);
     } catch (err) {
       setError(err.message || 'Invalid credentials');
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-10 px-4 circuit-bg relative">
-      {/* Ambient glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none" 
-        style={{ background: 'radial-gradient(circle, rgba(0,255,136,0.15) 0%, transparent 70%)' }} 
-      />
-      
-      <div className="w-full max-w-md relative z-10 animate-slide-up">
-        {/* Meter LCD Header */}
-        <div className="flex flex-col items-center mb-6 gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center glow-green"
-              style={{ background: 'linear-gradient(135deg, #00ff88, #00cc6a)' }}>
-              <Zap size={20} className="text-meter-black fill-current" />
-            </div>
-            <span className="font-orbitron text-lg font-bold text-meter-green text-glow-green tracking-wider">
-              ELECTRACK
-            </span>
+    <>
+      <style>{`
+        @keyframes entranceZoomOut {
+          0% {
+            transform: scale(1.8);
+            opacity: 0;
+          }
+          100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+        @keyframes exitZoomIn {
+          0% {
+            transform: scale(1);
+            opacity: 1;
+          }
+          100% {
+            transform: scale(1.8);
+            opacity: 0;
+          }
+        }
+        .animate-entrance {
+          animation: entranceZoomOut 0.7s ease-out forwards;
+          transform-origin: center center;
+        }
+        .animate-exit {
+          animation: exitZoomIn 0.7s ease-in forwards;
+          transform-origin: center center;
+        }
+      `}</style>
+      <div
+        className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${isSuccessful ? 'animate-exit' : 'animate-entrance'}`}
+        style={{
+          backgroundColor: '#cbd5e1',
+          backgroundImage: 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
+          backgroundSize: '80px 80px',
+          backgroundPosition: 'center center'
+        }}
+      >
+        {/* Outer mounting brackets (top) */}
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-6 bg-slate-700 rounded-t-lg border-t-2 border-slate-500 shadow-lg flex items-center justify-around px-4">
+          <div className="w-3 h-3 rounded-full bg-slate-900 border border-slate-600 flex items-center justify-center">
+            <div className="w-1.5 h-0.5 bg-slate-500 rotate-45"></div>
           </div>
-          
-          {/* LCD Welcome Display */}
-          <div className="lcd-display rounded-lg px-6 py-2 border border-meter-green/25 animate-lcd-flicker shadow-[inset_0_0_10px_rgba(0,255,136,0.15),0_0_15px_rgba(0,255,136,0.05)]">
-            <span className="text-sm font-bold tracking-[0.25em]">WELCOME</span>
-          </div>
-        </div>
-
-        {/* Login Card */}
-        <div className="glass-panel rounded-2xl p-8 border border-meter-border/50 relative overflow-hidden"
-          style={{ boxShadow: '0 0 30px rgba(0,255,136,0.05)' }}>
-          
-          {/* Subtle green top border accent */}
-          <div className="absolute top-0 left-0 right-0 h-[2px]"
-            style={{ background: 'linear-gradient(90deg, transparent, #00ff88, transparent)' }} />
-
-          <div className="text-center">
-            <h2 className="text-2xl font-bold tracking-tight text-white">
-              Welcome back
-            </h2>
-            <p className="text-xs text-meter-text-dim mt-1.5 max-w-[280px] mx-auto">
-              Log in to monitor your monthly electricity consumption and subsidy cap
-            </p>
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-            {error && (
-              <div className="p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl">
-                {error}
-              </div>
-            )}
-
-            <div>
-              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
-                Email Address
-              </label>
-              <div className="relative">
-                <input
-                  type="email"
-                  required
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="meter-input pl-10"
-                />
-                <Mail size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="meter-input pl-10"
-                />
-                <Lock size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="meter-btn-primary w-full flex items-center justify-center gap-2 mt-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                <>
-                  Sign In
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center text-xs text-meter-text-dim">
-            New to ElecTrack?{' '}
-            <Link to="/register" className="font-bold text-meter-green hover:underline">
-              Create an account
-            </Link>
+          <div className="w-3 h-3 rounded-full bg-slate-900 border border-slate-600 flex items-center justify-center">
+            <div className="w-1.5 h-0.5 bg-slate-500 -rotate-45"></div>
           </div>
         </div>
 
-        {/* Back to Meter link */}
-        <div className="mt-4 text-center">
-          <Link to="/" className="text-xs text-meter-text-dim hover:text-meter-green transition-colors">
-            ← Back to Meter
-          </Link>
+        {/* Main Electric Meter Container */}
+        <div
+          className="w-full max-w-[1050px] bg-[#e2e8f0] border-[6px] border-[#cbd5e1] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative"
+          style={{
+            transformOrigin: 'center center',
+            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+          }}
+        >
+          {/* Metal screws at 4 corners of the casing */}
+          {/* Top Left */}
+          <div className="absolute top-4 left-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute"></div>
+            </div>
+          </div>
+          {/* Top Right */}
+          <div className="absolute top-4 right-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute rotate-45"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute rotate-45"></div>
+            </div>
+          </div>
+          {/* Bottom Left */}
+          <div className="absolute bottom-4 left-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute -rotate-12"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute -rotate-12"></div>
+            </div>
+          </div>
+          {/* Bottom Right */}
+          <div className="absolute bottom-4 right-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute rotate-[75deg]"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute rotate-[75deg]"></div>
+            </div>
+          </div>
+
+          {/* LEFT PANEL: Warning Symbol & Vents */}
+          <div className="w-full md:w-[15%] flex flex-col items-center justify-between py-8 border-b-2 md:border-b-0 md:border-r-2 border-slate-300/80 gap-6">
+            {/* Warning sign */}
+            <div className="flex flex-col items-center">
+              <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-md">
+                <polygon points="50,12 90,85 10,85" fill="#eab308" stroke="#1e293b" strokeWidth="6" strokeLinejoin="round" />
+                <path d="M50,30 L42,56 L53,56 L47,78 L63,48 L50,48 Z" fill="#1e293b" />
+              </svg>
+            </div>
+
+            {/* 3 Vertical vents */}
+            <div className="flex justify-center gap-1.5 w-full">
+              <div className="w-3.5 h-16 bg-[#1e293b] rounded-full shadow-inner border border-slate-400/40"></div>
+              <div className="w-3.5 h-16 bg-[#1e293b] rounded-full shadow-inner border border-slate-400/40"></div>
+              <div className="w-3.5 h-16 bg-[#1e293b] rounded-full shadow-inner border border-slate-400/40"></div>
+            </div>
+
+            {/* 5 Horizontal lines */}
+            <div className="flex flex-col gap-1.5 w-12">
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+            </div>
+          </div>
+
+          {/* MIDDLE SECTION: Screen / LCD Display */}
+          <div className="flex-1 bg-[#0f172a] p-2 md:p-3 rounded-[24px] shadow-inner border-4 border-slate-400/60 flex flex-col min-h-[480px]">
+            <div className="flex-1 bg-[#f0f4f8] rounded-[18px] p-4 md:p-6 flex flex-col justify-between overflow-hidden relative border border-slate-800">
+              {/* Screen Header */}
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3 z-10">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#0d9488] flex items-center justify-center text-white shadow shadow-teal-700/20">
+                    <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+                      <path d="M13,2 L4,14 L12,14 L11,22 L20,10 L12,10 L13,2 Z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h1 className="text-base md:text-lg font-black text-slate-800 tracking-tight leading-none">ELECTRIC METER</h1>
+                    <p className="text-[9px] md:text-xs text-slate-500 font-medium">Smart Connections. Better Tomorrow.</p>
+                  </div>
+                </div>
+
+                {/* Power lines & tower SVG illustration */}
+                <div className="hidden sm:block">
+                  <svg viewBox="0 0 160 60" className="w-28 h-10 text-teal-600/70">
+                    {/* Hills */}
+                    <path d="M0,60 Q40,40 80,55 T160,50 L160,60 L0,60 Z" fill="#e2e8f0" />
+                    {/* Tower 1 */}
+                    <g transform="translate(90, 10) scale(0.4)" stroke="currentColor" strokeWidth="2.5" fill="none">
+                      <line x1="20" y1="80" x2="35" y2="10" />
+                      <line x1="50" y1="80" x2="35" y2="10" />
+                      <line x1="20" y1="80" x2="50" y2="80" />
+                      <line x1="27" y1="45" x2="43" y2="45" />
+                      <line x1="31" y1="25" x2="39" y2="25" />
+                      <line x1="10" y1="30" x2="60" y2="30" />
+                      <line x1="15" y1="50" x2="55" y2="50" />
+                    </g>
+                    {/* Tower 2 */}
+                    <g transform="translate(125, 2) scale(0.55)" stroke="currentColor" strokeWidth="2.5" fill="none">
+                      <line x1="20" y1="80" x2="35" y2="10" />
+                      <line x1="50" y1="80" x2="35" y2="10" />
+                      <line x1="20" y1="80" x2="50" y2="80" />
+                      <line x1="27" y1="45" x2="43" y2="45" />
+                      <line x1="31" y1="25" x2="39" y2="25" />
+                      <line x1="10" y1="30" x2="60" y2="30" />
+                      <line x1="15" y1="50" x2="55" y2="50" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              {/* Login Card */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 md:p-6 my-4 z-10 flex-1 flex flex-col justify-center">
+                <div className="text-center mb-4">
+                  <h2 className="text-lg md:text-xl font-bold text-slate-800 leading-none">Welcome Back!</h2>
+                  <p className="text-xs text-slate-500 mt-1">Please login to your account</p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+                  {error && (
+                    <div className="p-2.5 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl">
+                      {error}
+                    </div>
+                  )}
+
+                  {/* Email field (Username) */}
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                      <UserIcon size={16} />
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      placeholder="Username"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                    />
+                  </div>
+
+                  {/* Password field */}
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                      <Lock size={16} />
+                    </span>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      placeholder="Password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full pl-10 pr-10 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+
+                  {/* Checkbox and Forgot Password */}
+                  <div className="flex items-center justify-between text-[11px] md:text-xs">
+                    <label className="flex items-center gap-1.5 text-slate-500 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                      />
+                      Remember me
+                    </label>
+                    <Link to="#" className="font-semibold text-teal-700 hover:underline">
+                      Forgot Password?
+                    </Link>
+                  </div>
+
+                  {/* Submit button */}
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-[#0f766e] hover:bg-[#0d9488] active:scale-[0.98] disabled:scale-100 disabled:opacity-50 transition-all flex items-center justify-center gap-2 mt-1 shadow shadow-teal-900/10"
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 size={16} className="animate-spin" />
+                        Logging in...
+                      </>
+                    ) : (
+                      <>
+                        <LogIn size={16} />
+                        Login
+                      </>
+                    )}
+                  </button>
+                </form>
+
+
+                <div className="mt-3.5 text-center text-xs text-slate-500">
+                  New here?{' '}
+                  <Link to="/register" className="font-bold text-teal-700 hover:underline">
+                    Create an account
+                  </Link>
+                </div>
+              </div>
+
+              {/* Bottom illustrations */}
+              <div className="absolute bottom-0 left-0 right-0 h-16 pointer-events-none z-0">
+                <svg viewBox="0 0 600 80" className="w-full h-full text-teal-700/10" preserveAspectRatio="none">
+                  {/* Hills */}
+                  <path d="M0,80 Q100,40 250,70 T600,60 L600,80 L0,80 Z" fill="#ccfbf1" opacity="0.6" />
+                  <path d="M0,80 Q150,55 350,75 T600,65 L600,80 L0,80 Z" fill="#99f6e4" opacity="0.4" />
+
+                  {/* Micro skyline */}
+                  <g fill="#2dd4bf" opacity="0.15" transform="translate(15, 30)">
+                    <rect x="0" y="20" width="8" height="30" />
+                    <rect x="10" y="10" width="12" height="40" />
+                    <rect x="24" y="18" width="6" height="32" />
+                    <rect x="32" y="25" width="14" height="25" />
+                  </g>
+
+                  {/* Mini wind turbines */}
+                  <g transform="translate(180, 25)" stroke="#94a3b8" strokeWidth="1" fill="none">
+                    <line x1="0" y1="35" x2="0" y2="0" />
+                    <circle cx="0" cy="0" r="1.5" fill="#94a3b8" />
+                    <g className="animate-[spin_4s_linear_infinite]" style={{ transformOrigin: '0px 0px' }}>
+                      <line x1="0" y1="0" x2="0" y2="-12" />
+                      <line x1="0" y1="0" x2="10" y2="6" />
+                      <line x1="0" y1="0" x2="-10" y2="6" />
+                    </g>
+                  </g>
+                  <g transform="translate(210, 15)" stroke="#cbd5e1" strokeWidth="0.8" fill="none">
+                    <line x1="0" y1="45" x2="0" y2="0" />
+                    <circle cx="0" cy="0" r="1" fill="#cbd5e1" />
+                    <g className="animate-[spin_6s_linear_infinite]" style={{ transformOrigin: '0px 0px' }}>
+                      <line x1="0" y1="0" x2="0" y2="-15" />
+                      <line x1="0" y1="0" x2="13" y2="7.5" />
+                      <line x1="0" y1="0" x2="-13" y2="7.5" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT PANEL: Specifications & Barcode */}
+          <div className="w-full md:w-[25%] flex flex-col justify-between p-4 md:p-6 gap-6">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h2 className="text-base md:text-lg font-black tracking-tight text-slate-800 leading-none">SMART</h2>
+                <h2 className="text-base md:text-lg font-black tracking-tight text-slate-800 leading-none">ENERGY</h2>
+                <h2 className="text-base md:text-lg font-black tracking-tight text-slate-800 leading-none">METER</h2>
+              </div>
+
+              <div className="w-full h-[2px] bg-slate-300"></div>
+
+              <table className="text-[10px] md:text-xs text-slate-600 font-semibold border-collapse">
+                <tbody>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Model:</td>
+                    <td className="py-1">EMTR-2024</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Voltage:</td>
+                    <td className="py-1">230V</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Frequency:</td>
+                    <td className="py-1">50Hz</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Class:</td>
+                    <td className="py-1">1.0</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Constant:</td>
+                    <td className="py-1">3200 imp/kWh</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-col items-center gap-1.5">
+              {/* CSS Barcode */}
+              <div className="flex gap-[2px] h-10 items-end bg-white px-2 py-1 border border-slate-300 rounded shadow-sm">
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[4px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[4px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[4px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+              </div>
+              <span className="text-[10px] text-slate-500 font-mono tracking-widest leading-none">S/N: 2024-00123456</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Outer conduits (bottom) */}
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex gap-4 w-48 h-12 z-0">
+          <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
+          <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
+          <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
@@ -163,6 +431,12 @@ export const Register = () => {
   const [houseNumber, setHouseNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSuccessful, setIsSuccessful] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.remove('exit-zoom-active');
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -185,167 +459,404 @@ export const Register = () => {
     setError('');
 
     try {
-      await register(name, email, password, houseNumber);
-      navigate('/dashboard');
+      const loggedUser = await register(name, email, password, houseNumber);
+      setIsSuccessful(true);
+      document.body.classList.add('exit-zoom-active');
+      setTimeout(() => {
+        if (loggedUser?.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/dashboard');
+        }
+      }, 700);
     } catch (err) {
       setError(err.message || 'Registration failed');
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-10 px-4 circuit-bg relative">
-      {/* Ambient glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full opacity-20 pointer-events-none" 
-        style={{ background: 'radial-gradient(circle, rgba(0,255,136,0.15) 0%, transparent 70%)' }} 
-      />
-
-      <div className="w-full max-w-md relative z-10 animate-slide-up">
-        {/* Meter LCD Header */}
-        <div className="flex flex-col items-center mb-6 gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center glow-green"
-              style={{ background: 'linear-gradient(135deg, #00ff88, #00cc6a)' }}>
-              <Zap size={20} className="text-meter-black fill-current" />
-            </div>
-            <span className="font-orbitron text-lg font-bold text-meter-green text-glow-green tracking-wider">
-              ELECTRACK
-            </span>
+    <>
+      <style>{`
+        @keyframes entranceZoomOut {
+          0% {
+            transform: scale(1.8);
+            opacity: 0;
+          }
+          100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+        @keyframes exitZoomIn {
+          0% {
+            transform: scale(1);
+            opacity: 1;
+          }
+          100% {
+            transform: scale(1.8);
+            opacity: 0;
+          }
+        }
+        .animate-entrance {
+          animation: entranceZoomOut 0.7s ease-out forwards;
+          transform-origin: center center;
+        }
+        .animate-exit {
+          animation: exitZoomIn 0.7s ease-in forwards;
+          transform-origin: center center;
+        }
+      `}</style>
+      <div
+        className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${isSuccessful ? 'animate-exit' : 'animate-entrance'}`}
+        style={{
+          backgroundColor: '#cbd5e1',
+          backgroundImage: 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
+          backgroundSize: '80px 80px',
+          backgroundPosition: 'center center'
+        }}
+      >
+        {/* Outer mounting brackets (top) */}
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-6 bg-slate-700 rounded-t-lg border-t-2 border-slate-500 shadow-lg flex items-center justify-around px-4">
+          <div className="w-3 h-3 rounded-full bg-slate-900 border border-slate-600 flex items-center justify-center">
+            <div className="w-1.5 h-0.5 bg-slate-500 rotate-45"></div>
           </div>
-          
-          {/* LCD New User Display */}
-          <div className="lcd-display rounded-lg px-6 py-2 border border-meter-green/25 animate-lcd-flicker shadow-[inset_0_0_10px_rgba(0,255,136,0.15),0_0_15px_rgba(0,255,136,0.05)]">
-            <span className="text-sm font-bold tracking-[0.25em]">NEW USER</span>
-          </div>
-        </div>
-
-        {/* Register Card */}
-        <div className="glass-panel rounded-2xl p-8 border border-meter-border/50 relative overflow-hidden"
-          style={{ boxShadow: '0 0 30px rgba(0,255,136,0.05)' }}>
-          
-          {/* Subtle green top border accent */}
-          <div className="absolute top-0 left-0 right-0 h-[2px]"
-            style={{ background: 'linear-gradient(90deg, transparent, #00ff88, transparent)' }} />
-
-          <div className="text-center">
-            <h2 className="text-2xl font-bold tracking-tight text-white">
-              Create Account
-            </h2>
-            <p className="text-xs text-meter-text-dim mt-1.5 max-w-[280px] mx-auto">
-              Set up your dashboard to track daily readings and save on power bills
-            </p>
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-            {error && (
-              <div className="p-3 text-xs font-semibold text-meter-red bg-red-950/20 border border-red-900/30 rounded-xl">
-                {error}
-              </div>
-            )}
-
-            <div>
-              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
-                Full Name *
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  required
-                  placeholder="Jane Doe"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="meter-input pl-10"
-                />
-                <UserIcon size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
-                Email Address *
-              </label>
-              <div className="relative">
-                <input
-                  type="email"
-                  required
-                  placeholder="jane@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="meter-input pl-10"
-                />
-                <Mail size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
-                House Number / Name (Optional)
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="e.g. House 108"
-                  value={houseNumber}
-                  onChange={(e) => setHouseNumber(e.target.value)}
-                  className="meter-input pl-10"
-                />
-                <Home size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block mb-1.5">
-                Password *
-              </label>
-              <div className="relative">
-                <input
-                  type="password"
-                  required
-                  placeholder="Min 6 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="meter-input pl-10"
-                />
-                <Lock size={16} className="absolute left-3.5 top-3.5 text-meter-text-dim" />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="meter-btn-primary w-full flex items-center justify-center gap-2 mt-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  Creating Account...
-                </>
-              ) : (
-                <>
-                  Create Account
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center text-xs text-meter-text-dim">
-            Already have an account?{' '}
-            <Link to="/login" className="font-bold text-meter-green hover:underline">
-              Log in
-            </Link>
+          <div className="w-3 h-3 rounded-full bg-slate-900 border border-slate-600 flex items-center justify-center">
+            <div className="w-1.5 h-0.5 bg-slate-500 -rotate-45"></div>
           </div>
         </div>
 
-        {/* Back to Meter link */}
-        <div className="mt-4 text-center">
-          <Link to="/" className="text-xs text-meter-text-dim hover:text-meter-green transition-colors">
-            ← Back to Meter
-          </Link>
+        {/* Main Electric Meter Container */}
+        <div
+          className="w-full max-w-[1050px] bg-[#e2e8f0] border-[6px] border-[#cbd5e1] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative"
+          style={{
+            transformOrigin: 'center center',
+            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+          }}
+        >
+          {/* Metal screws at 4 corners of the casing */}
+          {/* Top Left */}
+          <div className="absolute top-4 left-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute"></div>
+            </div>
+          </div>
+          {/* Top Right */}
+          <div className="absolute top-4 right-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute rotate-45"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute rotate-45"></div>
+            </div>
+          </div>
+          {/* Bottom Left */}
+          <div className="absolute bottom-4 left-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute -rotate-12"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute -rotate-12"></div>
+            </div>
+          </div>
+          {/* Bottom Right */}
+          <div className="absolute bottom-4 right-4 w-7 h-7 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 border border-slate-600 flex items-center justify-center shadow-md">
+            <div className="w-full h-full rounded-full flex items-center justify-center relative">
+              <div className="w-4 h-1 bg-slate-700 absolute rotate-[75deg]"></div>
+              <div className="w-1 h-4 bg-slate-700 absolute rotate-[75deg]"></div>
+            </div>
+          </div>
+
+          {/* LEFT PANEL: Warning Symbol & Vents */}
+          <div className="w-full md:w-[15%] flex flex-col items-center justify-between py-8 border-b-2 md:border-b-0 md:border-r-2 border-slate-300/80 gap-6">
+            {/* Warning sign */}
+            <div className="flex flex-col items-center">
+              <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-md">
+                <polygon points="50,12 90,85 10,85" fill="#eab308" stroke="#1e293b" strokeWidth="6" strokeLinejoin="round" />
+                <path d="M50,30 L42,56 L53,56 L47,78 L63,48 L50,48 Z" fill="#1e293b" />
+              </svg>
+            </div>
+
+            {/* 3 Vertical vents */}
+            <div className="flex justify-center gap-1.5 w-full">
+              <div className="w-3.5 h-16 bg-[#1e293b] rounded-full shadow-inner border border-slate-400/40"></div>
+              <div className="w-3.5 h-16 bg-[#1e293b] rounded-full shadow-inner border border-slate-400/40"></div>
+              <div className="w-3.5 h-16 bg-[#1e293b] rounded-full shadow-inner border border-slate-400/40"></div>
+            </div>
+
+            {/* 5 Horizontal lines */}
+            <div className="flex flex-col gap-1.5 w-12">
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+              <div className="h-1 bg-slate-400 rounded-full w-full"></div>
+            </div>
+          </div>
+
+          {/* MIDDLE SECTION: Screen / LCD Display */}
+          <div className="flex-1 bg-[#0f172a] p-2 md:p-3 rounded-[24px] shadow-inner border-4 border-slate-400/60 flex flex-col min-h-[480px]">
+            <div className="flex-1 bg-[#f0f4f8] rounded-[18px] p-4 md:p-6 flex flex-col justify-between overflow-hidden relative border border-slate-800">
+              {/* Screen Header */}
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3 z-10">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#0d9488] flex items-center justify-center text-white shadow shadow-teal-700/20">
+                    <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
+                      <path d="M13,2 L4,14 L12,14 L11,22 L20,10 L12,10 L13,2 Z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h1 className="text-base md:text-lg font-black text-slate-800 tracking-tight leading-none">ELECTRIC METER</h1>
+                    <p className="text-[9px] md:text-xs text-slate-500 font-medium">Smart Connections. Better Tomorrow.</p>
+                  </div>
+                </div>
+
+                {/* Power lines & tower SVG illustration */}
+                <div className="hidden sm:block">
+                  <svg viewBox="0 0 160 60" className="w-28 h-10 text-teal-600/70">
+                    {/* Hills */}
+                    <path d="M0,60 Q40,40 80,55 T160,50 L160,60 L0,60 Z" fill="#e2e8f0" />
+                    {/* Tower 1 */}
+                    <g transform="translate(90, 10) scale(0.4)" stroke="currentColor" strokeWidth="2.5" fill="none">
+                      <line x1="20" y1="80" x2="35" y2="10" />
+                      <line x1="50" y1="80" x2="35" y2="10" />
+                      <line x1="20" y1="80" x2="50" y2="80" />
+                      <line x1="27" y1="45" x2="43" y2="45" />
+                      <line x1="31" y1="25" x2="39" y2="25" />
+                      <line x1="10" y1="30" x2="60" y2="30" />
+                      <line x1="15" y1="50" x2="55" y2="50" />
+                    </g>
+                    {/* Tower 2 */}
+                    <g transform="translate(125, 2) scale(0.55)" stroke="currentColor" strokeWidth="2.5" fill="none">
+                      <line x1="20" y1="80" x2="35" y2="10" />
+                      <line x1="50" y1="80" x2="35" y2="10" />
+                      <line x1="20" y1="80" x2="50" y2="80" />
+                      <line x1="27" y1="45" x2="43" y2="45" />
+                      <line x1="31" y1="25" x2="39" y2="25" />
+                      <line x1="10" y1="30" x2="60" y2="30" />
+                      <line x1="15" y1="50" x2="55" y2="50" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              {/* Form Card */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 md:p-5 my-3 z-10 flex-1 flex flex-col justify-center">
+                <div className="text-center mb-3">
+                  <h2 className="text-lg md:text-xl font-bold text-slate-800 leading-none">Create Account</h2>
+                  <p className="text-[11px] text-slate-500 mt-1">Set up your dashboard to track readings</p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
+                  {error && (
+                    <div className="p-2 text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl">
+                      {error}
+                    </div>
+                  )}
+
+                  {/* Full Name */}
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <UserIcon size={14} />
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Full Name *"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                    />
+                  </div>
+
+                  {/* Email Address */}
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <Mail size={14} />
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      placeholder="Email Address *"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                    />
+                  </div>
+
+                  {/* House Number */}
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <Home size={14} />
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="House Number / Name (Optional)"
+                      value={houseNumber}
+                      onChange={(e) => setHouseNumber(e.target.value)}
+                      className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                    />
+                  </div>
+
+                  {/* Password */}
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <Lock size={14} />
+                    </span>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      placeholder="Password *"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full pl-9 pr-9 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                    >
+                      {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </div>
+
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2 rounded-xl text-xs font-bold text-white bg-[#0f766e] hover:bg-[#0d9488] active:scale-[0.98] disabled:scale-100 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 mt-1 shadow shadow-teal-900/10"
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        Creating Account...
+                      </>
+                    ) : (
+                      <>
+                        Create Account
+                        <ArrowRight size={14} />
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                <div className="mt-3 text-center text-xs text-slate-500">
+                  Already have an account?{' '}
+                  <Link to="/login" className="font-bold text-teal-700 hover:underline">
+                    Log in
+                  </Link>
+                </div>
+              </div>
+
+              {/* Bottom illustrations */}
+              <div className="absolute bottom-0 left-0 right-0 h-16 pointer-events-none z-0">
+                <svg viewBox="0 0 600 80" className="w-full h-full text-teal-700/10" preserveAspectRatio="none">
+                  {/* Hills */}
+                  <path d="M0,80 Q100,40 250,70 T600,60 L600,80 L0,80 Z" fill="#ccfbf1" opacity="0.6" />
+                  <path d="M0,80 Q150,55 350,75 T600,65 L600,80 L0,80 Z" fill="#99f6e4" opacity="0.4" />
+
+                  {/* Micro skyline */}
+                  <g fill="#2dd4bf" opacity="0.15" transform="translate(15, 30)">
+                    <rect x="0" y="20" width="8" height="30" />
+                    <rect x="10" y="10" width="12" height="40" />
+                    <rect x="24" y="18" width="6" height="32" />
+                    <rect x="32" y="25" width="14" height="25" />
+                  </g>
+
+                  {/* Mini wind turbines */}
+                  <g transform="translate(180, 25)" stroke="#94a3b8" strokeWidth="1" fill="none">
+                    <line x1="0" y1="35" x2="0" y2="0" />
+                    <circle cx="0" cy="0" r="1.5" fill="#94a3b8" />
+                    <g className="animate-[spin_4s_linear_infinite]" style={{ transformOrigin: '0px 0px' }}>
+                      <line x1="0" y1="0" x2="0" y2="-12" />
+                      <line x1="0" y1="0" x2="10" y2="6" />
+                      <line x1="0" y1="0" x2="-10" y2="6" />
+                    </g>
+                  </g>
+                  <g transform="translate(210, 15)" stroke="#cbd5e1" strokeWidth="0.8" fill="none">
+                    <line x1="0" y1="45" x2="0" y2="0" />
+                    <circle cx="0" cy="0" r="1" fill="#cbd5e1" />
+                    <g className="animate-[spin_6s_linear_infinite]" style={{ transformOrigin: '0px 0px' }}>
+                      <line x1="0" y1="0" x2="0" y2="-15" />
+                      <line x1="0" y1="0" x2="13" y2="7.5" />
+                      <line x1="0" y1="0" x2="-13" y2="7.5" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT PANEL: Specifications & Barcode */}
+          <div className="w-full md:w-[25%] flex flex-col justify-between p-4 md:p-6 gap-6">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h2 className="text-base md:text-lg font-black tracking-tight text-slate-800 leading-none">SMART</h2>
+                <h2 className="text-base md:text-lg font-black tracking-tight text-slate-800 leading-none">ENERGY</h2>
+                <h2 className="text-base md:text-lg font-black tracking-tight text-slate-800 leading-none">METER</h2>
+              </div>
+
+              <div className="w-full h-[2px] bg-slate-300"></div>
+
+              <table className="text-[10px] md:text-xs text-slate-600 font-semibold border-collapse">
+                <tbody>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Model:</td>
+                    <td className="py-1">EMTR-2024</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Voltage:</td>
+                    <td className="py-1">230V</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Frequency:</td>
+                    <td className="py-1">50Hz</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Class:</td>
+                    <td className="py-1">1.0</td>
+                  </tr>
+                  <tr>
+                    <td className="py-1 pr-2 text-slate-500 font-normal">Constant:</td>
+                    <td className="py-1">3200 imp/kWh</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-col items-center gap-1.5">
+              {/* CSS Barcode */}
+              <div className="flex gap-[2px] h-10 items-end bg-white px-2 py-1 border border-slate-300 rounded shadow-sm">
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[4px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[4px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[4px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+                <div className="w-[2px] h-full bg-slate-900"></div>
+                <div className="w-[1px] h-full bg-slate-900"></div>
+                <div className="w-[3px] h-full bg-slate-900"></div>
+              </div>
+              <span className="text-[10px] text-slate-500 font-mono tracking-widest leading-none">S/N: 2024-00123456</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Outer conduits (bottom) */}
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex gap-4 w-48 h-12 z-0">
+          <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
+          <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
+          <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
