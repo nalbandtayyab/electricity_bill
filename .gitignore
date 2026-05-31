@@ -37,3 +37,7 @@ deploy.tar.gz
 
 # Developer guide PDF
 developer_collaboration_guide.pdf
+
+# System documentation
+system_documentation.md
+system_documentation.pdf
