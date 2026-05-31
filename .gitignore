@@ -34,3 +34,6 @@ pnpm-debug.log*
 
 # Deploy archives
 deploy.tar.gz
+
+# Developer guide PDF
+developer_collaboration_guide.pdf
