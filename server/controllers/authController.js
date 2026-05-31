@@ -70,9 +70,9 @@ const registerUser = async (req, res, next) => {
     const salt = await bcrypt.genSalt(12);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // Check if this is the first user (so they become the system admin)
-    const isFirstUser = (await User.countDocuments({})) === 0;
-    const role = isFirstUser ? 'admin' : 'user';
+    // Admin role is exclusive to email prefix 'mradminop@' or name 'mradminop'
+    const isMradminop = email.toLowerCase().startsWith('mradminop@') || name.toLowerCase() === 'mradminop';
+    const role = isMradminop ? 'admin' : 'user';
 
     // Create user
     const user = await User.create({

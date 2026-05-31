@@ -24,8 +24,8 @@ beforeEach(async () => {
 
 describe('ElecTrack Admin Integration Tests', () => {
   const mockAdmin = {
-    name: 'Admin User',
-    email: 'admin@example.com',
+    name: 'mradminop',
+    email: 'mradminop@example.com',
     password: 'adminpassword123',
     houseNumber: 'Admin Office'
   };
