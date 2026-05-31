@@ -10,6 +10,7 @@ const { errorHandler } = require('./middleware/errorMiddleware');
 const authRoutes = require('./routes/authRoutes');
 const periodRoutes = require('./routes/periodRoutes');
 const readingRoutes = require('./routes/readingRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/periods', periodRoutes);
 // Mount readingRoutes on sub-path to correctly match /api/periods/:id/readings
 app.use('/api/periods/:id/readings', readingRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Base route
 app.get('/', (req, res) => {

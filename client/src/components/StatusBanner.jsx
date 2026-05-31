@@ -15,10 +15,11 @@ export const StatusBanner = ({ status, summary, subsidyKwh, totalUsed, differenc
     switch (status?.toUpperCase()) {
       case 'EXCEEDED':
         const excess = (totalUsed - subsidyKwh).toFixed(1);
+        const limitNotice = totalUsed > 200 ? ' Since you have exceeded the 200 units limit, you are required to pay the entire bill.' : '';
         return {
           icon: XOctagon,
           title: 'Subsidy Exceeded',
-          desc: `You have consumed all ${subsidyKwh} kWh allowance. You are currently ${excess} kWh over budget. Additional consumption will not be subsidized.`
+          desc: `You have consumed all ${subsidyKwh} kWh allowance. You are currently ${excess} kWh over budget. Additional consumption will not be subsidized.${limitNotice}`
         };
       case 'AT_RISK':
         return {
@@ -61,10 +62,18 @@ export const StatusBanner = ({ status, summary, subsidyKwh, totalUsed, differenc
       <div className={`p-2 rounded-xl bg-white dark:bg-dark-card border ${colors.border} flex-shrink-0 mt-0.5 shadow-sm`}>
         <Icon size={20} className="stroke-[2.5]" />
       </div>
-      <div>
+      <div className="flex-1">
         <h4 className="font-bold text-sm md:text-base leading-tight">{title}</h4>
         <p className="text-xs md:text-sm mt-1 opacity-90 leading-relaxed">{desc}</p>
+        
+        {totalUsed > 200 && (
+          <div className="mt-3 p-2.5 rounded-xl bg-red-500/10 dark:bg-red-500/20 border border-red-500/25 text-red-700 dark:text-red-300 text-xs font-bold flex items-center gap-1.5">
+            <AlertTriangle size={14} className="flex-shrink-0 text-red-600 dark:text-red-400" />
+            <span>Notice: You have exceeded the 200 units threshold. You need to pay the entire electricity bill without any subsidy.</span>
+          </div>
+        )}
       </div>
     </div>
   );
 };
+

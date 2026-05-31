@@ -11,7 +11,8 @@ import {
   PlusCircle, 
   Menu, 
   X,
-  Zap
+  Zap,
+  Shield
 } from 'lucide-react';
 
 export const Layout = ({ children }) => {
@@ -45,6 +46,10 @@ export const Layout = ({ children }) => {
     { label: 'History', path: '/history', icon: History },
     { label: 'New Period', path: '/periods/new', icon: PlusCircle },
   ];
+
+  if (user && user.role === 'admin') {
+    navItems.push({ label: 'Admin Console', path: '/admin', icon: Shield });
+  }
 
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-200">

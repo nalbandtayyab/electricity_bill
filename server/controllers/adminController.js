@@ -1,0 +1,568 @@
+const User = require('../models/user');
+const Period = require('../models/period');
+const Reading = require('../models/reading');
+const SessionLog = require('../models/sessionLog');
+const bcrypt = require('bcryptjs');
+const {
+  getUtcMidnight,
+  calculateDayNumber,
+  calculateExpectedByDay,
+  calculateTotalUsed,
+  calculateDifference,
+  calculateProjections,
+  fillReadingGaps
+} = require('../services/calcService');
+
+// @desc    Get all users with basic info & period counts
+// @route   GET /api/admin/users
+// @access  Private/Admin
+const getUsers = async (req, res, next) => {
+  try {
+    const users = await User.find({}).sort({ createdAt: -1 });
+    
+    // Aggregate metadata per user
+    const usersWithStats = await Promise.all(
+      users.map(async (u) => {
+        const periodCount = await Period.countDocuments({ userId: u._id, isDeleted: false });
+        return {
+          ...u.toObject(),
+          periodCount
+        };
+      })
+    );
+
+    res.status(200).json(usersWithStats);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create a user manually as admin
+// @route   POST /api/admin/users
+// @access  Private/Admin
+const createUser = async (req, res, next) => {
+  try {
+    const { name, email, password, houseNumber, role } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        error: 'Please fill in all required fields (name, email, password)',
+        code: 'MISSING_FIELDS',
+        statusCode: 400
+      });
+    }
+
+    const emailLower = email.toLowerCase();
+    const userExists = await User.findOne({ email: emailLower });
+    
+    if (userExists) {
+      return res.status(400).json({
+        error: 'User already exists with this email address.',
+        code: 'USER_EXISTS',
+        statusCode: 400
+      });
+    }
+
+    const salt = await bcrypt.genSalt(12);
+    const passwordHash = await bcrypt.hash(password, salt);
+
+    const user = await User.create({
+      name,
+      email: emailLower,
+      passwordHash,
+      houseNumber: houseNumber || '',
+      role: role || 'user'
+    });
+
+    res.status(201).json(user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Toggle role of a user
+// @route   PATCH /api/admin/users/:id/role
+// @access  Private/Admin
+const toggleUserRole = async (req, res, next) => {
+  try {
+    const targetUserId = req.params.id;
+
+    if (targetUserId === req.user.id) {
+      return res.status(400).json({
+        error: 'Security block: You cannot change or demote your own administrator role.',
+        code: 'SELF_DEMOTION_BLOCKED',
+        statusCode: 400
+      });
+    }
+
+    const user = await User.findById(targetUserId);
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found',
+        code: 'USER_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    // Toggle role
+    user.role = user.role === 'admin' ? 'user' : 'admin';
+    await user.save();
+
+    res.status(200).json(user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete user account and all their records (cascade deletion)
+// @route   DELETE /api/admin/users/:id
+// @access  Private/Admin
+const deleteUser = async (req, res, next) => {
+  try {
+    const targetUserId = req.params.id;
+
+    if (targetUserId === req.user.id) {
+      return res.status(400).json({
+        error: 'Security block: You cannot delete your own account.',
+        code: 'SELF_DELETION_BLOCKED',
+        statusCode: 400
+      });
+    }
+
+    const user = await User.findById(targetUserId);
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found',
+        code: 'USER_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    // Cascade deletion
+    await Reading.deleteMany({ userId: targetUserId });
+    await Period.deleteMany({ userId: targetUserId });
+    await User.findByIdAndDelete(targetUserId);
+
+    res.status(200).json({ message: `User ${user.name} and all their records have been deleted.` });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get a single user by ID
+// @route   GET /api/admin/users/:id
+// @access  Private/Admin
+const getUserById = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found',
+        code: 'USER_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+    const periodCount = await Period.countDocuments({ userId: user._id, isDeleted: false });
+    res.status(200).json({
+      ...user.toObject(),
+      periodCount
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all periods for a specific user
+// @route   GET /api/admin/users/:id/periods
+// @access  Private/Admin
+const getUserPeriods = async (req, res, next) => {
+  try {
+    const userId = req.params.id;
+    
+    const periods = await Period.find({ userId, isDeleted: false }).sort({ startDate: -1 });
+
+    const periodsWithSummary = await Promise.all(
+      periods.map(async (period) => {
+        const latestReading = await Reading.findOne({ periodId: period._id }).sort({ date: -1 });
+        
+        let summary;
+        if (latestReading) {
+          summary = calculateProjections(latestReading, period);
+        } else {
+          const virtualReading = {
+            dayNumber: 0,
+            meterReading: period.startReading,
+            totalUsed: 0,
+            expectedByDay: 0,
+            difference: 0
+          };
+          summary = calculateProjections(virtualReading, period);
+        }
+
+        return {
+          ...period.toObject(),
+          summary
+        };
+      })
+    );
+
+    res.status(200).json(periodsWithSummary);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create a period for a user manually as admin
+// @route   POST /api/admin/users/:id/periods
+// @access  Private/Admin
+const createUserPeriod = async (req, res, next) => {
+  try {
+    const userId = req.params.id;
+    const { label, startDate, totalDays, subsidyKwh, startReading } = req.body;
+
+    if (!startDate || !totalDays || !subsidyKwh || startReading === undefined) {
+      return res.status(400).json({
+        error: 'Please fill in all required fields.',
+        code: 'MISSING_FIELDS',
+        statusCode: 400
+      });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found',
+        code: 'USER_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    const start = new Date(startDate);
+    const startUtc = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+
+    const existing = await Period.findOne({
+      userId,
+      startDate: startUtc,
+      isDeleted: false
+    });
+
+    if (existing) {
+      return res.status(400).json({
+        error: 'A period with this start date already exists for this user.',
+        code: 'PERIOD_EXISTS',
+        statusCode: 400
+      });
+    }
+
+    const period = await Period.create({
+      userId,
+      label,
+      startDate: startUtc,
+      totalDays,
+      subsidyKwh,
+      startReading
+    });
+
+    res.status(201).json(period);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete a period and its readings
+// @route   DELETE /api/admin/periods/:pid
+// @access  Private/Admin
+const deletePeriodAdmin = async (req, res, next) => {
+  try {
+    const periodId = req.params.pid;
+
+    const period = await Period.findById(periodId);
+    if (!period) {
+      return res.status(404).json({
+        error: 'Period not found',
+        code: 'PERIOD_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    // Hard-delete records for admin
+    await Reading.deleteMany({ periodId });
+    await Period.findByIdAndDelete(periodId);
+
+    res.status(200).json({ message: 'Period and all its readings deleted successfully.' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Create a reading for a period manually as admin
+// @route   POST /api/admin/periods/:pid/readings
+// @access  Private/Admin
+const addReadingAdmin = async (req, res, next) => {
+  try {
+    const periodId = req.params.pid;
+    const { date, meterReading } = req.body;
+
+    if (!date || meterReading === undefined) {
+      return res.status(400).json({
+        error: 'Please enter both date and meter reading',
+        code: 'MISSING_FIELDS',
+        statusCode: 400
+      });
+    }
+
+    const period = await Period.findById(periodId);
+    if (!period) {
+      return res.status(404).json({
+        error: 'Period not found',
+        code: 'PERIOD_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    const readingDateUtc = getUtcMidnight(date);
+    const startDateUtc = getUtcMidnight(period.startDate);
+
+    if (readingDateUtc < startDateUtc) {
+      return res.status(400).json({
+        error: 'Reading date cannot be before the period start date.',
+        code: 'INVALID_DATE',
+        statusCode: 400
+      });
+    }
+
+    const dayNumber = calculateDayNumber(readingDateUtc, period.startDate);
+    if (dayNumber > period.totalDays) {
+      return res.status(400).json({
+        error: `Reading date exceeds the period duration of ${period.totalDays} days.`,
+        code: 'DATE_OUT_OF_BOUNDS',
+        statusCode: 400
+      });
+    }
+
+    if (meterReading < period.startReading) {
+      return res.status(400).json({
+        error: `Meter reading cannot be lower than the start reading of ${period.startReading} kWh.`,
+        code: 'READING_TOO_LOW',
+        statusCode: 400
+      });
+    }
+
+    const existingReading = await Reading.findOne({ periodId, date: readingDateUtc });
+    if (existingReading) {
+      return res.status(400).json({
+        error: 'A reading already exists for this date.',
+        code: 'DUPLICATE_READING_DATE',
+        statusCode: 400
+      });
+    }
+
+    // Boundary validations
+    const priorReading = await Reading.findOne({
+      periodId,
+      date: { $lt: readingDateUtc }
+    }).sort({ date: -1 });
+
+    if (priorReading && meterReading < priorReading.meterReading) {
+      return res.status(400).json({
+        error: `Meter reading cannot be lower than the previous reading of ${priorReading.meterReading} kWh.`,
+        code: 'READING_TOO_LOW',
+        statusCode: 400
+      });
+    }
+
+    const subsequentReading = await Reading.findOne({
+      periodId,
+      date: { $gt: readingDateUtc }
+    }).sort({ date: 1 });
+
+    if (subsequentReading && meterReading > subsequentReading.meterReading) {
+      return res.status(400).json({
+        error: `Meter reading cannot be higher than the subsequent reading of ${subsequentReading.meterReading} kWh.`,
+        code: 'READING_TOO_HIGH',
+        statusCode: 400
+      });
+    }
+
+    const totalUsed = calculateTotalUsed(meterReading, period.startReading);
+    const expectedByDay = calculateExpectedByDay(dayNumber, period.dailyAvg);
+    const difference = calculateDifference(totalUsed, expectedByDay);
+
+    const reading = await Reading.create({
+      periodId,
+      userId: period.userId, // use period owner's ID
+      date: readingDateUtc,
+      dayNumber,
+      meterReading,
+      totalUsed,
+      expectedByDay,
+      difference,
+      isEstimated: false
+    });
+
+    const latestReading = await Reading.findOne({ periodId }).sort({ date: -1 });
+    const summary = calculateProjections(latestReading, period);
+
+    const finalStatus = summary.status === 'COMPLETED' ? 'completed' : (summary.status === 'EXCEEDED' ? 'exceeded' : 'active');
+    if (period.status !== finalStatus) {
+      period.status = finalStatus;
+      await period.save();
+    }
+
+    res.status(201).json({
+      reading,
+      summary
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete a reading as admin
+// @route   DELETE /api/admin/readings/:rid
+// @access  Private/Admin
+const deleteReadingAdmin = async (req, res, next) => {
+  try {
+    const readingId = req.params.rid;
+
+    const reading = await Reading.findById(readingId);
+    if (!reading) {
+      return res.status(404).json({
+        error: 'Reading not found',
+        code: 'READING_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    const periodId = reading.periodId;
+    await Reading.findByIdAndDelete(readingId);
+
+    const period = await Period.findById(periodId);
+    if (period) {
+      const latestReading = await Reading.findOne({ periodId }).sort({ date: -1 });
+      
+      let summary;
+      if (latestReading) {
+        summary = calculateProjections(latestReading, period);
+      } else {
+        const virtual = { dayNumber: 0, meterReading: period.startReading, totalUsed: 0, expectedByDay: 0, difference: 0 };
+        summary = calculateProjections(virtual, period);
+      }
+
+      const finalStatus = summary.status === 'COMPLETED' ? 'completed' : (summary.status === 'EXCEEDED' ? 'exceeded' : 'active');
+      if (period.status !== finalStatus) {
+        period.status = finalStatus;
+        await period.save();
+      }
+    }
+
+    res.status(200).json({ message: 'Reading deleted successfully.' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get a single period by ID as admin
+// @route   GET /api/admin/periods/:pid
+// @access  Private/Admin
+const getPeriodByIdAdmin = async (req, res, next) => {
+  try {
+    const periodId = req.params.pid;
+    const period = await Period.findById(periodId);
+
+    if (!period) {
+      return res.status(404).json({
+        error: 'Period not found',
+        code: 'PERIOD_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    const latestReading = await Reading.findOne({ periodId: period._id }).sort({ date: -1 });
+    
+    let summary;
+    if (latestReading) {
+      summary = calculateProjections(latestReading, period);
+    } else {
+      const virtualReading = {
+        dayNumber: 0,
+        meterReading: period.startReading,
+        totalUsed: 0,
+        expectedByDay: 0,
+        difference: 0
+      };
+      summary = calculateProjections(virtualReading, period);
+    }
+
+    res.status(200).json({
+      ...period.toObject(),
+      summary
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all readings for a period as admin
+// @route   GET /api/admin/periods/:pid/readings
+// @access  Private/Admin
+const getPeriodReadingsAdmin = async (req, res, next) => {
+  try {
+    const periodId = req.params.pid;
+    const period = await Period.findById(periodId);
+
+    if (!period) {
+      return res.status(404).json({
+        error: 'Period not found',
+        code: 'PERIOD_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    const realReadings = await Reading.find({ periodId }).sort({ date: 1 });
+    const allReadings = fillReadingGaps(realReadings, period);
+
+    res.status(200).json(allReadings);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get user session logs
+// @route   GET /api/admin/users/:id/sessions
+// @access  Private/Admin
+const getUserSessions = async (req, res, next) => {
+  try {
+    const userId = req.params.id;
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found',
+        code: 'USER_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    const sessions = await SessionLog.find({ userId }).sort({ loginTime: -1 });
+    res.status(200).json(sessions);
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  getUsers,
+  createUser,
+  toggleUserRole,
+  deleteUser,
+  getUserById,
+  getUserPeriods,
+  createUserPeriod,
+  deletePeriodAdmin,
+  addReadingAdmin,
+  deleteReadingAdmin,
+  getPeriodByIdAdmin,
+  getPeriodReadingsAdmin,
+  getUserSessions
+};
+

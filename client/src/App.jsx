@@ -7,6 +7,8 @@ import { Dashboard } from './pages/Dashboard';
 import { NewPeriod } from './pages/NewPeriod';
 import { PeriodDetail } from './pages/PeriodDetail';
 import { History } from './pages/History';
+import { AdminDashboard } from './pages/AdminDashboard';
+import { AdminUserDetail } from './pages/AdminUserDetail';
 import { Loader2 } from 'lucide-react';
 
 const ProtectedRoute = ({ children }) => {
@@ -25,6 +27,27 @@ const ProtectedRoute = ({ children }) => {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  return <Layout>{children}</Layout>;
+};
+
+const AdminRoute = ({ children }) => {
+  const { user, isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-dark-bg flex flex-col items-center justify-center gap-2">
+        <Loader2 size={32} className="animate-spin text-brand-500" />
+        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+          Verifying admin session...
+        </span>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || user?.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Layout>{children}</Layout>;
@@ -102,6 +125,24 @@ export default function App() {
               <ProtectedRoute>
                 <History />
               </ProtectedRoute>
+            }
+          />
+
+          {/* Admin Protected Routes */}
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/users/:id"
+            element={
+              <AdminRoute>
+                <AdminUserDetail />
+              </AdminRoute>
             }
           />
 

@@ -1,4 +1,5 @@
 const User = require('../models/user');
+const SessionLog = require('../models/sessionLog');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
@@ -69,12 +70,25 @@ const registerUser = async (req, res, next) => {
     const salt = await bcrypt.genSalt(12);
     const passwordHash = await bcrypt.hash(password, salt);
 
+    // Check if this is the first user (so they become the system admin)
+    const isFirstUser = (await User.countDocuments({})) === 0;
+    const role = isFirstUser ? 'admin' : 'user';
+
     // Create user
     const user = await User.create({
       name,
       email: email.toLowerCase(),
       passwordHash,
-      houseNumber: houseNumber || ''
+      houseNumber: houseNumber || '',
+      role
+    });
+
+    // Create user session log
+    await SessionLog.create({
+      userId: user._id,
+      loginTime: new Date(),
+      ipAddress: req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '',
+      userAgent: req.headers['user-agent'] || ''
     });
 
     // Generate tokens
@@ -89,7 +103,8 @@ const registerUser = async (req, res, next) => {
         _id: user._id,
         name: user.name,
         email: user.email,
-        houseNumber: user.houseNumber
+        houseNumber: user.houseNumber,
+        role: user.role
       },
       accessToken
     });
@@ -131,6 +146,14 @@ const loginUser = async (req, res, next) => {
       });
     }
 
+    // Create user session log
+    await SessionLog.create({
+      userId: user._id,
+      loginTime: new Date(),
+      ipAddress: req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '',
+      userAgent: req.headers['user-agent'] || ''
+    });
+
     // Generate tokens
     const accessToken = generateAccessToken(user._id);
     const refreshToken = generateRefreshToken(user._id);
@@ -143,7 +166,8 @@ const loginUser = async (req, res, next) => {
         _id: user._id,
         name: user.name,
         email: user.email,
-        houseNumber: user.houseNumber
+        houseNumber: user.houseNumber,
+        role: user.role
       },
       accessToken
     });
@@ -190,7 +214,8 @@ const refreshAccessToken = async (req, res, next) => {
           _id: user._id,
           name: user.name,
           email: user.email,
-          houseNumber: user.houseNumber
+          houseNumber: user.houseNumber,
+          role: user.role
         },
         accessToken
       });
@@ -212,6 +237,18 @@ const refreshAccessToken = async (req, res, next) => {
 // @access  Private
 const logoutUser = async (req, res, next) => {
   try {
+    // Update user session log (close active session)
+    const activeSession = await SessionLog.findOne({
+      userId: req.user.id,
+      logoutTime: null
+    }).sort({ loginTime: -1 });
+
+    if (activeSession) {
+      activeSession.logoutTime = new Date();
+      activeSession.duration = Math.round((activeSession.logoutTime - activeSession.loginTime) / 1000); // duration in seconds
+      await activeSession.save();
+    }
+
     res.clearCookie('refreshToken', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

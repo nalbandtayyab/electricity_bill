@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7-jammy
+    container_name: electrack-db
+    restart: always
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - electrack-net
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: electrack-api
+    restart: always
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongodb:27017/electrack
+      - JWT_SECRET=58d3f1627c2b4d998246e7f827361aef45b6f7e8c9d0a1b2c3d4e5f6a7b8c9d0
+      - JWT_REFRESH_SECRET=a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9
+      - CLIENT_URL=http://localhost
+      - NODE_ENV=production
+    depends_on:
+      - mongodb
+    networks:
+      - electrack-net
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=/api
+    container_name: electrack-ui
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+    networks:
+      - electrack-net
+
+volumes:
+  mongo-data:
+
+networks:
+  electrack-net:
+    driver: bridge
