@@ -75,7 +75,26 @@
     font-family: 'Outfit', sans-serif;
   }
 
-  /* Force dark mode always */
+  /* Support both Light and Dark mode variables dynamically */
+  body.light {
+    --color-meter-black: #f8fafc;
+    --color-meter-dark: #f1f5f9;
+    --color-meter-surface: #ffffff;
+    --color-meter-border: #e2e8f0;
+    --color-meter-text: #0f172a;
+    --color-meter-text-dim: #64748b;
+    --color-meter-green-glow: rgba(0, 204, 106, 0.08);
+    --color-meter-green-muted: rgba(0, 204, 106, 0.04);
+    --color-meter-lcd-bg: #e6f7eb;
+    --color-meter-lcd-text: #0d9488;
+    --color-meter-cyan: #0891b2;
+
+    --color-dark-bg: #f8fafc;
+    --color-dark-card: #ffffff;
+    --color-dark-border: #e2e8f0;
+    --color-dark-hover: #f1f5f9;
+  }
+
   body.dark {
     @apply bg-meter-black text-meter-text;
   }
@@ -282,4 +301,168 @@
 
 .delay-footer {
   transition-delay: 0.9s;
+}
+
+/* ========== LIGHT MODE SPECIFIC OVERRIDES ========== */
+body.light {
+  background-color: #f8fafc;
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(0, 204, 106, 0.01) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(0, 204, 106, 0.01) 0%, transparent 50%),
+    linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px) !important;
+}
+
+/* Glass panel overrides for light mode */
+body.light .glass-panel {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+body.light .glass-panel-neon-green {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border-color: rgba(0, 204, 106, 0.25) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(0, 204, 106, 0.1) !important;
+}
+
+body.light .glass-panel-neon-green:hover {
+  border-color: rgba(0, 204, 106, 0.45) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(0, 204, 106, 0.15) !important;
+}
+
+body.light .glass-panel-neon-cyan {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border-color: rgba(0, 229, 255, 0.25) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(0, 229, 255, 0.1) !important;
+}
+
+body.light .glass-panel-neon-cyan:hover {
+  border-color: rgba(0, 229, 255, 0.45) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(0, 229, 255, 0.15) !important;
+}
+
+/* Floating Desktop Navbar Pill overrides */
+body.light .nav-pill-bar {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05) !important;
+}
+
+body.light .animate-divider {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Nav links inside floating pill overrides */
+body.light .nav-pill-link {
+  color: #475569 !important;
+}
+
+body.light .nav-pill-link:hover {
+  color: #0f172a !important;
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+body.light .nav-pill-link.active {
+  background-color: #e6f7eb !important;
+  color: #009e52 !important;
+  box-shadow: 0 0 12px rgba(0, 204, 106, 0.15) !important;
+}
+
+/* Theme Toggle container overrides */
+body.light .nav-theme-toggle {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+body.light .nav-theme-toggle button:not(.bg-meter-green) {
+  color: #64748b !important;
+}
+
+body.light .nav-theme-toggle button:not(.bg-meter-green):hover {
+  color: #0f172a !important;
+}
+
+/* Mobile Header overrides */
+body.light .md\:hidden.fixed.top-0 {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+body.light .md\:hidden.fixed.top-0 span.text-meter-green {
+  color: #009e52 !important;
+}
+
+body.light .md\:hidden.fixed.top-0 .text-white\/50 {
+  color: #475569 !important;
+}
+
+/* Mobile Sidebar Drawer overrides */
+body.light aside {
+  background-color: #ffffff !important;
+  border-right-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+body.light aside span.text-meter-green,
+body.light aside span.text-lg {
+  color: #009e52 !important;
+}
+
+body.light aside button.absolute.top-4 {
+  color: #64748b !important;
+}
+
+body.light aside button.absolute.top-4:hover {
+  color: #0f172a !important;
+}
+
+body.light .mobile-nav-link {
+  color: #475569 !important;
+}
+
+body.light .mobile-nav-link:hover {
+  color: #0f172a !important;
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+body.light .mobile-nav-link.active {
+  background-color: #e6f7eb !important;
+  color: #009e52 !important;
+  box-shadow: inset 4px 0 0 #00cc6a !important;
+}
+
+body.light aside .border-t {
+  border-top-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+body.light aside .text-white\/50 {
+  color: #64748b !important;
+}
+
+body.light aside .text-white {
+  color: #0f172a !important;
+}
+
+/* Recharts Re-Styling for Light Mode */
+body.light .recharts-default-tooltip {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid rgba(0, 204, 106, 0.2) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light .recharts-tooltip-label {
+  color: #475569 !important;
+}
+
+body.light .recharts-tooltip-item {
+  color: #0f172a !important;
+}
+
+body.light .recharts-cartesian-grid-horizontal line {
+  stroke: rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Daily Log progress track background */
+body.light .bg-meter-black {
+  background-color: #f1f5f9 !important;
 }

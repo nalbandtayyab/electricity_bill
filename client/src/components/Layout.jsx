@@ -6,12 +6,14 @@ import {
   LogOut, 
   BarChart3, 
   History, 
-  FileText,
+  FileText, 
   Plus,
   Menu, 
   X,
   Zap,
-  Shield
+  Shield,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export const Layout = ({ children }) => {
@@ -20,11 +22,26 @@ export const Layout = ({ children }) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [layoutMounted, setLayoutMounted] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || 'dark';
+  });
 
   useEffect(() => {
-    document.body.classList.add('dark');
+    if (theme === 'dark') {
+      document.body.classList.add('dark');
+      document.body.classList.remove('light');
+    } else {
+      document.body.classList.add('light');
+      document.body.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+    document.body.classList.add(savedTheme);
     document.body.classList.remove('exit-zoom-active');
-    localStorage.setItem('theme', 'dark');
 
     const timer = setTimeout(() => {
       setLayoutMounted(true);
@@ -54,7 +71,7 @@ export const Layout = ({ children }) => {
 
       {/* ── Floating Pill Navbar (Desktop) ── */}
       <div className="hidden md:flex justify-center w-full pt-5 px-6 sticky top-0 z-40 pointer-events-none stagger-item delay-navbar">
-        <div className="pointer-events-auto flex items-center gap-1 bg-[#0d1117]/85 backdrop-blur-2xl border border-white/[0.08] rounded-full px-2.5 py-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
+        <div className="pointer-events-auto nav-pill-bar flex items-center gap-1 bg-[#0d1117]/85 backdrop-blur-2xl border border-white/[0.08] rounded-full px-2.5 py-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
           
           {/* Logo */}
           <Link to="/dashboard" className="flex items-center gap-2 pl-2 pr-3 select-none group">
@@ -67,7 +84,7 @@ export const Layout = ({ children }) => {
           </Link>
 
           {/* Divider */}
-          <div className="w-px h-6 bg-white/10 mx-1" />
+          <div className="w-px h-6 bg-white/10 mx-1 animate-divider" />
 
           {/* Nav Links */}
           {navItems.map((item) => {
@@ -77,9 +94,9 @@ export const Layout = ({ children }) => {
               <Link
                 key={item.label}
                 to={item.path}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all duration-200 ${
+                className={`nav-pill-link flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all duration-200 ${
                   isActive
-                    ? 'bg-[#002b16] text-meter-green shadow-[0_0_12px_rgba(0,255,136,0.15)]'
+                    ? 'active bg-[#002b16] text-meter-green shadow-[0_0_12px_rgba(0,255,136,0.15)]'
                     : 'text-white/50 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
@@ -90,7 +107,7 @@ export const Layout = ({ children }) => {
           })}
 
           {/* Divider */}
-          <div className="w-px h-6 bg-white/10 mx-1" />
+          <div className="w-px h-6 bg-white/10 mx-1 animate-divider" />
 
           {/* Log Reading Button */}
           <button
@@ -102,7 +119,36 @@ export const Layout = ({ children }) => {
           </button>
 
           {/* Divider */}
-          <div className="w-px h-6 bg-white/10 mx-1" />
+          <div className="w-px h-6 bg-white/10 mx-1 animate-divider" />
+
+          {/* Theme Toggle Group */}
+          <div className="flex items-center bg-[#161b22] border border-white/5 rounded-full p-1 select-none nav-theme-toggle">
+            <button
+              onClick={() => setTheme('light')}
+              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                theme === 'light'
+                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
+                  : 'text-white/40 hover:text-white/80'
+              }`}
+              title="Light Theme"
+            >
+              <Sun size={13} />
+            </button>
+            <button
+              onClick={() => setTheme('dark')}
+              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                theme === 'dark'
+                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
+                  : 'text-white/40 hover:text-white/80'
+              }`}
+              title="Dark Theme"
+            >
+              <Moon size={13} />
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div className="w-px h-6 bg-white/10 mx-1 animate-divider" />
 
           {/* User Avatar + Logout */}
           {user && (
@@ -131,6 +177,32 @@ export const Layout = ({ children }) => {
           <span className="font-extrabold text-meter-green text-sm">ElecTrack</span>
         </Link>
         <div className="flex items-center gap-2">
+          {/* Theme Toggle Group (Mobile Header) */}
+          <div className="flex items-center bg-[#161b22] border border-white/5 rounded-full p-1 select-none nav-theme-toggle">
+            <button
+              onClick={() => setTheme('light')}
+              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                theme === 'light'
+                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
+                  : 'text-white/40 hover:text-white/80'
+              }`}
+              title="Light Theme"
+            >
+              <Sun size={12} />
+            </button>
+            <button
+              onClick={() => setTheme('dark')}
+              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                theme === 'dark'
+                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
+                  : 'text-white/40 hover:text-white/80'
+              }`}
+              title="Dark Theme"
+            >
+              <Moon size={12} />
+            </button>
+          </div>
+
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('open-log-reading-modal'))}
             className="flex items-center gap-1 bg-[#0ea5e9] text-white font-bold text-xs px-3 py-2 rounded-full"
@@ -177,9 +249,9 @@ export const Layout = ({ children }) => {
                     key={item.label}
                     to={item.path}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-bold transition-all duration-200 ${
+                    className={`flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-bold transition-all duration-200 mobile-nav-link ${
                       isActive
-                        ? 'bg-[#002b16] text-meter-green shadow-[inset_4px_0_0_#00ff88]'
+                        ? 'active bg-[#002b16] text-meter-green shadow-[inset_4px_0_0_#00ff88]'
                         : 'text-white/50 hover:text-white hover:bg-white/5'
                     }`}
                   >
@@ -191,7 +263,36 @@ export const Layout = ({ children }) => {
             </nav>
 
             {user && (
-              <div className="p-4 mt-auto border-t border-white/5">
+              <div className="p-4 mt-auto border-t border-white/5 flex flex-col gap-4">
+                {/* Theme Toggle Group (Mobile Sidebar) */}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white/50 uppercase tracking-wider">Theme</span>
+                  <div className="flex items-center bg-[#161b22] border border-white/5 rounded-full p-1 select-none">
+                    <button
+                      onClick={() => setTheme('light')}
+                      className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                        theme === 'light'
+                          ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
+                          : 'text-white/40 hover:text-white/80'
+                      }`}
+                      title="Light Theme"
+                    >
+                      <Sun size={13} />
+                    </button>
+                    <button
+                      onClick={() => setTheme('dark')}
+                      className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                        theme === 'dark'
+                          ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
+                          : 'text-white/40 hover:text-white/80'
+                      }`}
+                      title="Dark Theme"
+                    >
+                      <Moon size={13} />
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#222] border border-white/10 overflow-hidden flex-shrink-0">
                     <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`} alt="" className="w-full h-full object-cover" />
