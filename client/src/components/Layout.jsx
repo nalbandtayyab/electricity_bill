@@ -19,17 +19,16 @@ export const Layout = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [layoutMounted, setLayoutMounted] = useState(false);
 
   useEffect(() => {
     document.body.classList.add('dark');
     document.body.classList.remove('exit-zoom-active');
-    document.body.classList.add('entrance-zoom-active');
+    localStorage.setItem('theme', 'dark');
 
     const timer = setTimeout(() => {
-      document.body.classList.remove('entrance-zoom-active');
-    }, 700);
-
-    localStorage.setItem('theme', 'dark');
+      setLayoutMounted(true);
+    }, 50);
 
     return () => clearTimeout(timer);
   }, []);
@@ -50,11 +49,11 @@ export const Layout = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent relative overflow-hidden font-inter text-meter-text">
+    <div className={`min-h-screen flex flex-col bg-transparent relative overflow-hidden font-inter text-meter-text ${layoutMounted ? 'stagger-active' : ''}`}>
       <ElectricityBackground />
 
       {/* ── Floating Pill Navbar (Desktop) ── */}
-      <div className="hidden md:flex justify-center w-full pt-5 px-6 sticky top-0 z-40 pointer-events-none">
+      <div className="hidden md:flex justify-center w-full pt-5 px-6 sticky top-0 z-40 pointer-events-none stagger-item delay-navbar">
         <div className="pointer-events-auto flex items-center gap-1 bg-[#0d1117]/85 backdrop-blur-2xl border border-white/[0.08] rounded-full px-2.5 py-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
           
           {/* Logo */}
@@ -124,7 +123,7 @@ export const Layout = ({ children }) => {
       </div>
 
       {/* ── Mobile Header ── */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-[#0d1117]/90 backdrop-blur-xl z-40 border-b border-white/[0.06] flex items-center justify-between px-4">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-[#0d1117]/90 backdrop-blur-xl z-40 border-b border-white/[0.06] flex items-center justify-between px-4 stagger-item delay-navbar">
         <Link to="/dashboard" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-meter-green shadow-[0_0_10px_rgba(0,255,136,0.3)]">
             <Zap size={16} className="text-meter-black fill-current" />

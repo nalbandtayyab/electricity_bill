@@ -1,7 +1,126 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Mail, Lock, User as UserIcon, Home, Loader2, ArrowRight, Eye, EyeOff, LogIn, HardHat } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Home, Loader2, ArrowRight, Eye, EyeOff, LogIn, HardHat, Zap } from 'lucide-react';
+
+// Cinematic Transition Overlay Component
+const TransitionOverlay = ({ phase }) => {
+  if (phase === 'idle' || phase === 'done') return null;
+
+  // Concentric rectangular rings (Layer 1)
+  const rings = Array.from({ length: 8 }).map((_, i) => {
+    // Sizes from 120vmax down to 5vmax
+    const sizes = [120, 95, 75, 55, 38, 24, 12, 5];
+    const size = sizes[i];
+    // Opacity: outer (0.5) to inner (0.08)
+    const N = 0.5 - (i * 0.06);
+    // Staggered delays: outermost first (0 delay), innermost last
+    const delay = i * 0.08; 
+    // Transition duration: X staggered from 0.5s to 1.1s
+    const duration = 0.5 + (i * 0.08);
+
+    const isRushing = phase === 'rushing' || phase === 'arriving';
+
+    return (
+      <div
+        key={`ring-${i}`}
+        className="absolute border rounded-[4px] pointer-events-none transition-transform"
+        style={{
+          top: '50%',
+          left: '50%',
+          width: `${size}vmax`,
+          height: `${size}vmax`,
+          borderColor: `rgba(99, 102, 241, ${Math.max(0.05, N)})`,
+          boxShadow: `0 0 15px rgba(99, 102, 241, ${Math.max(0.01, N * 0.2)})`,
+          transform: `translate(-50%, -50%) ${isRushing ? 'scale(0)' : 'scale(1)'}`,
+          transition: `transform ${duration}s cubic-bezier(0.4, 0.0, 0.2, 1.0)`,
+          transitionDelay: `${delay}s`,
+        }}
+      />
+    );
+  });
+
+  // Velocity streaks (Layer 2)
+  const streaks = Array.from({ length: 24 }).map((_, i) => {
+    const angle = i * 15;
+    const isRushing = phase === 'rushing' || phase === 'arriving';
+    const delay = i * 0.025;
+
+    return (
+      <div
+        key={`streak-${i}`}
+        className="absolute pointer-events-none origin-top"
+        style={{
+          left: '50%',
+          top: '50%',
+          transform: `translate(-50%, -50%) rotate(${angle}deg)`,
+        }}
+      >
+        <div
+          className="w-[1.5px] bg-gradient-to-b from-transparent via-[#6366f1]/60 to-transparent pointer-events-none origin-top"
+          style={{
+            height: '35vmax',
+            transform: 'scaleY(0)',
+            animationName: isRushing ? 'warpStreak' : 'none',
+            animationDuration: '0.8s',
+            animationTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            animationFillMode: 'forwards',
+            animationDelay: `${delay}s`,
+          }}
+        />
+      </div>
+    );
+  });
+
+  // Base background opacity transition:
+  // pulling: rgba(0,0,0,0)
+  // rushing: rgba(8,10,20,1)
+  // arriving: rgba(8,10,20,0)
+  let bg = 'rgba(0,0,0,0)';
+  if (phase === 'rushing') bg = 'rgba(8,10,20,1)';
+  else if (phase === 'arriving') bg = 'rgba(8,10,20,0)';
+
+  return (
+    <div
+      className="fixed inset-0 z-[9999] pointer-events-none transition-colors duration-500 flex items-center justify-center overflow-hidden"
+      style={{
+        backgroundColor: bg,
+        perspective: '800px',
+        transformStyle: 'preserve-3d',
+      }}
+    >
+      <style>{`
+        @keyframes warpStreak {
+          0% {
+            transform: scaleY(0);
+            opacity: 0;
+          }
+          35% {
+            transform: scaleY(1);
+            opacity: 0.85;
+          }
+          65% {
+            transform: scaleY(1);
+            opacity: 0.85;
+          }
+          100% {
+            transform: scaleY(0);
+            opacity: 0;
+          }
+        }
+      `}</style>
+      {/* Layer 1: Tunnel */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ transformStyle: 'preserve-3d' }}>
+        {rings}
+      </div>
+
+      {/* Layer 2: Streaks */}
+      <div className="absolute inset-0 pointer-events-none">
+        {streaks}
+      </div>
+    </div>
+  );
+};
 
 export const Login = () => {
   const { login } = useAuth();
@@ -11,12 +130,39 @@ export const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isSuccessful, setIsSuccessful] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+
+  const [transitionPhase, setTransitionPhase] = useState('idle');
+  const timeoutRefs = useRef([]);
 
   useEffect(() => {
     document.body.classList.remove('exit-zoom-active');
+    return () => {
+      timeoutRefs.current.forEach(clearTimeout);
+    };
   }, []);
+
+  const getCardStyle = () => {
+    if (transitionPhase === 'pulling') {
+      return {
+        transform: 'scale(0.94) perspective(1200px) translateZ(-80px)',
+        opacity: 0.6,
+        transition: 'transform 0.6s cubic-bezier(0.4, 0.0, 1.0, 1.0), opacity 0.6s cubic-bezier(0.4, 0.0, 1.0, 1.0)',
+      };
+    }
+    if (transitionPhase === 'rushing' || transitionPhase === 'arriving' || transitionPhase === 'done') {
+      return {
+        transform: 'scale(0.7) perspective(1200px) translateZ(-400px)',
+        opacity: 0,
+        transition: 'transform 0.9s ease-in, opacity 0.9s ease-in',
+      };
+    }
+    return {
+      transform: 'scale(1) perspective(1200px) translateZ(0px)',
+      opacity: 1,
+      transition: 'all 1s cubic-bezier(0.34, 1.56, 0.64, 1)',
+    };
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,18 +176,38 @@ export const Login = () => {
 
     try {
       const loggedUser = await login(email, password);
-      // Trigger zoom out animation
-      setIsSuccessful(true);
-      document.body.classList.add('exit-zoom-active');
+      
+      // Phase 1: pulling (0s -> 0.6s)
+      setTransitionPhase('pulling');
+      
+      // Phase 2: rushing (0.6s -> 1.8s)
+      const t1 = setTimeout(() => {
+        setTransitionPhase('rushing');
+      }, 600);
+      timeoutRefs.current.push(t1);
 
-      // Wait for the 700-millisecond animation to finish before navigating
-      setTimeout(() => {
+      // Call navigate('/dashboard') inside Rushing (at 1.5s total time)
+      const t2 = setTimeout(() => {
         if (loggedUser?.role === 'admin') {
           navigate('/admin');
         } else {
           navigate('/dashboard');
         }
-      }, 700);
+      }, 1500);
+      timeoutRefs.current.push(t2);
+
+      // Phase 3: arriving (1.8s -> 2.8s)
+      const t3 = setTimeout(() => {
+        setTransitionPhase('arriving');
+      }, 1800);
+      timeoutRefs.current.push(t3);
+
+      // Phase 4: done (2.8s)
+      const t4 = setTimeout(() => {
+        setTransitionPhase('done');
+      }, 2800);
+      timeoutRefs.current.push(t4);
+
     } catch (err) {
       setError(err.message || 'Invalid credentials');
       setLoading(false);
@@ -81,7 +247,7 @@ export const Login = () => {
         }
       `}</style>
       <div
-        className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${isSuccessful ? 'animate-exit' : 'animate-entrance'}`}
+        className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${transitionPhase !== 'idle' ? 'animate-exit' : 'animate-entrance'}`}
         style={{
           backgroundColor: '#cbd5e1',
           backgroundImage: 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
@@ -104,7 +270,8 @@ export const Login = () => {
           className="w-full max-w-[1050px] bg-[#e2e8f0] border-[6px] border-[#cbd5e1] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative"
           style={{
             transformOrigin: 'center center',
-            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            ...getCardStyle()
           }}
         >
           {/* Metal screws at 4 corners of the casing */}
@@ -418,6 +585,7 @@ export const Login = () => {
           <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
         </div>
       </div>
+      <TransitionOverlay phase={transitionPhase} />
     </>
   );
 };
@@ -432,11 +600,38 @@ export const Register = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isSuccessful, setIsSuccessful] = useState(false);
+
+  const [transitionPhase, setTransitionPhase] = useState('idle');
+  const timeoutRefs = useRef([]);
 
   useEffect(() => {
     document.body.classList.remove('exit-zoom-active');
+    return () => {
+      timeoutRefs.current.forEach(clearTimeout);
+    };
   }, []);
+
+  const getCardStyle = () => {
+    if (transitionPhase === 'pulling') {
+      return {
+        transform: 'scale(0.94) perspective(1200px) translateZ(-80px)',
+        opacity: 0.6,
+        transition: 'transform 0.6s cubic-bezier(0.4, 0.0, 1.0, 1.0), opacity 0.6s cubic-bezier(0.4, 0.0, 1.0, 1.0)',
+      };
+    }
+    if (transitionPhase === 'rushing' || transitionPhase === 'arriving' || transitionPhase === 'done') {
+      return {
+        transform: 'scale(0.7) perspective(1200px) translateZ(-400px)',
+        opacity: 0,
+        transition: 'transform 0.9s ease-in, opacity 0.9s ease-in',
+      };
+    }
+    return {
+      transform: 'scale(1) perspective(1200px) translateZ(0px)',
+      opacity: 1,
+      transition: 'all 1s cubic-bezier(0.34, 1.56, 0.64, 1)',
+    };
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -460,15 +655,38 @@ export const Register = () => {
 
     try {
       const loggedUser = await register(name, email, password, houseNumber);
-      setIsSuccessful(true);
-      document.body.classList.add('exit-zoom-active');
-      setTimeout(() => {
+      
+      // Phase 1: pulling (0s -> 0.6s)
+      setTransitionPhase('pulling');
+      
+      // Phase 2: rushing (0.6s -> 1.8s)
+      const t1 = setTimeout(() => {
+        setTransitionPhase('rushing');
+      }, 600);
+      timeoutRefs.current.push(t1);
+
+      // Call navigate('/dashboard') inside Rushing (at 1.5s total time)
+      const t2 = setTimeout(() => {
         if (loggedUser?.role === 'admin') {
           navigate('/admin');
         } else {
           navigate('/dashboard');
         }
-      }, 700);
+      }, 1500);
+      timeoutRefs.current.push(t2);
+
+      // Phase 3: arriving (1.8s -> 2.8s)
+      const t3 = setTimeout(() => {
+        setTransitionPhase('arriving');
+      }, 1800);
+      timeoutRefs.current.push(t3);
+
+      // Phase 4: done (2.8s)
+      const t4 = setTimeout(() => {
+        setTransitionPhase('done');
+      }, 2800);
+      timeoutRefs.current.push(t4);
+
     } catch (err) {
       setError(err.message || 'Registration failed');
       setLoading(false);
@@ -508,7 +726,7 @@ export const Register = () => {
         }
       `}</style>
       <div
-        className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${isSuccessful ? 'animate-exit' : 'animate-entrance'}`}
+        className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${transitionPhase !== 'idle' ? 'animate-exit' : 'animate-entrance'}`}
         style={{
           backgroundColor: '#cbd5e1',
           backgroundImage: 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
@@ -531,7 +749,8 @@ export const Register = () => {
           className="w-full max-w-[1050px] bg-[#e2e8f0] border-[6px] border-[#cbd5e1] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative"
           style={{
             transformOrigin: 'center center',
-            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            ...getCardStyle()
           }}
         >
           {/* Metal screws at 4 corners of the casing */}
@@ -857,6 +1076,7 @@ export const Register = () => {
           <div className="w-8 h-full bg-neutral-800 border-x-4 border-neutral-900 rounded-t shadow-lg"></div>
         </div>
       </div>
+      <TransitionOverlay phase={transitionPhase} />
     </>
   );
 };

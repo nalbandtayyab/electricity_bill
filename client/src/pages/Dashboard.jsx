@@ -59,6 +59,14 @@ export const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 50);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const handleOpenModal = () => setIsModalOpen(true);
@@ -94,10 +102,13 @@ export const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-        <Loader2 size={32} className="animate-spin text-meter-green" />
-        <span className="text-sm font-bold font-orbitron text-meter-text-dim tracking-wider uppercase">
-          Initializing Dashboard...
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 relative overflow-hidden select-none animate-pulse">
+        {/* Sleek sci-fi horizontal scan line */}
+        <div className="w-48 h-1 bg-[#1a2e26] rounded-full overflow-hidden relative">
+          <div className="h-full bg-meter-green w-1/3 rounded-full absolute animate-meter-scan"></div>
+        </div>
+        <span className="text-[11px] font-bold font-orbitron text-meter-green tracking-[0.2em] text-glow-green uppercase mt-2">
+          Syncing Grid Systems...
         </span>
       </div>
     );
@@ -186,11 +197,23 @@ export const Dashboard = () => {
 
   const isOverBudget = latestRealReading.totalUsed > latestRealReading.expectedByDay;
 
+  const rootStyle = {
+    opacity: mounted ? 1 : 0,
+    transform: mounted 
+      ? 'scale(1) translateZ(0)' 
+      : 'scale(1.06) perspective(1200px) translateZ(40px)',
+    transition: 'opacity 0.9s ease-out, transform 1.0s cubic-bezier(0.34, 1.1, 0.64, 1.0)',
+    transformOrigin: 'center center'
+  };
+
   return (
-    <div className="flex flex-col gap-6 animate-fade-in pb-10 max-w-7xl mx-auto">
+    <div 
+      style={rootStyle}
+      className={`flex flex-col gap-6 pb-10 max-w-7xl mx-auto ${mounted ? 'stagger-active' : ''}`}
+    >
       
       {/* Top 4 Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-item delay-cards">
         <MetricCard
           title="Total KWh Used So Far"
           value={formatKwh(latestRealReading.totalUsed)}
@@ -241,7 +264,7 @@ export const Dashboard = () => {
       </div>
 
       {/* Billing Period Usage Curve (Glowing Hero Panel) */}
-      <div className="glass-panel-neon-green rounded-2xl flex flex-col overflow-hidden relative group">
+      <div className="glass-panel-neon-green rounded-2xl flex flex-col overflow-hidden relative group stagger-item delay-charts">
         
         <div className="p-5 md:p-6 pb-0 flex flex-col md:flex-row items-start justify-between relative z-10 gap-3">
           <div>
@@ -335,7 +358,7 @@ export const Dashboard = () => {
       </div>
 
       {/* Bottom Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-item delay-footer">
         
         {/* Detailed Daily Log Panel */}
         <div className="glass-panel p-5 rounded-2xl">
