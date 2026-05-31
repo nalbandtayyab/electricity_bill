@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Mail, Lock, User as UserIcon, Home, Loader2, ArrowRight, Eye, EyeOff, LogIn, HardHat, Zap } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Home, Loader2, ArrowRight, Eye, EyeOff, LogIn, HardHat, Zap, Sun, Moon } from 'lucide-react';
 
 // Cinematic Transition Overlay Component
 const TransitionOverlay = ({ phase }) => {
@@ -134,8 +134,25 @@ export const Login = () => {
 
   const [transitionPhase, setTransitionPhase] = useState('idle');
   const timeoutRefs = useRef([]);
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || 'dark';
+  });
 
   useEffect(() => {
+    if (theme === 'dark') {
+      document.body.classList.add('dark');
+      document.body.classList.remove('light');
+    } else {
+      document.body.classList.add('light');
+      document.body.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+    document.body.classList.add(savedTheme);
     document.body.classList.remove('exit-zoom-active');
     return () => {
       timeoutRefs.current.forEach(clearTimeout);
@@ -249,12 +266,41 @@ export const Login = () => {
       <div
         className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${transitionPhase !== 'idle' ? 'animate-exit' : 'animate-entrance'}`}
         style={{
-          backgroundColor: '#cbd5e1',
-          backgroundImage: 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
+          backgroundColor: theme === 'dark' ? '#0f172a' : '#cbd5e1',
+          backgroundImage: theme === 'dark'
+            ? 'linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px)'
+            : 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
           backgroundSize: '80px 80px',
-          backgroundPosition: 'center center'
+          backgroundPosition: 'center center',
+          transition: 'background-color 0.3s ease'
         }}
       >
+        {/* Floating Theme Toggle */}
+        <div className="absolute top-4 right-4 z-50 flex items-center bg-slate-800/80 backdrop-blur border border-slate-700 rounded-full p-1 select-none shadow-lg transition-all">
+          <button
+            onClick={() => setTheme('light')}
+            className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+              theme === 'light'
+                ? 'bg-[#0f766e] text-white shadow-[0_0_8px_rgba(15,118,110,0.3)]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+            title="Light Theme"
+          >
+            <Sun size={14} />
+          </button>
+          <button
+            onClick={() => setTheme('dark')}
+            className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+              theme === 'dark'
+                ? 'bg-[#0f766e] text-white shadow-[0_0_8px_rgba(15,118,110,0.3)]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+            title="Dark Theme"
+          >
+            <Moon size={14} />
+          </button>
+        </div>
+
         {/* Outer mounting brackets (top) */}
         <div className="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-6 bg-slate-700 rounded-t-lg border-t-2 border-slate-500 shadow-lg flex items-center justify-around px-4">
           <div className="w-3 h-3 rounded-full bg-slate-900 border border-slate-600 flex items-center justify-center">
@@ -267,10 +313,14 @@ export const Login = () => {
 
         {/* Main Electric Meter Container */}
         <div
-          className="w-full max-w-[1050px] bg-[#e2e8f0] border-[6px] border-[#cbd5e1] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative"
+          className={`w-full max-w-[1050px] border-[6px] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative transition-all duration-300 ${
+            theme === 'dark' ? 'bg-[#1a202c] border-slate-700' : 'bg-[#e2e8f0] border-[#cbd5e1]'
+          }`}
           style={{
             transformOrigin: 'center center',
-            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            boxShadow: theme === 'dark'
+              ? 'inset 0 4px 6px rgba(255, 255, 255, 0.05), 0 25px 50px -12px rgba(0, 0, 0, 0.7)'
+              : 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)',
             ...getCardStyle()
           }}
         >
@@ -332,10 +382,10 @@ export const Login = () => {
           </div>
 
           {/* MIDDLE SECTION: Screen / LCD Display */}
-          <div className="flex-1 bg-[#0f172a] p-2 md:p-3 rounded-[24px] shadow-inner border-4 border-slate-400/60 flex flex-col min-h-[480px]">
-            <div className="flex-1 bg-[#f0f4f8] rounded-[18px] p-4 md:p-6 flex flex-col justify-between overflow-hidden relative border border-slate-800">
+          <div className={`flex-1 p-2 md:p-3 rounded-[24px] shadow-inner border-4 flex flex-col min-h-[480px] transition-colors duration-300 ${theme === 'dark' ? 'bg-[#0a0f1d] border-slate-700' : 'bg-[#0f172a] border-slate-400/60'}`}>
+            <div className={`flex-1 rounded-[18px] p-4 md:p-6 flex flex-col justify-between overflow-hidden relative border transition-colors duration-300 ${theme === 'dark' ? 'bg-[#070a13] border-slate-800' : 'bg-[#f0f4f8] border-slate-800'}`}>
               {/* Screen Header */}
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3 z-10">
+              <div className={`flex items-center justify-between border-b pb-3 z-10 transition-colors duration-300 ${theme === 'dark' ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#0d9488] flex items-center justify-center text-white shadow shadow-teal-700/20">
                     <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
@@ -343,16 +393,16 @@ export const Login = () => {
                     </svg>
                   </div>
                   <div>
-                    <h1 className="text-base md:text-lg font-black text-slate-800 tracking-tight leading-none">ELECTRIC METER</h1>
-                    <p className="text-[9px] md:text-xs text-slate-500 font-medium">Smart Connections. Better Tomorrow.</p>
+                    <h1 className={`text-base md:text-lg font-black tracking-tight leading-none transition-colors duration-300 ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>ELECTRIC METER</h1>
+                    <p className={`text-[9px] md:text-xs font-medium transition-colors duration-300 ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Smart Connections. Better Tomorrow.</p>
                   </div>
                 </div>
 
                 {/* Power lines & tower SVG illustration */}
                 <div className="hidden sm:block">
-                  <svg viewBox="0 0 160 60" className="w-28 h-10 text-teal-600/70">
+                  <svg viewBox="0 0 160 60" className={`w-28 h-10 transition-colors duration-300 ${theme === 'dark' ? 'text-teal-500/30' : 'text-teal-600/70'}`}>
                     {/* Hills */}
-                    <path d="M0,60 Q40,40 80,55 T160,50 L160,60 L0,60 Z" fill="#e2e8f0" />
+                    <path d="M0,60 Q40,40 80,55 T160,50 L160,60 L0,60 Z" fill={theme === 'dark' ? '#070a13' : '#e2e8f0'} />
                     {/* Tower 1 */}
                     <g transform="translate(90, 10) scale(0.4)" stroke="currentColor" strokeWidth="2.5" fill="none">
                       <line x1="20" y1="80" x2="35" y2="10" />
@@ -378,10 +428,10 @@ export const Login = () => {
               </div>
 
               {/* Login Card */}
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 md:p-6 my-4 z-10 flex-1 flex flex-col justify-center">
+              <div className={`rounded-2xl shadow-sm border p-4 md:p-6 my-4 z-10 flex-1 flex flex-col justify-center transition-colors duration-300 ${theme === 'dark' ? 'bg-[#111827] border-slate-800' : 'bg-white border-slate-100'}`}>
                 <div className="text-center mb-4">
-                  <h2 className="text-lg md:text-xl font-bold text-slate-800 leading-none">Welcome Back!</h2>
-                  <p className="text-xs text-slate-500 mt-1">Please login to your account</p>
+                  <h2 className={`text-lg md:text-xl font-bold leading-none transition-colors duration-300 ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>Welcome Back!</h2>
+                  <p className={`text-xs mt-1 transition-colors duration-300 ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Please login to your account</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -402,7 +452,7 @@ export const Login = () => {
                       placeholder="Username"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                      className={`w-full pl-10 pr-4 py-2 border rounded-xl text-sm transition-colors duration-300 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700 text-white focus:border-teal-400 focus:bg-slate-800' : 'bg-slate-50/50 border-slate-200 text-slate-800 focus:border-teal-600 focus:bg-white'}`}
                     />
                   </div>
 
@@ -417,7 +467,7 @@ export const Login = () => {
                       placeholder="Password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                      className={`w-full pl-10 pr-10 py-2 border rounded-xl text-sm transition-colors duration-300 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700 text-white focus:border-teal-400 focus:bg-slate-800' : 'bg-slate-50/50 border-slate-200 text-slate-800 focus:border-teal-600 focus:bg-white'}`}
                     />
                     <button
                       type="button"
@@ -430,7 +480,7 @@ export const Login = () => {
 
                   {/* Checkbox and Forgot Password */}
                   <div className="flex items-center justify-between text-[11px] md:text-xs">
-                    <label className="flex items-center gap-1.5 text-slate-500 cursor-pointer">
+                    <label className={`flex items-center gap-1.5 cursor-pointer ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
                       <input
                         type="checkbox"
                         checked={rememberMe}
@@ -439,7 +489,7 @@ export const Login = () => {
                       />
                       Remember me
                     </label>
-                    <Link to="#" className="font-semibold text-teal-700 hover:underline">
+                    <Link to="#" className={`font-semibold hover:underline ${theme === 'dark' ? 'text-teal-400' : 'text-teal-700'}`}>
                       Forgot Password?
                     </Link>
                   </div>
@@ -603,8 +653,25 @@ export const Register = () => {
 
   const [transitionPhase, setTransitionPhase] = useState('idle');
   const timeoutRefs = useRef([]);
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || 'dark';
+  });
 
   useEffect(() => {
+    if (theme === 'dark') {
+      document.body.classList.add('dark');
+      document.body.classList.remove('light');
+    } else {
+      document.body.classList.add('light');
+      document.body.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+    document.body.classList.add(savedTheme);
     document.body.classList.remove('exit-zoom-active');
     return () => {
       timeoutRefs.current.forEach(clearTimeout);
@@ -728,12 +795,41 @@ export const Register = () => {
       <div
         className={`min-h-screen w-full overflow-hidden flex items-center justify-center py-12 px-4 relative select-none ${transitionPhase !== 'idle' ? 'animate-exit' : 'animate-entrance'}`}
         style={{
-          backgroundColor: '#cbd5e1',
-          backgroundImage: 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
+          backgroundColor: theme === 'dark' ? '#0f172a' : '#cbd5e1',
+          backgroundImage: theme === 'dark'
+            ? 'linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px)'
+            : 'linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)',
           backgroundSize: '80px 80px',
-          backgroundPosition: 'center center'
+          backgroundPosition: 'center center',
+          transition: 'background-color 0.3s ease'
         }}
       >
+        {/* Floating Theme Toggle */}
+        <div className="absolute top-4 right-4 z-50 flex items-center bg-slate-800/80 backdrop-blur border border-slate-700 rounded-full p-1 select-none shadow-lg transition-all">
+          <button
+            onClick={() => setTheme('light')}
+            className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+              theme === 'light'
+                ? 'bg-[#0f766e] text-white shadow-[0_0_8px_rgba(15,118,110,0.3)]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+            title="Light Theme"
+          >
+            <Sun size={14} />
+          </button>
+          <button
+            onClick={() => setTheme('dark')}
+            className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+              theme === 'dark'
+                ? 'bg-[#0f766e] text-white shadow-[0_0_8px_rgba(15,118,110,0.3)]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+            title="Dark Theme"
+          >
+            <Moon size={14} />
+          </button>
+        </div>
+
         {/* Outer mounting brackets (top) */}
         <div className="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-6 bg-slate-700 rounded-t-lg border-t-2 border-slate-500 shadow-lg flex items-center justify-around px-4">
           <div className="w-3 h-3 rounded-full bg-slate-900 border border-slate-600 flex items-center justify-center">
@@ -746,10 +842,14 @@ export const Register = () => {
 
         {/* Main Electric Meter Container */}
         <div
-          className="w-full max-w-[1050px] bg-[#e2e8f0] border-[6px] border-[#cbd5e1] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative"
+          className={`w-full max-w-[1050px] border-[6px] rounded-[36px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-6 relative transition-all duration-300 ${
+            theme === 'dark' ? 'bg-[#1a202c] border-slate-700' : 'bg-[#e2e8f0] border-[#cbd5e1]'
+          }`}
           style={{
             transformOrigin: 'center center',
-            boxShadow: 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            boxShadow: theme === 'dark'
+              ? 'inset 0 4px 6px rgba(255, 255, 255, 0.05), 0 25px 50px -12px rgba(0, 0, 0, 0.7)'
+              : 'inset 0 4px 6px rgba(255, 255, 255, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.5)',
             ...getCardStyle()
           }}
         >
@@ -811,10 +911,10 @@ export const Register = () => {
           </div>
 
           {/* MIDDLE SECTION: Screen / LCD Display */}
-          <div className="flex-1 bg-[#0f172a] p-2 md:p-3 rounded-[24px] shadow-inner border-4 border-slate-400/60 flex flex-col min-h-[480px]">
-            <div className="flex-1 bg-[#f0f4f8] rounded-[18px] p-4 md:p-6 flex flex-col justify-between overflow-hidden relative border border-slate-800">
+          <div className={`flex-1 p-2 md:p-3 rounded-[24px] shadow-inner border-4 flex flex-col min-h-[480px] transition-colors duration-300 ${theme === 'dark' ? 'bg-[#0a0f1d] border-slate-700' : 'bg-[#0f172a] border-slate-400/60'}`}>
+            <div className={`flex-1 rounded-[18px] p-4 md:p-6 flex flex-col justify-between overflow-hidden relative border transition-colors duration-300 ${theme === 'dark' ? 'bg-[#070a13] border-slate-800' : 'bg-[#f0f4f8] border-slate-800'}`}>
               {/* Screen Header */}
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3 z-10">
+              <div className={`flex items-center justify-between border-b pb-3 z-10 transition-colors duration-300 ${theme === 'dark' ? 'border-slate-800' : 'border-slate-200'}`}>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#0d9488] flex items-center justify-center text-white shadow shadow-teal-700/20">
                     <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
@@ -822,16 +922,16 @@ export const Register = () => {
                     </svg>
                   </div>
                   <div>
-                    <h1 className="text-base md:text-lg font-black text-slate-800 tracking-tight leading-none">ELECTRIC METER</h1>
-                    <p className="text-[9px] md:text-xs text-slate-500 font-medium">Smart Connections. Better Tomorrow.</p>
+                    <h1 className={`text-base md:text-lg font-black tracking-tight leading-none transition-colors duration-300 ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>ELECTRIC METER</h1>
+                    <p className={`text-[9px] md:text-xs font-medium transition-colors duration-300 ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Smart Connections. Better Tomorrow.</p>
                   </div>
                 </div>
 
                 {/* Power lines & tower SVG illustration */}
                 <div className="hidden sm:block">
-                  <svg viewBox="0 0 160 60" className="w-28 h-10 text-teal-600/70">
+                  <svg viewBox="0 0 160 60" className={`w-28 h-10 transition-colors duration-300 ${theme === 'dark' ? 'text-teal-500/30' : 'text-teal-600/70'}`}>
                     {/* Hills */}
-                    <path d="M0,60 Q40,40 80,55 T160,50 L160,60 L0,60 Z" fill="#e2e8f0" />
+                    <path d="M0,60 Q40,40 80,55 T160,50 L160,60 L0,60 Z" fill={theme === 'dark' ? '#070a13' : '#e2e8f0'} />
                     {/* Tower 1 */}
                     <g transform="translate(90, 10) scale(0.4)" stroke="currentColor" strokeWidth="2.5" fill="none">
                       <line x1="20" y1="80" x2="35" y2="10" />
@@ -857,10 +957,10 @@ export const Register = () => {
               </div>
 
               {/* Form Card */}
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 md:p-5 my-3 z-10 flex-1 flex flex-col justify-center">
+              <div className={`rounded-2xl shadow-sm border p-4 md:p-5 my-3 z-10 flex-1 flex flex-col justify-center transition-colors duration-300 ${theme === 'dark' ? 'bg-[#111827] border-slate-800' : 'bg-white border-slate-100'}`}>
                 <div className="text-center mb-3">
-                  <h2 className="text-lg md:text-xl font-bold text-slate-800 leading-none">Create Account</h2>
-                  <p className="text-[11px] text-slate-500 mt-1">Set up your dashboard to track readings</p>
+                  <h2 className={`text-lg md:text-xl font-bold leading-none transition-colors duration-300 ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>Create Account</h2>
+                  <p className={`text-[11px] mt-1 transition-colors duration-300 ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Set up your dashboard to track readings</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
@@ -881,7 +981,7 @@ export const Register = () => {
                       placeholder="Full Name *"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                      className={`w-full pl-9 pr-3 py-1.5 border rounded-xl text-xs transition-colors duration-300 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700 text-white focus:border-teal-400 focus:bg-slate-800' : 'bg-slate-50/50 border-slate-200 text-slate-800 focus:border-teal-600 focus:bg-white'}`}
                     />
                   </div>
 
@@ -896,7 +996,7 @@ export const Register = () => {
                       placeholder="Email Address *"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                      className={`w-full pl-9 pr-3 py-1.5 border rounded-xl text-xs transition-colors duration-300 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700 text-white focus:border-teal-400 focus:bg-slate-800' : 'bg-slate-50/50 border-slate-200 text-slate-800 focus:border-teal-600 focus:bg-white'}`}
                     />
                   </div>
 
@@ -910,7 +1010,7 @@ export const Register = () => {
                       placeholder="House Number / Name (Optional)"
                       value={houseNumber}
                       onChange={(e) => setHouseNumber(e.target.value)}
-                      className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                      className={`w-full pl-9 pr-3 py-1.5 border rounded-xl text-xs transition-colors duration-300 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700 text-white focus:border-teal-400 focus:bg-slate-800' : 'bg-slate-50/50 border-slate-200 text-slate-800 focus:border-teal-600 focus:bg-white'}`}
                     />
                   </div>
 
@@ -925,7 +1025,7 @@ export const Register = () => {
                       placeholder="Password *"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-9 pr-9 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50/50 focus:outline-none focus:border-teal-600 focus:bg-white text-slate-800 transition-colors"
+                      className={`w-full pl-9 pr-9 py-1.5 border rounded-xl text-xs transition-colors duration-300 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700 text-white focus:border-teal-400 focus:bg-slate-800' : 'bg-slate-50/50 border-slate-200 text-slate-800 focus:border-teal-600 focus:bg-white'}`}
                     />
                     <button
                       type="button"
