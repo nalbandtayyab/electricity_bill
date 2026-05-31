@@ -11,9 +11,7 @@ import {
   Menu, 
   X,
   Zap,
-  Shield,
-  Sun,
-  Moon
+  Shield
 } from 'lucide-react';
 
 export const Layout = ({ children }) => {
@@ -22,25 +20,10 @@ export const Layout = ({ children }) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [layoutMounted, setLayoutMounted] = useState(false);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'dark';
-  });
 
   useEffect(() => {
-    if (theme === 'dark') {
-      document.body.classList.add('dark');
-      document.body.classList.remove('light');
-    } else {
-      document.body.classList.add('light');
-      document.body.classList.remove('dark');
-    }
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    setTheme(savedTheme);
-    document.body.classList.add(savedTheme);
+    document.body.classList.add('dark');
+    document.body.classList.remove('light');
     document.body.classList.remove('exit-zoom-active');
 
     const timer = setTimeout(() => {
@@ -121,35 +104,6 @@ export const Layout = ({ children }) => {
           {/* Divider */}
           <div className="w-px h-6 bg-white/10 mx-1 animate-divider" />
 
-          {/* Theme Toggle Group */}
-          <div className="flex items-center bg-[#161b22] border border-white/5 rounded-full p-1 select-none nav-theme-toggle">
-            <button
-              onClick={() => setTheme('light')}
-              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
-                theme === 'light'
-                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
-                  : 'text-white/40 hover:text-white/80'
-              }`}
-              title="Light Theme"
-            >
-              <Sun size={13} />
-            </button>
-            <button
-              onClick={() => setTheme('dark')}
-              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
-                theme === 'dark'
-                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
-                  : 'text-white/40 hover:text-white/80'
-              }`}
-              title="Dark Theme"
-            >
-              <Moon size={13} />
-            </button>
-          </div>
-
-          {/* Divider */}
-          <div className="w-px h-6 bg-white/10 mx-1 animate-divider" />
-
           {/* User Avatar + Logout */}
           {user && (
             <div className="flex items-center gap-1.5 ml-0.5">
@@ -177,32 +131,6 @@ export const Layout = ({ children }) => {
           <span className="font-extrabold text-meter-green text-sm">ElecTrack</span>
         </Link>
         <div className="flex items-center gap-2">
-          {/* Theme Toggle Group (Mobile Header) */}
-          <div className="flex items-center bg-[#161b22] border border-white/5 rounded-full p-1 select-none nav-theme-toggle">
-            <button
-              onClick={() => setTheme('light')}
-              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
-                theme === 'light'
-                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
-                  : 'text-white/40 hover:text-white/80'
-              }`}
-              title="Light Theme"
-            >
-              <Sun size={12} />
-            </button>
-            <button
-              onClick={() => setTheme('dark')}
-              className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
-                theme === 'dark'
-                  ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
-                  : 'text-white/40 hover:text-white/80'
-              }`}
-              title="Dark Theme"
-            >
-              <Moon size={12} />
-            </button>
-          </div>
-
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('open-log-reading-modal'))}
             className="flex items-center gap-1 bg-[#0ea5e9] text-white font-bold text-xs px-3 py-2 rounded-full"
@@ -264,35 +192,6 @@ export const Layout = ({ children }) => {
 
             {user && (
               <div className="p-4 mt-auto border-t border-white/5 flex flex-col gap-4">
-                {/* Theme Toggle Group (Mobile Sidebar) */}
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white/50 uppercase tracking-wider">Theme</span>
-                  <div className="flex items-center bg-[#161b22] border border-white/5 rounded-full p-1 select-none">
-                    <button
-                      onClick={() => setTheme('light')}
-                      className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
-                        theme === 'light'
-                          ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
-                          : 'text-white/40 hover:text-white/80'
-                      }`}
-                      title="Light Theme"
-                    >
-                      <Sun size={13} />
-                    </button>
-                    <button
-                      onClick={() => setTheme('dark')}
-                      className={`p-1.5 rounded-full transition-all duration-200 flex items-center justify-center ${
-                        theme === 'dark'
-                          ? 'bg-meter-green text-meter-black shadow-[0_0_10px_rgba(0,255,136,0.3)]'
-                          : 'text-white/40 hover:text-white/80'
-                      }`}
-                      title="Dark Theme"
-                    >
-                      <Moon size={13} />
-                    </button>
-                  </div>
-                </div>
-
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#222] border border-white/10 overflow-hidden flex-shrink-0">
                     <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`} alt="" className="w-full h-full object-cover" />
