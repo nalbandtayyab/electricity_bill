@@ -184,6 +184,10 @@ export const AdminDashboard = () => {
   const recentSessions = analytics?.recentSessions || [];
   const recentUsers = analytics?.recentUsers || [];
   const topUsers = analytics?.topUsers || [];
+  const visitsPerHour = analytics?.visitsPerHour || [];
+  const osBreakdown = analytics?.osBreakdown || [];
+  const browserBreakdown = analytics?.browserBreakdown || [];
+  const deviceBreakdown = analytics?.deviceBreakdown || [];
 
   // Search filtering for directory table
   const filteredUsers = users.filter(
@@ -311,6 +315,173 @@ export const AdminDashboard = () => {
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ════════════════════════════════════════════════
+          SECTION 2.5: Hourly Traffic & Audience Breakdown
+          ════════════════════════════════════════════════ */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+        {/* Hourly Traffic Bar/Area Chart */}
+        <div className="lg:col-span-2 glass-panel rounded-2xl border border-meter-border overflow-hidden">
+          <div className="p-4 md:p-5 border-b border-meter-border/50 bg-meter-surface flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-meter-cyan/10 text-meter-cyan border border-meter-cyan/20">
+                <Clock size={16} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold font-orbitron text-white tracking-wide">Visits Per Hour</h3>
+                <p className="text-[10px] text-meter-text-dim mt-0.5">Active traffic in the last 24 hours</p>
+              </div>
+            </div>
+          </div>
+          <div className="p-4 md:p-5">
+            <div className="h-[220px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={visitsPerHour} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="visitsGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#00e5ff" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#00e5ff" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                  <XAxis dataKey="label" tick={{ fontSize: 9, fill: '#6b7280' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 9, fill: '#6b7280' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip content={<CustomTooltip suffix=" visits" />} />
+                  <Area
+                    type="monotone"
+                    dataKey="count"
+                    stroke="#00e5ff"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#visitsGrad)"
+                    dot={{ r: 3, fill: '#00e5ff', stroke: '#0d1117', strokeWidth: 2 }}
+                    activeDot={{ r: 5, fill: '#00e5ff', stroke: '#0d1117', strokeWidth: 2 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        {/* System Audience Breakdown (OS, Browser, Device Type) */}
+        <div className="glass-panel rounded-2xl border border-meter-border overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-meter-border/50 bg-meter-surface flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-meter-green-muted text-meter-green border border-meter-green/20">
+              <Monitor size={16} />
+            </div>
+            <h3 className="text-sm font-bold font-orbitron text-white tracking-wide">Audience Metrics</h3>
+          </div>
+          
+          <div className="p-4 flex-1 flex flex-col gap-4 overflow-y-auto">
+            {/* Devices */}
+            <div>
+              <h4 className="text-[10px] font-bold uppercase tracking-wider text-meter-text-dim mb-2.5 flex items-center gap-1.5">
+                <Smartphone size={10} /> Devices
+              </h4>
+              <div className="flex flex-col gap-2">
+                {deviceBreakdown.length === 0 ? (
+                  <span className="text-xs text-meter-text-dim">No device data</span>
+                ) : (
+                  deviceBreakdown.map((d, i) => {
+                    const total = deviceBreakdown.reduce((acc, curr) => acc + curr.count, 0) || 1;
+                    const percent = Math.round((d.count / total) * 100);
+                    return (
+                      <div key={d.name} className="flex flex-col gap-1">
+                        <div className="flex justify-between text-[11px] font-medium">
+                          <span className="text-white flex items-center gap-1">
+                            {d.name === 'Desktop' ? <Monitor size={11} className="text-meter-cyan" /> : <Smartphone size={11} className="text-meter-green" />}
+                            {d.name}
+                          </span>
+                          <span className="text-meter-text-dim font-mono">{d.count} ({percent}%)</span>
+                        </div>
+                        <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full rounded-full transition-all duration-500" 
+                            style={{ 
+                              width: `${percent}%`,
+                              backgroundColor: d.name === 'Desktop' ? '#00e5ff' : '#00ff88' 
+                            }} 
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* Operating Systems */}
+            <div className="border-t border-meter-border/30 pt-3">
+              <h4 className="text-[10px] font-bold uppercase tracking-wider text-meter-text-dim mb-2.5 flex items-center gap-1.5">
+                <Monitor size={10} /> Operating Systems
+              </h4>
+              <div className="flex flex-col gap-2">
+                {osBreakdown.length === 0 ? (
+                  <span className="text-xs text-meter-text-dim">No OS data</span>
+                ) : (
+                  osBreakdown.slice(0, 3).map((os, i) => {
+                    const total = osBreakdown.reduce((acc, curr) => acc + curr.count, 0) || 1;
+                    const percent = Math.round((os.count / total) * 100);
+                    const colors = ['#00ff88', '#00e5ff', '#ffaa00'];
+                    return (
+                      <div key={os.name} className="flex flex-col gap-1">
+                        <div className="flex justify-between text-[11px] font-medium">
+                          <span className="text-white">{os.name}</span>
+                          <span className="text-meter-text-dim font-mono">{os.count} ({percent}%)</span>
+                        </div>
+                        <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full rounded-full transition-all duration-500" 
+                            style={{ 
+                              width: `${percent}%`,
+                              backgroundColor: colors[i % colors.length]
+                            }} 
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* Browsers */}
+            <div className="border-t border-meter-border/30 pt-3">
+              <h4 className="text-[10px] font-bold uppercase tracking-wider text-meter-text-dim mb-2.5 flex items-center gap-1.5">
+                <Globe size={10} /> Browsers
+              </h4>
+              <div className="flex flex-col gap-2">
+                {browserBreakdown.length === 0 ? (
+                  <span className="text-xs text-meter-text-dim">No browser data</span>
+                ) : (
+                  browserBreakdown.slice(0, 3).map((b, i) => {
+                    const total = browserBreakdown.reduce((acc, curr) => acc + curr.count, 0) || 1;
+                    const percent = Math.round((b.count / total) * 100);
+                    const colors = ['#00e5ff', '#a855f7', '#ffaa00'];
+                    return (
+                      <div key={b.name} className="flex flex-col gap-1">
+                        <div className="flex justify-between text-[11px] font-medium">
+                          <span className="text-white">{b.name}</span>
+                          <span className="text-meter-text-dim font-mono">{b.count} ({percent}%)</span>
+                        </div>
+                        <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full rounded-full transition-all duration-500" 
+                            style={{ 
+                              width: `${percent}%`,
+                              backgroundColor: colors[i % colors.length]
+                            }} 
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </div>
         </div>

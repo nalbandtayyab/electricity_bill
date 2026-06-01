@@ -693,6 +693,86 @@ const getDashboardAnalytics = async (req, res, next) => {
       });
     }
 
+    // ── Visits Per Hour (last 24 hours) ──
+    const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const visitsPerHourRaw = await SessionLog.aggregate([
+      { $match: { loginTime: { $gte: twentyFourHoursAgo } } },
+      {
+        $group: {
+          _id: { $hour: '$loginTime' },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { '_id': 1 } }
+    ]);
+
+    // Fill all 24 hours
+    const visitsPerHour = [];
+    for (let h = 0; h < 24; h++) {
+      const found = visitsPerHourRaw.find(r => r._id === h);
+      const label = h === 0 ? '12 AM' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`;
+      visitsPerHour.push({
+        hour: h,
+        label,
+        count: found ? found.count : 0
+      });
+    }
+
+    // ── OS / Browser / Device Breakdown ──
+    // Parse all session user-agents
+    const allSessions = await SessionLog.find({}).select('userAgent').lean();
+
+    const parseUserAgent = (ua) => {
+      if (!ua || ua === 'Unknown') return { os: 'Unknown', browser: 'Unknown', device: 'Unknown' };
+      const lower = ua.toLowerCase();
+
+      // OS detection
+      let os = 'Other';
+      if (lower.includes('windows nt 10') || lower.includes('windows nt 11')) os = 'Windows 10/11';
+      else if (lower.includes('windows')) os = 'Windows';
+      else if (lower.includes('mac os x') || lower.includes('macintosh')) os = 'macOS';
+      else if (lower.includes('android')) os = 'Android';
+      else if (lower.includes('iphone') || lower.includes('ipad')) os = 'iOS';
+      else if (lower.includes('linux')) os = 'Linux';
+      else if (lower.includes('chrome os')) os = 'Chrome OS';
+
+      // Browser detection (order matters: Edge uses Chrome UA)
+      let browser = 'Other';
+      if (lower.includes('edg/') || lower.includes('edge/')) browser = 'Edge';
+      else if (lower.includes('opr/') || lower.includes('opera')) browser = 'Opera';
+      else if (lower.includes('firefox/')) browser = 'Firefox';
+      else if (lower.includes('safari/') && !lower.includes('chrome')) browser = 'Safari';
+      else if (lower.includes('chrome/')) browser = 'Chrome';
+      else if (lower.includes('postman')) browser = 'Postman';
+
+      // Device type
+      let device = 'Desktop';
+      if (lower.includes('mobile') || lower.includes('android') || lower.includes('iphone')) device = 'Mobile';
+      else if (lower.includes('ipad') || lower.includes('tablet')) device = 'Tablet';
+
+      return { os, browser, device };
+    };
+
+    const osCount = {};
+    const browserCount = {};
+    const deviceCount = {};
+
+    allSessions.forEach(s => {
+      const parsed = parseUserAgent(s.userAgent);
+      osCount[parsed.os] = (osCount[parsed.os] || 0) + 1;
+      browserCount[parsed.browser] = (browserCount[parsed.browser] || 0) + 1;
+      deviceCount[parsed.device] = (deviceCount[parsed.device] || 0) + 1;
+    });
+
+    // Convert to sorted arrays
+    const toSortedArray = (obj) => Object.entries(obj)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const osBreakdown = toSortedArray(osCount);
+    const browserBreakdown = toSortedArray(browserCount);
+    const deviceBreakdown = toSortedArray(deviceCount);
+
     res.status(200).json({
       overview: {
         totalUsers,
@@ -707,7 +787,11 @@ const getDashboardAnalytics = async (req, res, next) => {
       readingActivity,
       recentSessions,
       recentUsers,
-      topUsers
+      topUsers,
+      visitsPerHour,
+      osBreakdown,
+      browserBreakdown,
+      deviceBreakdown
     });
   } catch (error) {
     next(error);
