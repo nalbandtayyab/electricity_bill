@@ -336,6 +336,35 @@ export const AdminUserDetail = () => {
   const indexOfFirstRow = indexOfLastRow - rowsPerPage;
   const currentRows = sortedReadings.slice(indexOfFirstRow, indexOfLastRow);
 
+  // ── Aggregated Statistics ──
+  const totalConsumption = periods.reduce((acc, curr) => acc + (curr.summary?.totalUsed || 0), 0);
+  const totalVisits = sessions.length;
+  
+  // Average Daily Consumption across all periods
+  const activePeriodsWithAvg = periods.filter(p => p.summary?.actualDailyAvg > 0);
+  const averageDailyConsumption = activePeriodsWithAvg.length > 0
+    ? activePeriodsWithAvg.reduce((acc, curr) => acc + (curr.summary?.actualDailyAvg || 0), 0) / activePeriodsWithAvg.length
+    : 0;
+
+  // Budget Status Counts
+  const periodsOnTrack = periods.filter(p => p.summary?.status?.toLowerCase() === 'on track').length;
+  const periodsExceeded = periods.filter(p => p.summary?.status?.toLowerCase() === 'exceeded').length;
+  const periodsWarning = periods.filter(p => p.summary?.status?.toLowerCase() === 'warning' || p.summary?.status?.toLowerCase() === 'over budget').length;
+
+  // ── Session Analytics ──
+  const totalSessionSeconds = sessions.reduce((acc, curr) => acc + (curr.duration || 0), 0);
+  
+  // Find top device type
+  const deviceCounts = sessions.reduce((acc, curr) => {
+    const lower = (curr.userAgent || '').toLowerCase();
+    let device = 'Desktop';
+    if (lower.includes('mobile') || lower.includes('android') || lower.includes('iphone')) device = 'Mobile';
+    else if (lower.includes('ipad') || lower.includes('tablet')) device = 'Tablet';
+    acc[device] = (acc[device] || 0) + 1;
+    return acc;
+  }, {});
+  const topDevice = Object.entries(deviceCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Desktop';
+
   return (
     <div className="flex flex-col gap-6 animate-slide-up">
       {/* Navigation and Back */}
@@ -394,14 +423,67 @@ export const AdminUserDetail = () => {
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="flex flex-col items-end flex-shrink-0 text-center sm:text-right relative z-10">
-          <span className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider">
-            Total Cycles Active
-          </span>
-          <strong className="text-2xl font-bold font-lcd text-white mt-1">
-            {periods.length}
-          </strong>
+      {/* ── User Overview Stats Grid ── */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+        {/* Card 1: Total Consumption */}
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-meter-border flex items-center gap-4 relative overflow-hidden transition-all duration-300 hover:scale-[1.02]">
+          <div className="p-3 rounded-xl bg-meter-green-muted text-meter-green border border-meter-green/20">
+            <Zap size={20} />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block">Total Consumption</span>
+            <strong className="text-xl md:text-2xl font-bold text-white font-lcd mt-1 block">
+              {totalConsumption.toFixed(1)} <span className="text-xs font-sans text-meter-text-dim">kWh</span>
+            </strong>
+          </div>
+        </div>
+
+        {/* Card 2: Total Cycles */}
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-meter-border flex items-center gap-4 relative overflow-hidden transition-all duration-300 hover:scale-[1.02]">
+          <div className="p-3 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <Calendar size={20} />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block">Billing Periods</span>
+            <strong className="text-xl md:text-2xl font-bold text-white font-lcd mt-1 block">
+              {periods.length} <span className="text-xs font-sans text-meter-text-dim">cycles</span>
+            </strong>
+          </div>
+        </div>
+
+        {/* Card 3: Total Session Logins (Visits) */}
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-meter-border flex items-center gap-4 relative overflow-hidden transition-all duration-300 hover:scale-[1.02]">
+          <div className="p-3 rounded-xl bg-meter-cyan/10 text-meter-cyan border border-meter-cyan/20">
+            <Activity size={20} />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block">App Logins</span>
+            <strong className="text-xl md:text-2xl font-bold text-white font-lcd mt-1 block">
+              {totalVisits} <span className="text-xs font-sans text-meter-text-dim">visits</span>
+            </strong>
+          </div>
+        </div>
+
+        {/* Card 4: Budget Health Status */}
+        <div className="glass-panel p-4 md:p-5 rounded-2xl border border-meter-border flex items-center gap-4 relative overflow-hidden transition-all duration-300 hover:scale-[1.02]">
+          <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <TrendingDown size={20} />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider block">Budget Health</span>
+            <div className="flex items-center gap-1.5 mt-1.5">
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-meter-green-muted text-meter-green border border-meter-green/20">
+                {periodsOnTrack} On Track
+              </span>
+              {(periodsExceeded > 0 || periodsWarning > 0) && (
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-950/30 text-meter-red border border-red-900/20">
+                  {periodsExceeded + periodsWarning} Risk
+                </span>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -687,6 +769,44 @@ export const AdminUserDetail = () => {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* User Engagement & Platform Metrics Sidebar Card */}
+          <div className="glass-panel p-5 rounded-2xl border border-meter-border flex flex-col gap-4 shadow-sm relative overflow-hidden group mt-4">
+            <h3 className="text-xs font-bold text-meter-text-dim uppercase tracking-wider flex items-center gap-1.5 border-b border-meter-border pb-3 relative z-10">
+              <Activity size={14} className="text-meter-cyan" />
+              Engagement Metrics
+            </h3>
+
+            <div className="flex flex-col gap-3 relative z-10">
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-bold text-meter-text-dim">Total App Visits</span>
+                <strong className="font-bold font-lcd tracking-wide text-white">
+                  {totalVisits} logins
+                </strong>
+              </div>
+
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-bold text-meter-text-dim">Time Interacted</span>
+                <strong className="font-bold font-lcd tracking-wide text-white">
+                  {formatDuration(totalSessionSeconds)}
+                </strong>
+              </div>
+
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-bold text-meter-text-dim">Avg. Session Duration</span>
+                <strong className="font-bold font-lcd tracking-wide text-white">
+                  {sessions.length > 0 ? formatDuration(Math.round(totalSessionSeconds / sessions.length)) : '-'}
+                </strong>
+              </div>
+
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-bold text-meter-text-dim">Primary Device</span>
+                <strong className="font-bold text-meter-green flex items-center gap-1">
+                  {topDevice}
+                </strong>
+              </div>
+            </div>
           </div>
         </div>
       </div>
