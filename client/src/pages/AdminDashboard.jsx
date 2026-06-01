@@ -3,22 +3,116 @@ import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
 import { CreateUserModal } from '../components/CreateUserModal';
 import { useAuth } from '../hooks/useAuth';
-import { 
-  Users, 
-  ShieldCheck, 
-  CalendarRange, 
-  Plus, 
-  UserCog, 
-  Trash2, 
-  Eye, 
-  Calendar,
-  Loader2
+import {
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell
+} from 'recharts';
+import {
+  Users,
+  ShieldCheck,
+  CalendarRange,
+  Plus,
+  UserCog,
+  Trash2,
+  Eye,
+  Loader2,
+  Activity,
+  Zap,
+  AlertTriangle,
+  Trophy,
+  Clock,
+  UserPlus,
+  Globe,
+  Monitor,
+  Smartphone
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+
+// ── Helper: Time Ago ──
+const timeAgo = (dateStr) => {
+  const now = new Date();
+  const then = new Date(dateStr);
+  const diffMs = now - then;
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHr = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHr / 24);
+
+  if (diffSec < 60) return 'Just now';
+  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffDay < 7) return `${diffDay}d ago`;
+  return then.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+// ── Helper: Parse User Agent ──
+const parseDevice = (ua) => {
+  if (!ua || ua === 'Unknown') return { type: 'Unknown', icon: Monitor };
+  const lower = ua.toLowerCase();
+  if (lower.includes('mobile') || lower.includes('android') || lower.includes('iphone')) {
+    return { type: 'Mobile', icon: Smartphone };
+  }
+  return { type: 'Desktop', icon: Monitor };
+};
+
+// ── Custom Chart Tooltip ──
+const CustomTooltip = ({ active, payload, label, suffix = '' }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-[#0d1117] border border-meter-border rounded-xl px-4 py-2.5 shadow-2xl">
+        <p className="text-[10px] font-bold text-meter-text-dim uppercase tracking-wider mb-1">{label}</p>
+        <p className="text-sm font-bold text-white font-lcd">
+          {payload[0].value}{suffix}
+        </p>
+      </div>
+    );
+  }
+  return null;
+};
+
+// ── Stat Card Component ──
+const StatCard = ({ icon: Icon, label, value, color, glowColor, delay = 0 }) => (
+  <div
+    className="glass-panel p-5 rounded-2xl border border-meter-border flex items-center gap-4 relative overflow-hidden group transition-all duration-300 hover:scale-[1.02] hover:shadow-lg"
+    style={{
+      boxShadow: `0 0 15px ${glowColor}`,
+      animationDelay: `${delay}ms`
+    }}
+  >
+    <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-current to-transparent opacity-30 group-hover:opacity-60 transition-opacity duration-500" style={{ color }} />
+    <div
+      className="p-3.5 rounded-2xl border shadow-sm flex-shrink-0"
+      style={{
+        backgroundColor: `${color}15`,
+        borderColor: `${color}30`,
+        color
+      }}
+    >
+      <Icon size={22} />
+    </div>
+    <div>
+      <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block">
+        {label}
+      </span>
+      <strong className="text-2xl font-bold text-white font-lcd tracking-wide leading-none mt-1.5 block">
+        {value}
+      </strong>
+    </div>
+  </div>
+);
 
 export const AdminDashboard = () => {
   const { user: currentAdmin } = useAuth();
   const [users, setUsers] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,13 +123,24 @@ export const AdminDashboard = () => {
       setUsers(res.data);
     } catch (err) {
       toast.error('Failed to load user directories.');
-    } finally {
-      setLoading(false);
+    }
+  };
+
+  const fetchAnalytics = async () => {
+    try {
+      const res = await apiClient.get('/admin/dashboard');
+      setAnalytics(res.data);
+    } catch (err) {
+      toast.error('Failed to load dashboard analytics.');
     }
   };
 
   useEffect(() => {
-    fetchUsers();
+    const loadAll = async () => {
+      await Promise.all([fetchUsers(), fetchAnalytics()]);
+      setLoading(false);
+    };
+    loadAll();
   }, []);
 
   const handleToggleRole = async (userId, uName) => {
@@ -43,6 +148,7 @@ export const AdminDashboard = () => {
       await apiClient.patch(`/admin/users/${userId}/role`);
       toast.success(`Role updated successfully for user ${uName}!`);
       fetchUsers();
+      fetchAnalytics();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to update user role.');
     }
@@ -54,6 +160,7 @@ export const AdminDashboard = () => {
         await apiClient.delete(`/admin/users/${userId}`);
         toast.success(`User "${uName}" deleted successfully.`);
         fetchUsers();
+        fetchAnalytics();
       } catch (err) {
         toast.error('Failed to delete user.');
       }
@@ -71,29 +178,35 @@ export const AdminDashboard = () => {
     );
   }
 
-  // Calculate statistics
-  const totalUsers = users.length;
-  const adminCount = users.filter(u => u.role === 'admin').length;
-  const totalPeriods = users.reduce((acc, u) => acc + (u.periodCount || 0), 0);
+  const overview = analytics?.overview || {};
+  const userGrowth = analytics?.userGrowth || [];
+  const readingActivity = analytics?.readingActivity || [];
+  const recentSessions = analytics?.recentSessions || [];
+  const recentUsers = analytics?.recentUsers || [];
+  const topUsers = analytics?.topUsers || [];
 
-  // Search filtering
+  // Search filtering for directory table
   const filteredUsers = users.filter(
-    u => 
+    u =>
       u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      u.houseNumber.toLowerCase().includes(searchTerm.toLowerCase())
+      (u.houseNumber || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Rank colors for leaderboard
+  const rankColors = ['#FFD700', '#C0C0C0', '#CD7F32', '#00ff88', '#00e5ff'];
+  const rankLabels = ['🥇', '🥈', '🥉', '#4', '#5'];
 
   return (
     <div className="flex flex-col gap-6 animate-slide-up">
-      {/* Header and Quick Add User */}
+      {/* ── Header ── */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h2 className="text-xl md:text-2xl font-bold font-orbitron text-white text-glow-green">
             Admin Console
           </h2>
           <p className="text-xs md:text-sm text-meter-text-dim mt-1">
-            Monitor accounts, configure user metrics, and manage user billing database details
+            Platform analytics, user activity monitoring, and system health overview
           </p>
         </div>
 
@@ -106,63 +219,278 @@ export const AdminDashboard = () => {
         </button>
       </div>
 
-      {/* Admin stats dashboard cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Total Users */}
-        <div className="glass-panel p-5 rounded-2xl border border-meter-border shadow-[0_0_15px_rgba(0,255,136,0.05)] flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-green/30 to-transparent group-hover:via-meter-green/60 transition-all duration-500" />
-          <div className="p-3.5 rounded-2xl bg-meter-green-muted text-meter-green border border-meter-green/20 shadow-sm flex-shrink-0">
-            <Users size={22} />
+      {/* ════════════════════════════════════════════════
+          SECTION 1: Overview Stats Grid (6 cards)
+          ════════════════════════════════════════════════ */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
+        <StatCard icon={Users} label="Total Users" value={overview.totalUsers || 0} color="#00ff88" glowColor="rgba(0,255,136,0.05)" delay={0} />
+        <StatCard icon={ShieldCheck} label="Admins" value={overview.totalAdmins || 0} color="#00e5ff" glowColor="rgba(0,229,255,0.05)" delay={50} />
+        <StatCard icon={CalendarRange} label="Periods" value={overview.totalPeriods || 0} color="#ffaa00" glowColor="rgba(255,170,0,0.05)" delay={100} />
+        <StatCard icon={Activity} label="Readings" value={overview.totalReadings || 0} color="#a855f7" glowColor="rgba(168,85,247,0.05)" delay={150} />
+        <StatCard icon={Zap} label="Active" value={overview.activePeriods || 0} color="#22c55e" glowColor="rgba(34,197,94,0.05)" delay={200} />
+        <StatCard icon={AlertTriangle} label="Exceeded" value={overview.exceededPeriods || 0} color="#ef4444" glowColor="rgba(239,68,68,0.05)" delay={250} />
+      </div>
+
+      {/* ════════════════════════════════════════════════
+          SECTION 2: Charts Row (User Growth + Reading Activity)
+          ════════════════════════════════════════════════ */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+        {/* User Growth Area Chart */}
+        <div className="glass-panel rounded-2xl border border-meter-border overflow-hidden">
+          <div className="p-4 md:p-5 border-b border-meter-border/50 bg-meter-surface flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-meter-green-muted text-meter-green border border-meter-green/20">
+                <UserPlus size={16} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold font-orbitron text-white tracking-wide">User Registrations</h3>
+                <p className="text-[10px] text-meter-text-dim mt-0.5">Last 12 months</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block">
-              Total Accounts
-            </span>
-            <strong className="text-2xl font-bold text-white font-lcd tracking-wide leading-none mt-1.5 block">
-              {totalUsers}
-            </strong>
+          <div className="p-4 md:p-5">
+            <div className="h-[220px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={userGrowth} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="userGrowthGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#00ff88" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#00ff88" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip content={<CustomTooltip suffix=" users" />} />
+                  <Area
+                    type="monotone"
+                    dataKey="count"
+                    stroke="#00ff88"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#userGrowthGrad)"
+                    dot={{ r: 3, fill: '#00ff88', stroke: '#0d1117', strokeWidth: 2 }}
+                    activeDot={{ r: 5, fill: '#00ff88', stroke: '#0d1117', strokeWidth: 2 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
 
-        {/* Admin Count */}
-        <div className="glass-panel p-5 rounded-2xl border border-meter-border shadow-[0_0_15px_rgba(0,229,255,0.05)] flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-cyan/30 to-transparent group-hover:via-meter-cyan/60 transition-all duration-500" />
-          <div className="p-3.5 rounded-2xl bg-meter-cyan/10 text-meter-cyan border border-meter-cyan/20 shadow-sm flex-shrink-0">
-            <ShieldCheck size={22} />
+        {/* Reading Activity Bar Chart */}
+        <div className="glass-panel rounded-2xl border border-meter-border overflow-hidden">
+          <div className="p-4 md:p-5 border-b border-meter-border/50 bg-meter-surface flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                <Activity size={16} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold font-orbitron text-white tracking-wide">Reading Activity</h3>
+                <p className="text-[10px] text-meter-text-dim mt-0.5">Meter readings logged per month</p>
+              </div>
+            </div>
           </div>
-          <div>
-            <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block">
-              Administrators
-            </span>
-            <strong className="text-2xl font-bold text-white font-lcd tracking-wide leading-none mt-1.5 block">
-              {adminCount}
-            </strong>
-          </div>
-        </div>
-
-        {/* Total Cycle Periods */}
-        <div className="glass-panel p-5 rounded-2xl border border-meter-border shadow-[0_0_15px_rgba(255,170,0,0.05)] flex items-center gap-4 relative overflow-hidden group">
-          <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-meter-amber/30 to-transparent group-hover:via-meter-amber/60 transition-all duration-500" />
-          <div className="p-3.5 rounded-2xl bg-meter-amber/10 text-meter-amber border border-meter-amber/20 shadow-sm flex-shrink-0">
-            <CalendarRange size={22} />
-          </div>
-          <div>
-            <span className="text-xs font-bold text-meter-text-dim uppercase tracking-wider block">
-              Billing Months
-            </span>
-            <strong className="text-2xl font-bold text-white font-lcd tracking-wide leading-none mt-1.5 block">
-              {totalPeriods}
-            </strong>
+          <div className="p-4 md:p-5">
+            <div className="h-[220px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={readingActivity} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip content={<CustomTooltip suffix=" readings" />} />
+                  <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={32}>
+                    {readingActivity.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={index === readingActivity.length - 1 ? '#a855f7' : '#a855f740'}
+                        stroke={index === readingActivity.length - 1 ? '#a855f7' : 'transparent'}
+                        strokeWidth={1}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Directory Table */}
+      {/* ════════════════════════════════════════════════
+          SECTION 3: Recent Sessions + Side Panels
+          ════════════════════════════════════════════════ */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+
+        {/* Recent Login Activity Table */}
+        <div className="lg:col-span-2 glass-panel rounded-2xl border border-meter-border overflow-hidden flex flex-col">
+          <div className="p-4 md:p-5 border-b border-meter-border/50 bg-meter-surface flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-meter-cyan/10 text-meter-cyan border border-meter-cyan/20">
+              <Clock size={16} />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold font-orbitron text-white tracking-wide">Recent Login Activity</h3>
+              <p className="text-[10px] text-meter-text-dim mt-0.5">Last 15 authentication events</p>
+            </div>
+          </div>
+          <div className="overflow-x-auto flex-1">
+            <table className="w-full min-w-[600px] text-left border-collapse">
+              <thead>
+                <tr className="bg-meter-dark/50 text-[10px] font-bold text-meter-text-dim uppercase tracking-wider border-b border-meter-border">
+                  <th className="py-3 px-4">User</th>
+                  <th className="py-3 px-4">Time</th>
+                  <th className="py-3 px-4">IP Address</th>
+                  <th className="py-3 px-4 text-center">Device</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentSessions.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-8 text-center text-meter-text-dim text-xs">
+                      No login activity yet
+                    </td>
+                  </tr>
+                ) : (
+                  recentSessions.map((s) => {
+                    const device = parseDevice(s.userAgent);
+                    const DeviceIcon = device.icon;
+                    const isRecent = (new Date() - new Date(s.loginTime)) < 3600000; // within 1 hour
+
+                    return (
+                      <tr
+                        key={s._id}
+                        className="border-b border-meter-border/20 text-xs transition-colors hover:bg-meter-surface"
+                      >
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2.5">
+                            <div className="relative">
+                              <div className="w-7 h-7 rounded-full bg-[#222] border border-white/10 overflow-hidden flex-shrink-0">
+                                <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${s.email}`} alt="" className="w-full h-full object-cover" />
+                              </div>
+                              {isRecent && (
+                                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-meter-green rounded-full border-2 border-[#0d1117] animate-pulse" />
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-bold text-white text-[11px]">{s.userName}</p>
+                              <p className="text-[9px] text-meter-text-dim">{s.email}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className={`text-[11px] font-medium ${isRecent ? 'text-meter-green' : 'text-meter-text-dim'}`}>
+                            {timeAgo(s.loginTime)}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-1.5">
+                            <Globe size={11} className="text-meter-text-dim" />
+                            <span className="text-[11px] text-meter-text-dim font-mono">{s.ipAddress}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          <div className="flex items-center justify-center gap-1">
+                            <DeviceIcon size={12} className="text-meter-text-dim" />
+                            <span className="text-[10px] text-meter-text-dim">{device.type}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Right Column: Newest Users + Top Contributors */}
+        <div className="flex flex-col gap-4 md:gap-6">
+
+          {/* Newest Users Panel */}
+          <div className="glass-panel rounded-2xl border border-meter-border overflow-hidden">
+            <div className="p-4 border-b border-meter-border/50 bg-meter-surface flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-meter-green-muted text-meter-green border border-meter-green/20">
+                <UserPlus size={16} />
+              </div>
+              <h3 className="text-sm font-bold font-orbitron text-white tracking-wide">Newest Users</h3>
+            </div>
+            <div className="divide-y divide-meter-border/20">
+              {recentUsers.length === 0 ? (
+                <div className="p-6 text-center text-meter-text-dim text-xs">No users registered yet</div>
+              ) : (
+                recentUsers.map((u) => (
+                  <div key={u._id} className="flex items-center gap-3 p-3.5 hover:bg-meter-surface transition-colors">
+                    <div className="w-8 h-8 rounded-full bg-[#222] border border-white/10 overflow-hidden flex-shrink-0">
+                      <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${u.email}`} alt="" className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-bold text-white truncate">{u.name}</p>
+                      <p className="text-[9px] text-meter-text-dim truncate">{u.email}</p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-[10px] text-meter-text-dim">{timeAgo(u.createdAt)}</p>
+                      <p className="text-[9px] text-meter-green font-bold font-lcd">{u.periodCount || 0} periods</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Top Contributors Leaderboard */}
+          <div className="glass-panel rounded-2xl border border-meter-border overflow-hidden">
+            <div className="p-4 border-b border-meter-border/50 bg-meter-surface flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                <Trophy size={16} />
+              </div>
+              <h3 className="text-sm font-bold font-orbitron text-white tracking-wide">Top Contributors</h3>
+            </div>
+            <div className="divide-y divide-meter-border/20">
+              {topUsers.length === 0 ? (
+                <div className="p-6 text-center text-meter-text-dim text-xs">No readings logged yet</div>
+              ) : (
+                topUsers.map((u, index) => (
+                  <div key={u._id} className="flex items-center gap-3 p-3.5 hover:bg-meter-surface transition-colors">
+                    <div
+                      className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs flex-shrink-0"
+                      style={{
+                        backgroundColor: `${rankColors[index]}15`,
+                        color: rankColors[index],
+                        border: `1px solid ${rankColors[index]}30`
+                      }}
+                    >
+                      {rankLabels[index]}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-bold text-white truncate">{u.name}</p>
+                      <p className="text-[9px] text-meter-text-dim truncate">{u.email}</p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-xs font-bold font-lcd" style={{ color: rankColors[index] }}>
+                        {u.readingCount}
+                      </p>
+                      <p className="text-[9px] text-meter-text-dim">readings</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ════════════════════════════════════════════════
+          SECTION 4: User Accounts Directory (Existing Table)
+          ════════════════════════════════════════════════ */}
       <div className="glass-panel rounded-2xl border border-meter-border shadow-[0_0_30px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col">
         <div className="p-4 md:p-5 border-b border-meter-border/50 flex items-center justify-between flex-wrap gap-3 bg-meter-surface">
-          <h3 className="text-base font-bold font-orbitron text-white text-glow-green tracking-wide">
-            User Accounts Directory
-          </h3>
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-meter-green-muted text-meter-green border border-meter-green/20">
+              <Users size={16} />
+            </div>
+            <h3 className="text-sm font-bold font-orbitron text-white text-glow-green tracking-wide">
+              User Accounts Directory
+            </h3>
+          </div>
 
           {/* Search bar input */}
           <input
@@ -191,15 +519,20 @@ export const AdminDashboard = () => {
             <tbody>
               {filteredUsers.map((u) => {
                 const isSelf = u._id === currentAdmin?._id;
-                
+
                 return (
                   <tr
                     key={u._id}
                     className="border-b border-meter-border/30 text-xs md:text-sm transition-colors hover:bg-meter-surface text-meter-text"
                   >
                     {/* User Profile */}
-                    <td className="py-4 px-5 font-bold text-white tracking-wide">
-                      {u.name}
+                    <td className="py-4 px-5">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-[#222] border border-white/10 overflow-hidden flex-shrink-0">
+                          <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${u.email}`} alt="" className="w-full h-full object-cover" />
+                        </div>
+                        <span className="font-bold text-white tracking-wide">{u.name}</span>
+                      </div>
                     </td>
 
                     {/* Email */}
@@ -215,8 +548,8 @@ export const AdminDashboard = () => {
                     {/* Role */}
                     <td className="py-4 px-5 text-center">
                       <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider border ${
-                        u.role === 'admin' 
-                          ? 'bg-meter-cyan/10 text-meter-cyan border-meter-cyan/30' 
+                        u.role === 'admin'
+                          ? 'bg-meter-cyan/10 text-meter-cyan border-meter-cyan/30'
                           : 'bg-meter-surface text-meter-text-dim border-meter-border'
                       }`}>
                         {u.role === 'admin' ? 'Admin' : 'User'}
@@ -254,8 +587,8 @@ export const AdminDashboard = () => {
                           disabled={isSelf}
                           onClick={() => handleToggleRole(u._id, u.name)}
                           className={`p-1.5 rounded-lg border border-transparent transition-all ${
-                            isSelf 
-                              ? 'opacity-30 cursor-not-allowed text-meter-text-dim' 
+                            isSelf
+                              ? 'opacity-30 cursor-not-allowed text-meter-text-dim'
                               : 'text-meter-text-dim hover:text-meter-cyan hover:bg-meter-cyan/10 hover:border-meter-cyan/30'
                           }`}
                           title={isSelf ? 'Cannot demote yourself' : 'Toggle user permissions (Admin / User)'}
@@ -268,8 +601,8 @@ export const AdminDashboard = () => {
                           disabled={isSelf}
                           onClick={() => handleDeleteUser(u._id, u.name)}
                           className={`p-1.5 rounded-lg border border-transparent transition-all ${
-                            isSelf 
-                              ? 'opacity-30 cursor-not-allowed text-meter-text-dim' 
+                            isSelf
+                              ? 'opacity-30 cursor-not-allowed text-meter-text-dim'
                               : 'text-meter-text-dim hover:text-meter-red hover:bg-red-950/30 hover:border-red-900/40'
                           }`}
                           title={isSelf ? 'Cannot delete your own account' : 'Delete user and all logs'}
@@ -290,7 +623,7 @@ export const AdminDashboard = () => {
       <CreateUserModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSuccess={fetchUsers}
+        onSuccess={() => { fetchUsers(); fetchAnalytics(); }}
       />
     </div>
   );

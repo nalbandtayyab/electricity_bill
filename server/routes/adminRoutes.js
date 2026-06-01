@@ -13,7 +13,8 @@ const {
   deleteReadingAdmin,
   getPeriodByIdAdmin,
   getPeriodReadingsAdmin,
-  getUserSessions
+  getUserSessions,
+  getDashboardAnalytics
 } = require('../controllers/adminController');
 const { protect } = require('../middleware/authMiddleware');
 const { adminOnly } = require('../middleware/adminMiddleware');
@@ -21,6 +22,8 @@ const { adminOnly } = require('../middleware/adminMiddleware');
 // Secure all admin routes
 router.use(protect);
 router.use(adminOnly);
+
+router.get('/dashboard', getDashboardAnalytics);
 
 router.route('/users')
   .get(getUsers)

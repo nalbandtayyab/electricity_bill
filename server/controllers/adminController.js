@@ -550,6 +550,170 @@ const getUserSessions = async (req, res, next) => {
   }
 };
 
+// @desc    Get aggregated dashboard analytics for admin overview
+// @route   GET /api/admin/dashboard
+// @access  Private/Admin
+const getDashboardAnalytics = async (req, res, next) => {
+  try {
+    // ── Overview Counts ──
+    const [totalUsers, totalAdmins, totalPeriods, totalReadings, activePeriods, completedPeriods, exceededPeriods] = await Promise.all([
+      User.countDocuments({}),
+      User.countDocuments({ role: 'admin' }),
+      Period.countDocuments({ isDeleted: false }),
+      Reading.countDocuments({}),
+      Period.countDocuments({ isDeleted: false, status: 'active' }),
+      Period.countDocuments({ isDeleted: false, status: 'completed' }),
+      Period.countDocuments({ isDeleted: false, status: 'exceeded' })
+    ]);
+
+    // ── User Growth (last 12 months) ──
+    const twelveMonthsAgo = new Date();
+    twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 11);
+    twelveMonthsAgo.setDate(1);
+    twelveMonthsAgo.setHours(0, 0, 0, 0);
+
+    const userGrowthRaw = await User.aggregate([
+      { $match: { createdAt: { $gte: twelveMonthsAgo } } },
+      {
+        $group: {
+          _id: {
+            year: { $year: '$createdAt' },
+            month: { $month: '$createdAt' }
+          },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { '_id.year': 1, '_id.month': 1 } }
+    ]);
+
+    // Fill in missing months with 0
+    const userGrowth = [];
+    const now = new Date();
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const year = d.getFullYear();
+      const month = d.getMonth() + 1;
+      const found = userGrowthRaw.find(r => r._id.year === year && r._id.month === month);
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      userGrowth.push({
+        date: `${monthNames[month - 1]} ${year}`,
+        month: `${monthNames[month - 1]}`,
+        count: found ? found.count : 0
+      });
+    }
+
+    // ── Recent Sessions (last 15 logins) ──
+    const recentSessionsRaw = await SessionLog.find({})
+      .sort({ loginTime: -1 })
+      .limit(15)
+      .lean();
+
+    // Populate user data for sessions
+    const sessionUserIds = [...new Set(recentSessionsRaw.map(s => s.userId.toString()))];
+    const sessionUsers = await User.find({ _id: { $in: sessionUserIds } }).select('name email').lean();
+    const sessionUserMap = {};
+    sessionUsers.forEach(u => { sessionUserMap[u._id.toString()] = u; });
+
+    const recentSessions = recentSessionsRaw.map(s => ({
+      _id: s._id,
+      userName: sessionUserMap[s.userId.toString()]?.name || 'Deleted User',
+      email: sessionUserMap[s.userId.toString()]?.email || '',
+      loginTime: s.loginTime,
+      logoutTime: s.logoutTime,
+      duration: s.duration,
+      ipAddress: s.ipAddress || 'Unknown',
+      userAgent: s.userAgent || 'Unknown'
+    }));
+
+    // ── Newest Users (last 5 registrations) ──
+    const recentUsersRaw = await User.find({}).select('-passwordHash').sort({ createdAt: -1 }).limit(5).lean();
+    const recentUsers = await Promise.all(
+      recentUsersRaw.map(async (u) => {
+        const periodCount = await Period.countDocuments({ userId: u._id, isDeleted: false });
+        return { ...u, periodCount };
+      })
+    );
+
+    // ── Top Contributors (by reading count) ──
+    const topContributorsRaw = await Reading.aggregate([
+      {
+        $group: {
+          _id: '$userId',
+          readingCount: { $sum: 1 }
+        }
+      },
+      { $sort: { readingCount: -1 } },
+      { $limit: 5 }
+    ]);
+
+    const topUserIds = topContributorsRaw.map(t => t._id);
+    const topUsersData = await User.find({ _id: { $in: topUserIds } }).select('name email').lean();
+    const topUserMap = {};
+    topUsersData.forEach(u => { topUserMap[u._id.toString()] = u; });
+
+    const topUsers = await Promise.all(
+      topContributorsRaw.map(async (t) => {
+        const periodCount = await Period.countDocuments({ userId: t._id, isDeleted: false });
+        return {
+          _id: t._id,
+          name: topUserMap[t._id.toString()]?.name || 'Deleted User',
+          email: topUserMap[t._id.toString()]?.email || '',
+          readingCount: t.readingCount,
+          periodCount
+        };
+      })
+    );
+
+    // ── Reading Activity (last 12 months) ──
+    const readingActivityRaw = await Reading.aggregate([
+      { $match: { createdAt: { $gte: twelveMonthsAgo } } },
+      {
+        $group: {
+          _id: {
+            year: { $year: '$createdAt' },
+            month: { $month: '$createdAt' }
+          },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { '_id.year': 1, '_id.month': 1 } }
+    ]);
+
+    const readingActivity = [];
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const year = d.getFullYear();
+      const month = d.getMonth() + 1;
+      const found = readingActivityRaw.find(r => r._id.year === year && r._id.month === month);
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      readingActivity.push({
+        date: `${monthNames[month - 1]} ${year}`,
+        month: `${monthNames[month - 1]}`,
+        count: found ? found.count : 0
+      });
+    }
+
+    res.status(200).json({
+      overview: {
+        totalUsers,
+        totalAdmins,
+        totalPeriods,
+        totalReadings,
+        activePeriods,
+        completedPeriods,
+        exceededPeriods
+      },
+      userGrowth,
+      readingActivity,
+      recentSessions,
+      recentUsers,
+      topUsers
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getUsers,
   createUser,
@@ -563,6 +727,7 @@ module.exports = {
   deleteReadingAdmin,
   getPeriodByIdAdmin,
   getPeriodReadingsAdmin,
-  getUserSessions
+  getUserSessions,
+  getDashboardAnalytics
 };
 
