@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Volume2, VolumeX, Moon, Sun, Zap, Sparkles, Sliders, Leaf } from 'lucide-react';
+import { Volume2, VolumeX, Moon, Sun, Zap, Sparkles, Sliders, Leaf, X } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 import './MeterLanding.css';
 
 // Sound generator using Web Audio API
@@ -42,6 +43,7 @@ const barcode = [12, 6, 15, 8, 14, 5, 16, 9, 11, 4, 15, 7, 13, 6, 12, 9, 14, 5, 
 export const MeterLanding = () => {
   const navigate = useNavigate();
   const canvasRef = useRef(null);
+  const { isAuthenticated } = useAuth();
 
   // UI state
   const [displayValue, setDisplayValue] = useState('103.126');
@@ -52,6 +54,7 @@ export const MeterLanding = () => {
   const [loadInput, setLoadInput] = useState(65); // 0-100 load slider
   const [resetPulse, setResetPulse] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
+  const [activeInfoTab, setActiveInfoTab] = useState(null); // 'about', 'conserve', 'analyze', 'optimize'
 
   // Mouse parallax 3D rotation coordinates
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -67,6 +70,16 @@ export const MeterLanding = () => {
   const toggleTheme = () => {
     playClickSound(soundEnabled);
     setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+  // Info tab toggler
+  const toggleInfoTab = (tab) => {
+    playClickSound(soundEnabled);
+    if (activeInfoTab === tab) {
+      setActiveInfoTab(null);
+    } else {
+      setActiveInfoTab(tab);
+    }
   };
 
   // Sync theme with document.body class
@@ -278,7 +291,7 @@ export const MeterLanding = () => {
     // Apply speed line flashes to body
     document.body.classList.add('exit-zoom-active');
     setTimeout(() => {
-      navigate('/login');
+      navigate(isAuthenticated ? '/dashboard' : '/login');
     }, 750);
   };
 
@@ -317,13 +330,23 @@ export const MeterLanding = () => {
 
         {/* Floating Coffee style minimalist links */}
         <div className="landing-nav-links">
-          <span className="nav-link-item" onClick={resetHardware}>Conserve</span>
-          <span className="nav-link-item" onClick={cycleMode}>Analyze</span>
-          <span className="nav-link-item" onClick={cycleBacklight}>Optimize</span>
-          <span className="nav-link-item" onClick={handleDeepDive}>Gateway</span>
+          <span className={`nav-link-item ${activeInfoTab === 'about' ? 'active' : ''}`} onClick={() => toggleInfoTab('about')}>About</span>
+          <span className={`nav-link-item ${activeInfoTab === 'conserve' ? 'active' : ''}`} onClick={() => toggleInfoTab('conserve')}>Conserve</span>
+          <span className={`nav-link-item ${activeInfoTab === 'analyze' ? 'active' : ''}`} onClick={() => toggleInfoTab('analyze')}>Analyze</span>
+          <span className={`nav-link-item ${activeInfoTab === 'optimize' ? 'active' : ''}`} onClick={() => toggleInfoTab('optimize')}>Optimize</span>
         </div>
 
         <div className="nav-controls">
+          {isAuthenticated ? (
+            <Link to="/dashboard" className="nav-portal-badge glow-green">
+              Dashboard
+            </Link>
+          ) : (
+            <Link to="/login" className="nav-portal-badge">
+              Sign In
+            </Link>
+          )}
+
           <button onClick={toggleSound} className="nav-btn" title="Toggle audio feedback">
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
@@ -478,9 +501,92 @@ export const MeterLanding = () => {
             onClick={handleDeepDive} 
             className="landing-portal-enter-btn"
           >
-            Enter Console Console
+            {isAuthenticated ? 'Go to Dashboard' : 'Enter Control Console'}
           </button>
         </div>
+      </div>
+
+      {/* Project Spec Info Drawer */}
+      <div className={`info-spec-drawer ${activeInfoTab ? 'drawer-open' : ''} glass-panel`}>
+        {activeInfoTab && (
+          <div className="drawer-content animate-fade-in">
+            <div className="drawer-header">
+              <span className="drawer-tab-indicator">
+                {activeInfoTab === 'about' && <Sparkles size={14} className="text-meter-green" />}
+                {activeInfoTab === 'conserve' && <Leaf size={14} className="text-meter-green" />}
+                {activeInfoTab === 'analyze' && <Sliders size={14} className="text-meter-cyan" />}
+                {activeInfoTab === 'optimize' && <Zap size={14} className="text-meter-amber" />}
+                {activeInfoTab.toUpperCase()}
+              </span>
+              <button className="drawer-close-btn" onClick={() => toggleInfoTab(null)} title="Close Panel">
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="drawer-body">
+              {activeInfoTab === 'about' && (
+                <>
+                  <h2>ElecTrack Platform</h2>
+                  <p className="drawer-lead-text">
+                    An intelligent energy management and subsidy tracking platform designed to optimize electricity consumption and monitor household budgets.
+                  </p>
+                  <div className="drawer-feature-list">
+                    <div className="drawer-feature-item">
+                      <strong>Subsidy Threshold Monitoring</strong>
+                      <span>Real-time alerts when approaching tier-limit caps to preserve subsidized utility rates.</span>
+                    </div>
+                    <div className="drawer-feature-item">
+                      <strong>Predictive Billing Engine</strong>
+                      <span>Forecasting algorithms that estimate final monthly charges based on active load demand histories.</span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {activeInfoTab === 'conserve' && (
+                <>
+                  <h2>Energy Conservation</h2>
+                  <p className="drawer-lead-text">
+                    Staying within subsidized quotas is the most effective way to lower energy cost and environmental impact.
+                  </p>
+                  <ul className="drawer-bullet-points">
+                    <li>💡 <strong>Threshold Alerts:</strong> Automatically tracks your remaining allowance and flags peak hours.</li>
+                    <li>🌍 <strong>Carbon Indexing:</strong> Translates energy reductions directly into metric tonnes of CO₂ offsets.</li>
+                    <li>🔄 <strong>Dynamic Budgeting:</strong> Suggests load offsets to stay under tiered pricing thresholds.</li>
+                  </ul>
+                </>
+              )}
+
+              {activeInfoTab === 'analyze' && (
+                <>
+                  <h2>Telemetry & Analytics</h2>
+                  <p className="drawer-lead-text">
+                    Gain deep, granular insight into energy trends, period cycles, and active daily loads.
+                  </p>
+                  <ul className="drawer-bullet-points">
+                    <li>📊 <strong>Interactive Dashboards:</strong> Visualize consumption histories and compare seasonal data.</li>
+                    <li>⏱️ <strong>Active Load Demand:</strong> Monitor current kW output and identify high-draw appliances.</li>
+                    <li>📂 <strong>Audit Logs:</strong> Archive monthly statements and utility invoices in a central secure hub.</li>
+                  </ul>
+                </>
+              )}
+
+              {activeInfoTab === 'optimize' && (
+                <>
+                  <h2>Smart Optimization</h2>
+                  <p className="drawer-lead-text">
+                    Avoid expensive peak rates by planning high-consumption chores around optimized scheduling windows.
+                  </p>
+                  <ul className="drawer-bullet-points">
+                    <li>⚡ <strong>Peak Rate Shifting:</strong> Recommends optimal operating hours for water heaters, EV chargers, and HVAC systems.</li>
+                    <li>📈 <strong>Cost Projection:</strong> Calculates real-time grid pricing projections.</li>
+                    <li>🔔 <strong>Subsidy Preservation:</strong> Prevents accidental transition to non-subsidized billing tiers.</li>
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

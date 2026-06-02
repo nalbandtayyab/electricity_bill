@@ -73,7 +73,7 @@ const PublicRoute = ({ children }) => {
 };
 
 const LandingRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+  const { loading } = useAuth();
 
   if (loading) {
     return (
@@ -81,11 +81,6 @@ const LandingRoute = ({ children }) => {
         <Loader2 size={32} className="animate-spin text-meter-green" />
       </div>
     );
-  }
-
-  // Auto-redirect logged-in users to dashboard
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
   }
 
   return children;
