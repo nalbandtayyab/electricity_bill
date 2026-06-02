@@ -291,7 +291,7 @@ export const MeterLanding = () => {
     // Apply speed line flashes to body
     document.body.classList.add('exit-zoom-active');
     setTimeout(() => {
-      navigate(isAuthenticated ? '/dashboard' : '/login');
+      navigate('/dashboard');
     }, 750);
   };
 
