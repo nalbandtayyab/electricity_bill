@@ -57,7 +57,7 @@ export const Layout = ({ children }) => {
         <div className="pointer-events-auto nav-pill-bar flex items-center gap-1 bg-[#0d1117]/85 backdrop-blur-2xl border border-white/[0.08] rounded-full px-2.5 py-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
           
           {/* Logo */}
-          <Link to="/dashboard" className="flex items-center gap-2 pl-2 pr-3 select-none group">
+          <Link to="/" className="flex items-center gap-2 pl-2 pr-3 select-none group">
             <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-meter-green shadow-[0_0_12px_rgba(0,255,136,0.3)] group-hover:scale-110 transition-transform duration-200">
               <Zap size={16} className="text-meter-black fill-current" />
             </div>
@@ -124,7 +124,7 @@ export const Layout = ({ children }) => {
 
       {/* ── Mobile Header ── */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-[#0d1117]/90 backdrop-blur-xl z-40 border-b border-white/[0.06] flex items-center justify-between px-4 stagger-item delay-navbar">
-        <Link to="/dashboard" className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-meter-green shadow-[0_0_10px_rgba(0,255,136,0.3)]">
             <Zap size={16} className="text-meter-black fill-current" />
           </div>
@@ -160,7 +160,7 @@ export const Layout = ({ children }) => {
             </button>
             
             <div className="p-6 pb-4">
-              <Link to="/dashboard" className="flex items-center gap-3 select-none" onClick={() => setMobileMenuOpen(false)}>
+              <Link to="/" className="flex items-center gap-3 select-none" onClick={() => setMobileMenuOpen(false)}>
                 <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-meter-green shadow-[0_0_16px_rgba(0,255,136,0.25)]">
                   <Zap size={20} className="text-meter-black fill-current" />
                 </div>
