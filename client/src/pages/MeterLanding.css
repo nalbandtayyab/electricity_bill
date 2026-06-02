@@ -1,384 +1,685 @@
-/* ========== METER LANDING PAGE STYLES ========== */
+/* ========== DOME SMART METER LANDING CONSOLE STYLES ========== */
 
-/* Full-screen container */
 .meter-landing {
-  min-height: 100vh;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #05070a;
+  color: var(--color-meter-text);
+  font-family: 'Inter', sans-serif;
+  transition: background-color 0.4s ease;
+}
+
+body.light .meter-landing {
+  background-color: #f1f5f9;
+}
+
+/* Background Canvas Spark layer */
+.electric-canvas-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ========== NAVBAR STYLING (The Coffee Bean style) ========== */
+.landing-navbar {
+  position: relative;
+  z-index: 50;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+body.light .landing-navbar {
+  background: rgba(255, 255, 255, 0.55);
+  border-bottom-color: rgba(0, 0, 0, 0.05);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-meter-green);
+  cursor: pointer;
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--color-meter-green);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-nav-links {
+  display: none;
+  align-items: center;
+  gap: 40px;
+}
+
+@media (min-width: 768px) {
+  .landing-nav-links {
+    display: flex;
+  }
+}
+
+.nav-link-item {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.nav-link-item::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background: var(--color-meter-green);
+  transition: width 0.2s ease;
+}
+
+.nav-link-item:hover {
+  color: #fff;
+}
+
+.nav-link-item:hover::after {
+  width: 14px;
+}
+
+body.light .nav-link-item {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+body.light .nav-link-item:hover {
+  color: #000;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-meter-text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+body.light .nav-btn {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+body.light .nav-btn:hover {
+  color: #000;
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+/* ========== MAIN CORE VIEWPORT ========== */
+.meter-center-viewport {
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  position: relative;
-  overflow: hidden;
-  background: #0a0a0a;
+  z-index: 10;
+  padding: 20px;
 }
 
-/* ========== PARTICLE SYSTEM ========== */
-.meter-particles {
+/* ========== SKEUOMORPHIC DOME METER CARD ========== */
+.skeuo-meter-core {
+  position: relative;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1b2027 0%, #0b0d10 100%);
+  border: 5px solid #2d3540;
+  box-shadow: 
+    0 30px 70px rgba(0, 0, 0, 0.8),
+    0 10px 20px rgba(0, 0, 0, 0.4),
+    inset 0 2px 2px rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  margin-bottom: 24px;
+}
+
+body.light .skeuo-meter-core {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+  border-color: #cbd5e1;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.08),
+    0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* 3D Glass dome caps reflection overlay */
+.glass-reflection-cap {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.particle {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  background: #00ff88;
   border-radius: 50%;
-  opacity: 0;
-  animation: particleFloat linear infinite;
-  box-shadow: 0 0 6px rgba(0,255,136,0.6);
-}
-
-@keyframes particleFloat {
-  0% {
-    transform: translateY(100vh) scale(0);
-    opacity: 0;
-  }
-  10% { opacity: 0.8; }
-  90% { opacity: 0.8; }
-  100% {
-    transform: translateY(-10vh) scale(1);
-    opacity: 0;
-  }
-}
-
-/* ========== METER BODY ========== */
-.meter-body {
-  position: relative;
-  z-index: 10;
-  width: 360px;
-  max-width: 90vw;
-  background: linear-gradient(145deg, #1a1a1a 0%, #111 50%, #0d0d0d 100%);
-  border: 2px solid #333;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow:
-    0 0 40px rgba(0,0,0,0.5),
-    0 0 80px rgba(0,0,0,0.3),
-    inset 0 1px 0 rgba(255,255,255,0.05);
-  animation: meterFloat 6s ease-in-out infinite;
-}
-
-@keyframes meterFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
-/* Metallic border shine effect */
-.meter-body::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 18px;
   background: linear-gradient(135deg, 
-    rgba(0,255,136,0.1) 0%, 
-    transparent 30%, 
-    transparent 70%, 
-    rgba(0,255,136,0.05) 100%
+    rgba(255,255,255,0.12) 0%, 
+    rgba(255,255,255,0) 40%, 
+    rgba(0,0,0,0) 60%, 
+    rgba(255,255,255,0.03) 100%
   );
-  z-index: -1;
-  animation: borderShine 4s ease-in-out infinite;
+  z-index: 15;
+  pointer-events: none;
 }
 
-@keyframes borderShine {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+/* Concentric rotating outer bezel gears */
+.bezel-ring-outer {
+  position: absolute;
+  width: 374px;
+  height: 374px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  pointer-events: none;
 }
 
-/* ========== METER HEADER ========== */
-.meter-header {
-  text-align: center;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(42,42,42,0.5);
+.bezel-ring-inner {
+  position: absolute;
+  width: 366px;
+  height: 366px;
+  border-radius: 50%;
+  border: 1px dotted rgba(0, 255, 136, 0.12);
+  pointer-events: none;
 }
 
-.meter-header-title {
-  font-family: 'Inter', sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  color: #666;
+body.light .bezel-ring-inner {
+  border-color: rgba(0, 204, 106, 0.2);
+}
+
+.animate-spin-slow {
+  animation: spinSlow 35s linear infinite;
+}
+
+.animate-spin-reverse {
+  animation: spinReverse 25s linear infinite;
+}
+
+@keyframes spinSlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spinReverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Circular Gauge Indicators */
+.gauge-tick-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.gauge-led-tick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 2px;
+  margin-left: -2px;
+  margin-top: -5px;
+  transition: all 0.2s ease;
+}
+
+body.light .gauge-led-tick {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Glow effects for active ticks */
+.tick-glow-green {
+  background: #00ff88;
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.8), 0 0 20px rgba(0, 255, 136, 0.4);
+}
+
+.tick-glow-cyan {
+  background: #00e5ff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.8), 0 0 20px rgba(0, 229, 255, 0.4);
+}
+
+.tick-glow-amber {
+  background: #ffaa00;
+  box-shadow: 0 0 10px rgba(255, 170, 0, 0.8), 0 0 20px rgba(255, 170, 0, 0.4);
+}
+
+/* Inner metal casing dials plate */
+.internal-meter-plate {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #101217 0%, #07090b 100%);
+  border: 2px solid #202630;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+  padding: 20px;
+}
+
+body.light .internal-meter-plate {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-color: #cbd5e1;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.plate-brand {
+  font-family: 'Outfit', sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--color-meter-text-dim);
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  margin-bottom: 4px;
+  margin-top: 24px;
 }
 
-.meter-header-model {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #00ff88;
-  text-shadow: 0 0 10px rgba(0,255,136,0.3);
-  letter-spacing: 0.08em;
+.plate-desc {
+  font-size: 7px;
+  font-weight: bold;
+  color: #4b5563;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 2px;
 }
 
-/* ========== LCD SCREEN ========== */
-.meter-lcd {
-  background: linear-gradient(180deg, #0a1a0a 0%, #0d1a0d 50%, #081508 100%);
-  border: 2px solid #1a3a1a;
-  border-radius: 8px;
-  padding: 20px 16px;
-  margin: 12px 0;
+/* Glowing central digital LCD Backlight styles */
+.lcd-screen {
   position: relative;
+  width: 190px;
+  height: 80px;
+  border-radius: 8px;
+  border: 2px solid #222;
+  margin: 12px 0 6px;
   overflow: hidden;
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.4s ease;
 }
 
-/* Scan line effect */
-.meter-lcd::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(0,255,136,0.03), transparent);
-  animation: lcdScan 3s linear infinite;
+.lcd-screen.color-green {
+  background: linear-gradient(180deg, #091c10 0%, #05140a 100%);
 }
-
-@keyframes lcdScan {
-  0% { left: -100%; }
-  100% { left: 100%; }
-}
-
-.meter-lcd-digits {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 48px;
-  font-weight: 400;
+.lcd-screen.color-green .lcd-digit-output {
   color: #00ff88;
-  text-align: center;
-  text-shadow: 
-    0 0 10px rgba(0,255,136,0.8),
-    0 0 20px rgba(0,255,136,0.4),
-    0 0 40px rgba(0,255,136,0.2);
-  letter-spacing: 0.08em;
-  animation: lcdFlicker 3s ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(0,255,136,0.8), 0 0 20px rgba(0,255,136,0.3);
+}
+.lcd-screen.color-green .lcd-unit {
+  color: rgba(0,255,136,0.4);
+}
+
+.lcd-screen.color-cyan {
+  background: linear-gradient(180deg, #051b22 0%, #031115 100%);
+}
+.lcd-screen.color-cyan .lcd-digit-output {
+  color: #00e5ff;
+  text-shadow: 0 0 10px rgba(0,229,255,0.8), 0 0 20px rgba(0,229,255,0.3);
+}
+.lcd-screen.color-cyan .lcd-unit {
+  color: rgba(0,229,255,0.4);
+}
+
+.lcd-screen.color-amber {
+  background: linear-gradient(180deg, #201305 0%, #110902 100%);
+}
+.lcd-screen.color-amber .lcd-digit-output {
+  color: #ffaa00;
+  text-shadow: 0 0 10px rgba(255,170,0,0.8), 0 0 20px rgba(255,170,0,0.3);
+}
+.lcd-screen.color-amber .lcd-unit {
+  color: rgba(255,170,0,0.4);
+}
+
+.lcd-grid-lines {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 49%, rgba(0, 0, 0, 0.08) 50%, transparent 51%);
+  background-size: 8px 100%;
+  pointer-events: none;
+}
+
+.lcd-digit-output {
+  font-size: 32px;
+  letter-spacing: 0.05em;
   line-height: 1;
 }
 
-@keyframes lcdFlicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.93; }
-  52% { opacity: 1; }
-  80% { opacity: 0.96; }
-  82% { opacity: 1; }
-}
-
-.meter-lcd-unit {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 14px;
-  color: rgba(0,255,136,0.5);
-  text-align: right;
+.lcd-unit {
+  font-size: 9px;
+  font-weight: bold;
+  align-self: flex-end;
+  margin-right: 14px;
   margin-top: 4px;
   letter-spacing: 0.1em;
 }
 
-/* ========== METER SPECS ROW ========== */
-.meter-specs {
+.lcd-badge-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
-  margin: 8px 0;
-  border-top: 1px solid rgba(42,42,42,0.3);
-  border-bottom: 1px solid rgba(42,42,42,0.3);
+  gap: 4px;
+  position: absolute;
+  top: 6px;
+  left: 8px;
 }
 
-.meter-spec-item {
-  font-family: 'Inter', sans-serif;
-  font-size: 9px;
-  color: #555;
-  text-transform: uppercase;
+.lcd-indicator-led-active {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 4px currentColor;
+  animation: ledBlink 1s ease-in-out infinite;
+}
+
+.lcd-indicator-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.35);
   letter-spacing: 0.05em;
 }
 
-/* ========== METER INFO AREA ========== */
-.meter-info {
+/* Specs info labels */
+.plate-specs-grid {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-top: 12px;
-}
-
-.meter-serial {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 18px;
-  color: #666;
-  letter-spacing: 0.1em;
-}
-
-.meter-barcode {
-  display: flex;
-  gap: 1px;
-  align-items: flex-end;
-  height: 24px;
-}
-
-.meter-barcode-bar {
-  width: 2px;
-  background: #444;
-  border-radius: 1px;
-}
-
-/* ========== OPTICAL PORT (Right Circle) ========== */
-.meter-optical {
-  position: absolute;
-  right: 20px;
-  bottom: 80px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #1a1a1a 40%, #111 70%, #0a0a0a 100%);
-  border: 2px solid #333;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
-}
-
-.meter-optical::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #222;
-  border: 1px solid #444;
-}
-
-/* ========== POWERED-BY FOOTER ========== */
-.meter-powered {
-  text-align: center;
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(42,42,42,0.3);
-}
-
-.meter-powered-label {
-  font-size: 8px;
-  color: #444;
+  gap: 16px;
+  font-size: 7px;
+  font-weight: bold;
+  color: #4b5563;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 
-.meter-powered-brand {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  color: #00ff88;
-  letter-spacing: 0.1em;
-  text-shadow: 0 0 8px rgba(0,255,136,0.3);
+/* Mechanical bezel keypad switch buttons */
+.plate-switches-box {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
 }
 
-/* ========== ENTER BUTTON ========== */
-.meter-enter-btn {
+.bezel-btn {
   position: relative;
-  z-index: 10;
-  margin-top: 32px;
-  padding: 14px 48px;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #0a0a0a;
-  background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
-  border: none;
-  border-radius: 12px;
+  width: 44px;
+  height: 22px;
+  background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+  border: 1px solid #111827;
+  border-radius: 3px;
+  box-shadow: 
+    0 1.5px 0 #111827,
+    0 2px 4px rgba(0,0,0,0.4);
   cursor: pointer;
-  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s ease;
+}
+
+.bezel-btn:active {
+  transform: translateY(1.5px);
   box-shadow: 
-    0 0 20px rgba(0,255,136,0.3),
-    0 0 40px rgba(0,255,136,0.1);
-  animation: btnGlow 2s ease-in-out infinite;
+    0 0px 0 #111827,
+    0 1px 1px rgba(0,0,0,0.4);
 }
 
-@keyframes btnGlow {
-  0%, 100% {
-    box-shadow: 
-      0 0 20px rgba(0,255,136,0.3),
-      0 0 40px rgba(0,255,136,0.1);
-  }
-  50% {
-    box-shadow: 
-      0 0 30px rgba(0,255,136,0.5),
-      0 0 60px rgba(0,255,136,0.2),
-      0 0 80px rgba(0,255,136,0.1);
-  }
+.bezel-btn span {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 6px;
+  font-weight: 900;
+  color: #9ca3af;
 }
 
-.meter-enter-btn:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 
-    0 0 40px rgba(0,255,136,0.5),
-    0 0 80px rgba(0,255,136,0.2);
+.bezel-btn:hover span {
+  color: #fff;
 }
 
-.meter-enter-btn:active {
-  transform: scale(0.97);
+/* Optical Sensor interface circles */
+.optical-sensor-probe {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2d3748 40%, #111 80%);
+  border: 1.5px solid #4a5568;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.7);
+  margin-top: 10px;
 }
 
-/* ========== TAGLINE ========== */
-.meter-tagline {
-  z-index: 10;
-  margin-top: 20px;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  color: #555;
-  letter-spacing: 0.03em;
-}
-
-.meter-tagline span {
-  color: #00ff88;
-  font-weight: 600;
-}
-
-/* ========== RESPONSIVE ========== */
-@media (max-width: 480px) {
-  .meter-body {
-    width: 320px;
-    padding: 18px;
-  }
-
-  .meter-lcd-digits {
-    font-size: 36px;
-  }
-
-  .meter-enter-btn {
-    padding: 12px 36px;
-    font-size: 12px;
-  }
-}
-
-/* ========== LED INDICATOR ========== */
-.meter-led {
+.sensor-lens {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #00ff88;
-  box-shadow: 0 0 6px rgba(0,255,136,0.8), 0 0 12px rgba(0,255,136,0.4);
-  animation: ledBlink 1.5s ease-in-out infinite;
+  background: #000;
+  border: 1px solid #2d3748;
+}
+
+/* Barcode logs */
+.plate-barcode-serial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.serial-no {
+  font-size: 9px;
+  color: #4b5563;
+  letter-spacing: 0.05em;
+  font-weight: bold;
+}
+
+.barcode-bars {
+  display: flex;
+  gap: 1px;
+  align-items: flex-end;
+  height: 12px;
+  margin-top: 4px;
+  opacity: 0.18;
+}
+
+body.light .barcode-bars {
+  opacity: 0.65;
+}
+
+.barcode-bar-tick {
+  width: 1.5px;
+  background: var(--color-meter-text);
+  border-radius: 0.5px;
+}
+
+/* ========== INTEGRATED SANDBOX SLIDER PANEL ========== */
+.sandbox-panel {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 380px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-color: rgba(255, 255, 255, 0.03);
+}
+
+body.light .sandbox-panel {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+.sandbox-slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sandbox-input-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+
+body.light .sandbox-input-slider {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.sandbox-input-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-meter-green);
+  border: 3px solid #111;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.sandbox-input-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.sandbox-description-text {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--color-meter-text-dim);
+  text-align: center;
+}
+
+/* ========== ACTION GATEWAY BUTTON ========== */
+.landing-portal-enter-btn {
+  width: 100%;
+  padding: 12px 0;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #0a0a0a;
+  background: linear-gradient(135deg, var(--color-meter-green) 0%, var(--color-meter-green-dim) 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 255, 136, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-portal-enter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 255, 136, 0.35);
+}
+
+.landing-portal-enter-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ========== DYNAMIC PORTAL FLY-THROUGH OVERLAYS ========== */
+body.exit-zoom-active {
+  animation: zoomExitPortal 0.75s cubic-bezier(0.85, 0, 0.15, 1) forwards;
+}
+
+@keyframes zoomExitPortal {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(4.5);
+    opacity: 0;
+    filter: blur(35px);
+  }
+}
+
+.flash-pulse {
+  animation: flashFlicker 0.15s ease-out;
+}
+
+@keyframes flashFlicker {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.9; }
 }
 
 @keyframes ledBlink {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+  50% { opacity: 0.2; }
 }
 
-/* ========== STATUS INDICATOR BADGE ========== */
-.meter-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #00ff88;
-  padding: 4px 10px;
-  border-radius: 20px;
-  background: rgba(0,255,136,0.08);
-  border: 1px solid rgba(0,255,136,0.2);
+@media (max-width: 480px) {
+  .landing-navbar {
+    padding: 0 20px;
+  }
+  .skeuo-meter-core {
+    width: 320px;
+    height: 320px;
+  }
+  .internal-meter-plate {
+    width: 270px;
+    height: 270px;
+  }
+  .lcd-screen {
+    width: 160px;
+    height: 70px;
+  }
+  .lcd-digit-output {
+    font-size: 26px;
+  }
 }
