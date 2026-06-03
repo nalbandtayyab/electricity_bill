@@ -4,11 +4,18 @@ import { Volume2, VolumeX, Moon, Sun, Zap, Sparkles, Sliders, Leaf, X } from 'lu
 import { useAuth } from '../hooks/useAuth';
 import './MeterLanding.css';
 
-// Sound generator using Web Audio API
+// Sound generator using Web Audio API - cached shared context to eliminate click delay/latency
+let sharedAudioCtx = null;
 const playClickSound = (soundEnabled) => {
   if (!soundEnabled) return;
   try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume();
+    }
+    const audioCtx = sharedAudioCtx;
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
     const gainNode = audioCtx.createGain();
@@ -21,8 +28,8 @@ const playClickSound = (soundEnabled) => {
     osc2.frequency.setValueAtTime(1200, audioCtx.currentTime);
     osc2.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.04);
 
-    gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+    gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.05);
 
     osc1.connect(gainNode);
     osc2.connect(gainNode);
@@ -47,7 +54,7 @@ export const MeterLanding = () => {
 
   // UI state
   const [displayValue, setDisplayValue] = useState('103.126');
-  const [activeMode, setActiveMode] = useState(0); // 0: kWh, 1: Load (kW), 2: Cost ($), 3: Carbon (tCO2)
+  const [activeMode, setActiveMode] = useState(0); // 0: kWh, 1: Load (kW), 2: Cost (₹), 3: Carbon (tCO2)
   const [backlight, setBacklight] = useState('green'); // green, cyan, amber
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [theme, setTheme] = useState('dark');
@@ -122,7 +129,7 @@ export const MeterLanding = () => {
     if (activeMode === 2) {
       // Real-time billing forecast
       const cost = (loadInput * 1.45).toFixed(2);
-      return `$ ${cost.padStart(6, '0')}`;
+      return `₹ ${cost.padStart(6, '0')}`;
     }
     if (activeMode === 3) {
       // Carbon savings offset
@@ -192,6 +199,7 @@ export const MeterLanding = () => {
 
     class Spark {
       constructor() {
+        this.history = [];
         this.reset();
       }
 
@@ -220,6 +228,7 @@ export const MeterLanding = () => {
         this.targetY = h / 2;
 
         this.progress = 0;
+        this.history = [];
         // speed scaling based on the load input
         this.speed = (0.003 + Math.random() * 0.006) * (0.5 + loadInput / 100);
         this.size = Math.random() * 1.5 + 1.2;
@@ -239,22 +248,32 @@ export const MeterLanding = () => {
         this.progress += this.speed;
         if (this.progress >= 1) {
           this.reset();
+        } else {
+          // Quadratic Bezier interpolation formula to track history path
+          const t = this.progress;
+          const mt = 1 - t;
+          const currX = mt * mt * this.x + 2 * mt * t * this.cp1x + t * t * this.targetX;
+          const currY = mt * mt * this.y + 2 * mt * t * this.cp1y + t * t * this.targetY;
+          this.history.push({ x: currX, y: currY });
+          if (this.history.length > 5) {
+            this.history.shift();
+          }
         }
       }
 
       draw() {
-        // Quadratic Bezier interpolation formula
-        const t = this.progress;
-        const mt = 1 - t;
-        const currX = mt * mt * this.x + 2 * mt * t * this.cp1x + t * t * this.targetX;
-        const currY = mt * mt * this.y + 2 * mt * t * this.cp1y + t * t * this.targetY;
-
+        if (this.history.length < 2) return;
         ctx.beginPath();
-        ctx.arc(currX, currY, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
+        ctx.moveTo(this.history[0].x, this.history[0].y);
+        for (let i = 1; i < this.history.length; i++) {
+          ctx.lineTo(this.history[i].x, this.history[i].y);
+        }
+        ctx.lineWidth = this.size;
+        ctx.strokeStyle = this.color;
+        ctx.lineCap = 'round';
         ctx.shadowColor = this.color;
-        ctx.shadowBlur = 8;
-        ctx.fill();
+        ctx.shadowBlur = 10;
+        ctx.stroke();
         ctx.shadowBlur = 0;
       }
     }
@@ -305,12 +324,14 @@ export const MeterLanding = () => {
         transition: 'transform 0.75s cubic-bezier(0.85, 0, 0.15, 1), opacity 0.75s ease-in, filter 0.7s ease-in'
       };
     }
-    // Subtle tilt: up to 15 degrees rotation based on cursor pos
+    // Subtle tilt: up to 12 degrees rotation based on cursor pos
     const rotateY = mousePos.x * 12;
     const rotateX = -mousePos.y * 12;
     return {
       transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1)`,
-      transition: 'transform 0.15s ease-out'
+      transition: 'transform 0.15s ease-out',
+      '--rx': `${-mousePos.x * 25}px`,
+      '--ry': `${-mousePos.y * 25}px`
     };
   }, [mousePos, transitioning]);
 
@@ -321,12 +342,8 @@ export const MeterLanding = () => {
 
       {/* Minimalism Header Nav */}
       <nav className="landing-navbar">
-        <div className="nav-logo" onClick={resetHardware}>
-          <div className="logo-icon glow-green">
-            <Zap size={14} className="fill-current text-[#00ff88]" />
-          </div>
-          <span>ElecTrack</span>
-        </div>
+        {/* Placeholder to maintain centered alignment of nav links */}
+        <div style={{ width: '160px' }} className="hidden md:block" />
 
         {/* Floating Coffee style minimalist links */}
         <div className="landing-nav-links">
@@ -377,10 +394,18 @@ export const MeterLanding = () => {
               const activeCount = Math.round((loadInput / 100) * 24);
               const isActive = i < activeCount;
               const angle = i * 15;
+              
+              let glowClass = '';
+              if (isActive) {
+                if (i >= 18) glowClass = 'tick-glow-red';
+                else if (i >= 13) glowClass = 'tick-glow-orange';
+                else glowClass = `tick-glow-${backlight}`;
+              }
+
               return (
                 <div 
                   key={i} 
-                  className={`gauge-led-tick ${isActive ? `tick-glow-${backlight}` : ''}`}
+                  className={`gauge-led-tick ${glowClass}`}
                   style={{ transform: `rotate(${angle}deg) translateY(-135px)` }}
                 />
               );
@@ -402,7 +427,7 @@ export const MeterLanding = () => {
               <div className="lcd-unit font-lcd">
                 {activeMode === 0 && ' kWh'}
                 {activeMode === 1 && ' kW'}
-                {activeMode === 2 && ' USD'}
+                {activeMode === 2 && ' INR'}
                 {activeMode === 3 && ' tCO2'}
               </div>
 
@@ -469,7 +494,12 @@ export const MeterLanding = () => {
         </div>
 
         {/* Interactive Loader Sandbox Slider */}
-        <div className="sandbox-panel glass-panel animate-slide-up">
+        <div className="sandbox-panel animate-slide-up">
+          <div className="hud-corner tl" />
+          <div className="hud-corner tr" />
+          <div className="hud-corner bl" />
+          <div className="hud-corner br" />
+
           <div className="sandbox-slider-row">
             <span className="flex items-center gap-1.5 text-xs text-meter-text-dim font-bold uppercase tracking-wider">
               <Sliders size={12} className="text-meter-green" />
@@ -526,18 +556,37 @@ export const MeterLanding = () => {
             <div className="drawer-body">
               {activeInfoTab === 'about' && (
                 <>
-                  <h2>ElecTrack Platform</h2>
-                  <p className="drawer-lead-text">
+                  <h2 className="drawer-stagger-item">ElecTrack Platform</h2>
+                  <p className="drawer-lead-text drawer-stagger-item">
                     An intelligent energy management and subsidy tracking platform designed to optimize electricity consumption and monitor household budgets.
                   </p>
-                  <div className="drawer-feature-list">
-                    <div className="drawer-feature-item">
-                      <strong>Subsidy Threshold Monitoring</strong>
-                      <span>Real-time alerts when approaching tier-limit caps to preserve subsidized utility rates.</span>
+                  
+                  {/* Hologram status indicator */}
+                  <div className="drawer-stagger-item hologram-status-badge">
+                    <span className="pulse-dot green" />
+                    <span className="badge-text font-lcd">SYSTEM TELEMETRY ONLINE</span>
+                  </div>
+
+                  <div className="diagnostic-flow-timeline">
+                    <div className="flow-node drawer-stagger-item">
+                      <div className="node-indicator">
+                        <span className="node-dot" />
+                        <span className="node-line" />
+                      </div>
+                      <div className="node-content">
+                        <h4>Subsidy Threshold Monitoring</h4>
+                        <p>Real-time alerts when approaching tier-limit caps to preserve subsidized utility rates.</p>
+                      </div>
                     </div>
-                    <div className="drawer-feature-item">
-                      <strong>Predictive Billing Engine</strong>
-                      <span>Forecasting algorithms that estimate final monthly charges based on active load demand histories.</span>
+                    
+                    <div className="flow-node drawer-stagger-item">
+                      <div className="node-indicator">
+                        <span className="node-dot" />
+                      </div>
+                      <div className="node-content">
+                        <h4>Predictive Billing Engine</h4>
+                        <p>Forecasting algorithms that estimate final monthly charges based on active load demand histories.</p>
+                      </div>
                     </div>
                   </div>
                 </>
@@ -545,42 +594,88 @@ export const MeterLanding = () => {
 
               {activeInfoTab === 'conserve' && (
                 <>
-                  <h2>Energy Conservation</h2>
-                  <p className="drawer-lead-text">
+                  <h2 className="drawer-stagger-item">Energy Conservation</h2>
+                  <p className="drawer-lead-text drawer-stagger-item">
                     Staying within subsidized quotas is the most effective way to lower energy cost and environmental impact.
                   </p>
+
+                  {/* Pulsing conserve progress bar */}
+                  <div className="drawer-stagger-item conserve-progress-box">
+                    <div className="flex justify-between text-[10px] font-bold text-meter-text-dim mb-1.5 font-mono">
+                      <span>SUBSIDY ALLOWANCE CAP</span>
+                      <span className="text-[#00ff88]">82.4% REMAINING</span>
+                    </div>
+                    <div className="conserve-progress-bar-bg">
+                      <div className="conserve-progress-bar-fill" />
+                    </div>
+                  </div>
+
                   <ul className="drawer-bullet-points">
-                    <li>💡 <strong>Threshold Alerts:</strong> Automatically tracks your remaining allowance and flags peak hours.</li>
-                    <li>🌍 <strong>Carbon Indexing:</strong> Translates energy reductions directly into metric tonnes of CO₂ offsets.</li>
-                    <li>🔄 <strong>Dynamic Budgeting:</strong> Suggests load offsets to stay under tiered pricing thresholds.</li>
+                    <li className="drawer-stagger-item">💡 <strong>Threshold Alerts:</strong> Automatically tracks your remaining allowance and flags peak hours.</li>
+                    <li className="drawer-stagger-item">🌍 <strong>Carbon Indexing:</strong> Translates energy reductions directly into metric tonnes of CO₂ offsets.</li>
+                    <li className="drawer-stagger-item">🔄 <strong>Dynamic Budgeting:</strong> Suggests load offsets to stay under tiered pricing thresholds.</li>
                   </ul>
                 </>
               )}
 
               {activeInfoTab === 'analyze' && (
                 <>
-                  <h2>Telemetry & Analytics</h2>
-                  <p className="drawer-lead-text">
+                  <h2 className="drawer-stagger-item">Telemetry & Analytics</h2>
+                  <p className="drawer-lead-text drawer-stagger-item">
                     Gain deep, granular insight into energy trends, period cycles, and active daily loads.
                   </p>
+
+                  {/* Live telemetry animated bar waves */}
+                  <div className="drawer-stagger-item mini-telemetry-box">
+                    <span className="text-[10px] font-bold text-meter-text-dim font-mono block mb-2">LIVE REAL-TIME TELEMETRY SPECTRUM</span>
+                    <div className="mini-telemetry-chart">
+                      <div className="telemetry-bar" style={{ '--h': '16px', '--delay': '0.1s' }} />
+                      <div className="telemetry-bar" style={{ '--h': '26px', '--delay': '0.3s' }} />
+                      <div className="telemetry-bar" style={{ '--h': '10px', '--delay': '0.5s' }} />
+                      <div className="telemetry-bar" style={{ '--h': '32px', '--delay': '0.2s' }} />
+                      <div className="telemetry-bar" style={{ '--h': '18px', '--delay': '0.4s' }} />
+                      <div className="telemetry-bar" style={{ '--h': '24px', '--delay': '0.6s' }} />
+                      <div className="telemetry-bar" style={{ '--h': '8px', '--delay': '0.3s' }} />
+                      <div className="telemetry-bar" style={{ '--h': '14px', '--delay': '0.5s' }} />
+                    </div>
+                  </div>
+
                   <ul className="drawer-bullet-points">
-                    <li>📊 <strong>Interactive Dashboards:</strong> Visualize consumption histories and compare seasonal data.</li>
-                    <li>⏱️ <strong>Active Load Demand:</strong> Monitor current kW output and identify high-draw appliances.</li>
-                    <li>📂 <strong>Audit Logs:</strong> Archive monthly statements and utility invoices in a central secure hub.</li>
+                    <li className="drawer-stagger-item">📊 <strong>Interactive Dashboards:</strong> Visualize consumption histories and compare seasonal data.</li>
+                    <li className="drawer-stagger-item">⏱️ <strong>Active Load Demand:</strong> Monitor current kW output and identify high-draw appliances.</li>
+                    <li className="drawer-stagger-item">📂 <strong>Audit Logs:</strong> Archive monthly statements and utility invoices in a central secure hub.</li>
                   </ul>
                 </>
               )}
 
               {activeInfoTab === 'optimize' && (
                 <>
-                  <h2>Smart Optimization</h2>
-                  <p className="drawer-lead-text">
+                  <h2 className="drawer-stagger-item">Smart Optimization</h2>
+                  <p className="drawer-lead-text drawer-stagger-item">
                     Avoid expensive peak rates by planning high-consumption chores around optimized scheduling windows.
                   </p>
+
+                  {/* Optimization bezier flow waves */}
+                  <div className="drawer-stagger-item mini-flow-box">
+                    <span className="text-[10px] font-bold text-meter-text-dim font-mono block mb-2">LOAD-BALANCING HARMONIC WAVE</span>
+                    <div className="mini-flow-svg-wrapper">
+                      <svg className="mini-flow-svg" viewBox="0 0 120 20" fill="none">
+                        <path d="M 0 10 Q 15 2 30 10 T 60 10 T 90 10 T 120 10" stroke="url(#wave-grad)" strokeWidth="1.5" strokeLinecap="round" />
+                        <defs>
+                          <linearGradient id="wave-grad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor="#00ff88" stopOpacity="0.2" />
+                            <stop offset="50%" stopColor="#00ff88" stopOpacity="1" />
+                            <stop offset="100%" stopColor="#00ff88" stopOpacity="0.2" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
+                  </div>
+
                   <ul className="drawer-bullet-points">
-                    <li>⚡ <strong>Peak Rate Shifting:</strong> Recommends optimal operating hours for water heaters, EV chargers, and HVAC systems.</li>
-                    <li>📈 <strong>Cost Projection:</strong> Calculates real-time grid pricing projections.</li>
-                    <li>🔔 <strong>Subsidy Preservation:</strong> Prevents accidental transition to non-subsidized billing tiers.</li>
+                    <li className="drawer-stagger-item">⚡ <strong>Peak Rate Shifting:</strong> Recommends optimal operating hours for water heaters, EV chargers, and HVAC systems.</li>
+                    <li className="drawer-stagger-item">📈 <strong>Cost Projection:</strong> Calculates real-time grid pricing projections.</li>
+                    <li className="drawer-stagger-item">🔔 <strong>Subsidy Preservation:</strong> Prevents accidental transition to non-subsidized billing tiers.</li>
                   </ul>
                 </>
               )}

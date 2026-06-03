@@ -9,13 +9,21 @@
   flex-direction: column;
   justify-content: space-between;
   background-color: #05070a;
+  background-image: 
+    linear-gradient(rgba(0, 255, 136, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.015) 1px, transparent 1px);
+  background-size: 50px 50px;
+  background-position: center;
   color: var(--color-meter-text);
   font-family: 'Inter', sans-serif;
   transition: background-color 0.4s ease;
 }
 
 body.light .meter-landing {
-  background-color: #f1f5f9;
+  background-color: #f8fafc;
+  background-image: 
+    linear-gradient(rgba(13, 148, 136, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(13, 148, 136, 0.02) 1px, transparent 1px);
 }
 
 /* Background Canvas Spark layer */
@@ -195,19 +203,19 @@ body.light .skeuo-meter-core {
     0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
-/* 3D Glass dome caps reflection overlay */
+/* 3D Glass dome caps reflection overlay - dynamically shifts highlight using CSS variables */
 .glass-reflection-cap {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, 
-    rgba(255,255,255,0.12) 0%, 
-    rgba(255,255,255,0) 40%, 
-    rgba(0,0,0,0) 60%, 
-    rgba(255,255,255,0.03) 100%
+  background: radial-gradient(circle at calc(35% + var(--rx, 0px)) calc(35% + var(--ry, 0px)), 
+    rgba(255,255,255,0.16) 0%, 
+    rgba(255,255,255,0.02) 50%, 
+    rgba(0,0,0,0.3) 100%
   );
   z-index: 15;
   pointer-events: none;
+  transition: background 0.15s ease-out;
 }
 
 /* Concentric rotating outer bezel gears */
@@ -291,6 +299,16 @@ body.light .gauge-led-tick {
 .tick-glow-amber {
   background: #ffaa00;
   box-shadow: 0 0 10px rgba(255, 170, 0, 0.8), 0 0 20px rgba(255, 170, 0, 0.4);
+}
+
+.tick-glow-orange {
+  background: #ff7700;
+  box-shadow: 0 0 10px rgba(255, 119, 0, 0.8), 0 0 20px rgba(255, 119, 0, 0.4);
+}
+
+.tick-glow-red {
+  background: #ff4444;
+  box-shadow: 0 0 10px rgba(255, 68, 68, 0.8), 0 0 20px rgba(255, 68, 68, 0.4);
 }
 
 /* Inner metal casing dials plate */
@@ -453,10 +471,11 @@ body.light .internal-meter-plate {
   position: relative;
   width: 44px;
   height: 22px;
-  background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+  background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
   border: 1px solid #111827;
-  border-radius: 3px;
+  border-radius: 4px;
   box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
     0 1.5px 0 #111827,
     0 2px 4px rgba(0,0,0,0.4);
   cursor: pointer;
@@ -464,6 +483,15 @@ body.light .internal-meter-plate {
   align-items: center;
   justify-content: center;
   transition: all 0.1s ease;
+}
+
+body.light .bezel-btn {
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+  border-color: #475569;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1.5px 0 #475569,
+    0 2px 4px rgba(0,0,0,0.15);
 }
 
 .bezel-btn:active {
@@ -546,17 +574,17 @@ body.light .barcode-bars {
   z-index: 10;
   width: 100%;
   max-width: 380px;
-  padding: 20px 24px;
-  border-radius: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-color: rgba(255, 255, 255, 0.03);
+  background: rgba(10, 14, 20, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 body.light .sandbox-panel {
-  background: rgba(255, 255, 255, 0.65);
-  border-color: rgba(0, 0, 0, 0.05);
+  background: rgba(248, 250, 252, 0.45);
 }
 
 .sandbox-slider-row {
@@ -880,4 +908,354 @@ body.light .drawer-feature-item strong {
 
 .drawer-bullet-points li strong {
   color: var(--color-meter-text);
+}
+
+/* ========== ADVANCED AESTHETIC SPEC DRAWER WIDGETS & ANIMATIONS ========== */
+
+/* Scanning Laser line effect */
+.info-spec-drawer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-meter-green), transparent);
+  opacity: 0.15;
+  animation: laserSweep 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+body.light .info-spec-drawer::after {
+  background: linear-gradient(90deg, transparent, #0d9488, transparent);
+  opacity: 0.3;
+}
+
+@keyframes laserSweep {
+  0% { top: 0%; }
+  50% { top: 100%; }
+  100% { top: 0%; }
+}
+
+/* Staggered text & content entry animations */
+.drawer-stagger-item {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: drawerItemEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.drawer-stagger-item:nth-child(1) { animation-delay: 0.08s; }
+.drawer-stagger-item:nth-child(2) { animation-delay: 0.18s; }
+.drawer-stagger-item:nth-child(3) { animation-delay: 0.28s; }
+.drawer-stagger-item:nth-child(4) { animation-delay: 0.38s; }
+.drawer-stagger-item:nth-child(5) { animation-delay: 0.48s; }
+.drawer-stagger-item:nth-child(6) { animation-delay: 0.58s; }
+
+@keyframes drawerItemEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hologram status badge widget */
+.hologram-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(0, 255, 136, 0.04);
+  border: 1px dashed rgba(0, 255, 136, 0.2);
+  margin-bottom: 20px;
+}
+
+body.light .hologram-status-badge {
+  background: rgba(13, 148, 136, 0.04);
+  border-color: rgba(13, 148, 136, 0.25);
+}
+
+.hologram-status-badge .badge-text {
+  font-size: 8px;
+  font-weight: 900;
+  color: var(--color-meter-green);
+  letter-spacing: 0.08em;
+}
+
+body.light .hologram-status-badge .badge-text {
+  color: #0d9488;
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-meter-green);
+  box-shadow: 0 0 8px var(--color-meter-green);
+  animation: ledBlink 1s ease-in-out infinite;
+}
+
+body.light .pulse-dot {
+  background-color: #0d9488;
+  box-shadow: 0 0 8px #0d9488;
+}
+
+/* Conserve Progress Bar widget */
+.conserve-progress-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+body.light .conserve-progress-box {
+  background: rgba(0, 0, 0, 0.015);
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+.conserve-progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  position: relative;
+}
+
+body.light .conserve-progress-bar-bg {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.conserve-progress-bar-fill {
+  height: 100%;
+  width: 82.4%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--color-meter-green-dim) 0%, var(--color-meter-green) 100%);
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+body.light .conserve-progress-bar-fill {
+  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 100%);
+  box-shadow: 0 0 10px rgba(20, 184, 166, 0.2);
+}
+
+.conserve-progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.3), 
+    transparent
+  );
+  animation: shineFlow 2s linear infinite;
+}
+
+@keyframes shineFlow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Telemetry Animated Charts widget */
+.mini-telemetry-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+body.light .mini-telemetry-box {
+  background: rgba(0, 0, 0, 0.015);
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+.mini-telemetry-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 40px;
+  padding-top: 5px;
+}
+
+.telemetry-bar {
+  flex: 1;
+  border-radius: 1.5px;
+  background: var(--color-meter-cyan);
+  box-shadow: 0 0 6px var(--color-meter-cyan);
+  height: var(--h);
+  opacity: 0.85;
+  transform-origin: bottom;
+  animation: barPulse 1.8s ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+
+body.light .telemetry-bar {
+  background: #0891b2;
+  box-shadow: 0 0 6px rgba(8, 145, 178, 0.3);
+}
+
+@keyframes barPulse {
+  0% { transform: scaleY(0.5); opacity: 0.6; }
+  100% { transform: scaleY(1.3); opacity: 1; }
+}
+
+/* Bezier Oscillation Wave widget */
+.mini-flow-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+body.light .mini-flow-box {
+  background: rgba(0, 0, 0, 0.015);
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+.mini-flow-svg-wrapper {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 0 10px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+
+body.light .mini-flow-svg-wrapper {
+  background: rgba(0, 0, 0, 0.03);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+}
+
+.mini-flow-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mini-flow-svg path {
+  stroke-dasharray: 6 3;
+  animation: svgWaveFlow 1.5s linear infinite;
+}
+
+@keyframes svgWaveFlow {
+  to { stroke-dashoffset: -9; }
+}
+
+/* ========== HUD CORNER BRACKETS ========== */
+.hud-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--color-meter-green);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.8;
+  z-index: 10;
+}
+
+body.light .hud-corner {
+  border-color: #0d9488;
+}
+
+.hud-corner.tl {
+  top: 0; left: 0;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 4px;
+}
+.hud-corner.tr {
+  top: 0; right: 0;
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 4px;
+}
+.hud-corner.bl {
+  bottom: 0; left: 0;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 4px;
+}
+.hud-corner.br {
+  bottom: 0; right: 0;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 4px;
+}
+
+/* ========== DIAGNOSTIC FLOW TIMELINE ========== */
+.diagnostic-flow-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 15px;
+  padding-left: 10px;
+}
+
+.flow-node {
+  display: flex;
+  gap: 16px;
+  position: relative;
+}
+
+.node-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.node-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-meter-green);
+  box-shadow: 0 0 10px var(--color-meter-green);
+  z-index: 2;
+}
+
+body.light .node-dot {
+  background: #0d9488;
+  box-shadow: 0 0 10px #0d9488;
+}
+
+.node-line {
+  position: absolute;
+  top: 10px;
+  bottom: -22px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--color-meter-green) 0%, rgba(255,255,255,0.02) 100%);
+  opacity: 0.3;
+  z-index: 1;
+}
+
+body.light .node-line {
+  background: linear-gradient(180deg, #0d9488 0%, rgba(0,0,0,0.02) 100%);
+}
+
+.node-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.node-content h4 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-meter-text);
+  margin: 0;
+}
+
+.node-content p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-meter-text-dim);
+  margin: 0;
 }
