@@ -10,20 +10,122 @@
   justify-content: space-between;
   background-color: #05070a;
   background-image: 
-    linear-gradient(rgba(0, 255, 136, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 136, 0.015) 1px, transparent 1px);
+    linear-gradient(var(--accent-color-bg) 1px, transparent 1px),
+    linear-gradient(90deg, var(--accent-color-bg) 1px, transparent 1px);
   background-size: 50px 50px;
   background-position: center;
   color: var(--color-meter-text);
   font-family: 'Inter', sans-serif;
   transition: background-color 0.4s ease;
+
+  /* Default theme color (Green) */
+  --accent-color: #00ff88;
+  --accent-color-dim: #00cc6a;
+  --accent-color-glow: rgba(0, 255, 136, 0.2);
+  --accent-color-muted: rgba(0, 255, 136, 0.08);
+  --accent-color-bg: rgba(0, 255, 136, 0.015);
+  --accent-color-rgb: 0, 255, 136;
+}
+
+/* --- Dynamic Backlight Theme Variations --- */
+.meter-landing.backlight-green {
+  --accent-color: #00ff88;
+  --accent-color-dim: #00cc6a;
+  --accent-color-glow: rgba(0, 255, 136, 0.2);
+  --accent-color-muted: rgba(0, 255, 136, 0.08);
+  --accent-color-bg: rgba(0, 255, 136, 0.015);
+  --accent-color-rgb: 0, 255, 136;
+}
+.meter-landing.backlight-cyan {
+  --accent-color: #00e5ff;
+  --accent-color-dim: #00b8cc;
+  --accent-color-glow: rgba(0, 229, 255, 0.2);
+  --accent-color-muted: rgba(0, 229, 255, 0.08);
+  --accent-color-bg: rgba(0, 229, 255, 0.015);
+  --accent-color-rgb: 0, 229, 255;
+}
+.meter-landing.backlight-pink {
+  --accent-color: #ff007f;
+  --accent-color-dim: #cc0066;
+  --accent-color-glow: rgba(255, 0, 127, 0.2);
+  --accent-color-muted: rgba(255, 0, 127, 0.08);
+  --accent-color-bg: rgba(255, 0, 127, 0.015);
+  --accent-color-rgb: 255, 0, 127;
+}
+.meter-landing.backlight-purple {
+  --accent-color: #9933ff;
+  --accent-color-dim: #7722cc;
+  --accent-color-glow: rgba(153, 51, 255, 0.2);
+  --accent-color-muted: rgba(153, 51, 255, 0.08);
+  --accent-color-bg: rgba(153, 51, 255, 0.015);
+  --accent-color-rgb: 153, 51, 255;
+}
+.meter-landing.backlight-amber {
+  --accent-color: #ffaa00;
+  --accent-color-dim: #cc8800;
+  --accent-color-glow: rgba(255, 170, 0, 0.2);
+  --accent-color-muted: rgba(255, 170, 0, 0.08);
+  --accent-color-bg: rgba(255, 170, 0, 0.015);
+  --accent-color-rgb: 255, 170, 0;
+}
+.meter-landing.backlight-red {
+  --accent-color: #ff3333;
+  --accent-color-dim: #cc2222;
+  --accent-color-glow: rgba(255, 51, 51, 0.2);
+  --accent-color-muted: rgba(255, 51, 51, 0.08);
+  --accent-color-bg: rgba(255, 51, 51, 0.015);
+  --accent-color-rgb: 255, 51, 51;
+}
+
+/* --- Dynamic Backlight Theme Variations (Light Mode) --- */
+body.light .meter-landing.backlight-green {
+  --accent-color: #0d9488;
+  --accent-color-dim: #0f766e;
+  --accent-color-glow: rgba(13, 148, 136, 0.18);
+  --accent-color-muted: rgba(13, 148, 136, 0.08);
+  --accent-color-bg: rgba(13, 148, 136, 0.02);
+}
+body.light .meter-landing.backlight-cyan {
+  --accent-color: #0891b2;
+  --accent-color-dim: #0e7490;
+  --accent-color-glow: rgba(8, 145, 178, 0.18);
+  --accent-color-muted: rgba(8, 145, 178, 0.08);
+  --accent-color-bg: rgba(8, 145, 178, 0.02);
+}
+body.light .meter-landing.backlight-pink {
+  --accent-color: #db2777;
+  --accent-color-dim: #be185d;
+  --accent-color-glow: rgba(219, 39, 119, 0.18);
+  --accent-color-muted: rgba(219, 39, 119, 0.08);
+  --accent-color-bg: rgba(219, 39, 119, 0.02);
+}
+body.light .meter-landing.backlight-purple {
+  --accent-color: #7c3aed;
+  --accent-color-dim: #6d28d9;
+  --accent-color-glow: rgba(124, 58, 237, 0.18);
+  --accent-color-muted: rgba(124, 58, 237, 0.08);
+  --accent-color-bg: rgba(124, 58, 237, 0.02);
+}
+body.light .meter-landing.backlight-amber {
+  --accent-color: #d97706;
+  --accent-color-dim: #b45309;
+  --accent-color-glow: rgba(217, 119, 6, 0.18);
+  --accent-color-muted: rgba(217, 119, 6, 0.08);
+  --accent-color-bg: rgba(217, 119, 6, 0.02);
+}
+body.light .meter-landing.backlight-red {
+  --accent-color: #dc2626;
+  --accent-color-dim: #b91c1c;
+  --accent-color-glow: rgba(220, 38, 38, 0.18);
+  --accent-color-muted: rgba(220, 38, 38, 0.08);
+  --accent-color-bg: rgba(220, 38, 38, 0.02);
 }
 
 body.light .meter-landing {
   background-color: #f8fafc;
   background-image: 
-    linear-gradient(rgba(13, 148, 136, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(13, 148, 136, 0.02) 1px, transparent 1px);
+    linear-gradient(var(--accent-color-bg) 1px, transparent 1px),
+    linear-gradient(90deg, var(--accent-color-bg) 1px, transparent 1px);
 }
 
 /* Background Canvas Spark layer */
@@ -109,8 +211,16 @@ body.light .landing-navbar {
   transform: translateX(-50%);
   width: 0;
   height: 2px;
-  background: var(--color-meter-green);
+  background: var(--accent-color);
   transition: width 0.2s ease;
+}
+
+.nav-link-item.active {
+  color: var(--accent-color) !important;
+}
+
+.nav-link-item.active::after {
+  width: 14px;
 }
 
 .nav-link-item:hover {
@@ -226,6 +336,7 @@ body.light .skeuo-meter-core {
   border-radius: 50%;
   border: 1px dashed rgba(255, 255, 255, 0.08);
   pointer-events: none;
+  transform: translateZ(4px);
 }
 
 .bezel-ring-inner {
@@ -233,12 +344,12 @@ body.light .skeuo-meter-core {
   width: 366px;
   height: 366px;
   border-radius: 50%;
-  border: 1px dotted rgba(0, 255, 136, 0.12);
+  border: 1px dotted var(--accent-color-glow);
   pointer-events: none;
 }
 
 body.light .bezel-ring-inner {
-  border-color: rgba(0, 204, 106, 0.2);
+  border-color: var(--accent-color-glow);
 }
 
 .animate-spin-slow {
@@ -266,6 +377,7 @@ body.light .bezel-ring-inner {
   border-radius: 50%;
   pointer-events: none;
   z-index: 5;
+  transform: translateZ(25px);
 }
 
 .gauge-led-tick {
@@ -325,6 +437,8 @@ body.light .gauge-led-tick {
   justify-content: center;
   box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
   padding: 20px;
+  transform: translateZ(10px);
+  transform-style: preserve-3d;
 }
 
 body.light .internal-meter-plate {
@@ -367,6 +481,8 @@ body.light .internal-meter-plate {
   align-items: center;
   justify-content: center;
   transition: background-color 0.4s ease;
+  transform: translateZ(40px);
+  transform-style: preserve-3d;
 }
 
 .lcd-screen.color-green {
@@ -611,14 +727,26 @@ body.light .sandbox-input-slider {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--color-meter-green);
+  background: var(--accent-color);
   border: 3px solid #111;
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, background-color 0.4s ease;
 }
 
 .sandbox-input-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
+}
+
+/* Accent utilities for dynamic color themes */
+.slider-icon-accent,
+.drawer-icon-accent {
+  color: var(--accent-color) !important;
+  transition: color 0.4s ease;
+}
+
+.harmonic-wave-svg {
+  color: var(--accent-color) !important;
+  transition: color 0.4s ease;
 }
 
 .sandbox-description-text {
@@ -638,12 +766,12 @@ body.light .sandbox-input-slider {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: #0a0a0a;
-  background: linear-gradient(135deg, var(--color-meter-green) 0%, var(--color-meter-green-dim) 100%);
+  background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-color-dim) 100%);
   border: none;
   border-radius: 10px;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(0, 255, 136, 0.2);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px var(--accent-color-glow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -651,7 +779,11 @@ body.light .sandbox-input-slider {
 
 .landing-portal-enter-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 255, 136, 0.35);
+  box-shadow: 0 6px 20px var(--accent-color-glow);
+}
+
+body.light .landing-portal-enter-btn {
+  color: #ffffff;
 }
 
 .landing-portal-enter-btn:active {
@@ -739,15 +871,15 @@ body.exit-zoom-active {
 }
 
 .nav-portal-badge.glow-green {
-  color: var(--color-meter-green);
-  border-color: rgba(0, 255, 136, 0.3);
-  background: rgba(0, 255, 136, 0.05);
+  color: var(--accent-color);
+  border-color: var(--accent-color-glow);
+  background: var(--accent-color-muted);
 }
 
 .nav-portal-badge.glow-green:hover {
-  background: rgba(0, 255, 136, 0.12);
-  border-color: var(--color-meter-green);
-  box-shadow: 0 0 12px rgba(0, 255, 136, 0.2);
+  background: var(--accent-color-glow);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 12px var(--accent-color-glow);
 }
 
 body.light .nav-portal-badge {
@@ -758,14 +890,8 @@ body.light .nav-portal-badge:hover {
   background: rgba(0, 0, 0, 0.08);
   border-color: rgba(0, 0, 0, 0.15);
 }
-body.light .nav-portal-badge.glow-green {
-  color: #0d9488;
-  border-color: rgba(13, 148, 136, 0.3);
-  background: rgba(13, 148, 136, 0.05);
-}
 body.light .nav-portal-badge.glow-green:hover {
-  background: rgba(13, 148, 136, 0.1);
-  border-color: #0d9488;
+  box-shadow: none;
 }
 
 /* ========== INFO SPEC DRAWER ========== */
@@ -873,7 +999,7 @@ body.light .drawer-close-btn:hover {
 
 .drawer-feature-item strong {
   font-size: 13px;
-  color: var(--color-meter-green);
+  color: var(--accent-color);
 }
 
 .drawer-feature-item span {
@@ -920,15 +1046,10 @@ body.light .drawer-feature-item strong {
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-meter-green), transparent);
+  background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
   opacity: 0.15;
   animation: laserSweep 5s ease-in-out infinite;
   pointer-events: none;
-}
-
-body.light .info-spec-drawer::after {
-  background: linear-gradient(90deg, transparent, #0d9488, transparent);
-  opacity: 0.3;
 }
 
 @keyframes laserSweep {
@@ -965,39 +1086,25 @@ body.light .info-spec-drawer::after {
   gap: 8px;
   padding: 6px 12px;
   border-radius: 6px;
-  background: rgba(0, 255, 136, 0.04);
-  border: 1px dashed rgba(0, 255, 136, 0.2);
+  background: var(--accent-color-muted);
+  border: 1px dashed var(--accent-color-glow);
   margin-bottom: 20px;
-}
-
-body.light .hologram-status-badge {
-  background: rgba(13, 148, 136, 0.04);
-  border-color: rgba(13, 148, 136, 0.25);
 }
 
 .hologram-status-badge .badge-text {
   font-size: 8px;
   font-weight: 900;
-  color: var(--color-meter-green);
+  color: var(--accent-color);
   letter-spacing: 0.08em;
-}
-
-body.light .hologram-status-badge .badge-text {
-  color: #0d9488;
 }
 
 .pulse-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--color-meter-green);
-  box-shadow: 0 0 8px var(--color-meter-green);
+  background-color: var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-color);
   animation: ledBlink 1s ease-in-out infinite;
-}
-
-body.light .pulse-dot {
-  background-color: #0d9488;
-  box-shadow: 0 0 8px #0d9488;
 }
 
 /* Conserve Progress Bar widget */
@@ -1031,15 +1138,10 @@ body.light .conserve-progress-bar-bg {
   height: 100%;
   width: 82.4%;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--color-meter-green-dim) 0%, var(--color-meter-green) 100%);
-  box-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+  background: linear-gradient(90deg, var(--accent-color-dim) 0%, var(--accent-color) 100%);
+  box-shadow: 0 0 10px var(--accent-color-glow);
   position: relative;
   overflow: hidden;
-}
-
-body.light .conserve-progress-bar-fill {
-  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 100%);
-  box-shadow: 0 0 10px rgba(20, 184, 166, 0.2);
 }
 
 .conserve-progress-bar-fill::after {
@@ -1087,18 +1189,13 @@ body.light .mini-telemetry-box {
 .telemetry-bar {
   flex: 1;
   border-radius: 1.5px;
-  background: var(--color-meter-cyan);
-  box-shadow: 0 0 6px var(--color-meter-cyan);
+  background: var(--accent-color);
+  box-shadow: 0 0 6px var(--accent-color-glow);
   height: var(--h);
   opacity: 0.85;
   transform-origin: bottom;
   animation: barPulse 1.8s ease-in-out infinite alternate;
   animation-delay: var(--delay);
-}
-
-body.light .telemetry-bar {
-  background: #0891b2;
-  box-shadow: 0 0 6px rgba(8, 145, 178, 0.3);
 }
 
 @keyframes barPulse {
@@ -1156,15 +1253,11 @@ body.light .mini-flow-svg-wrapper {
   position: absolute;
   width: 12px;
   height: 12px;
-  border-color: var(--color-meter-green);
+  border-color: var(--accent-color);
   border-style: solid;
   pointer-events: none;
   opacity: 0.8;
   z-index: 10;
-}
-
-body.light .hud-corner {
-  border-color: #0d9488;
 }
 
 .hud-corner.tl {
@@ -1215,14 +1308,9 @@ body.light .hud-corner {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-meter-green);
-  box-shadow: 0 0 10px var(--color-meter-green);
+  background: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-color);
   z-index: 2;
-}
-
-body.light .node-dot {
-  background: #0d9488;
-  box-shadow: 0 0 10px #0d9488;
 }
 
 .node-line {
@@ -1230,13 +1318,13 @@ body.light .node-dot {
   top: 10px;
   bottom: -22px;
   width: 2px;
-  background: linear-gradient(180deg, var(--color-meter-green) 0%, rgba(255,255,255,0.02) 100%);
+  background: linear-gradient(180deg, var(--accent-color) 0%, rgba(255,255,255,0.02) 100%);
   opacity: 0.3;
   z-index: 1;
 }
 
 body.light .node-line {
-  background: linear-gradient(180deg, #0d9488 0%, rgba(0,0,0,0.02) 100%);
+  background: linear-gradient(180deg, var(--accent-color) 0%, rgba(0,0,0,0.02) 100%);
 }
 
 .node-content {
@@ -1258,4 +1346,444 @@ body.light .node-line {
   line-height: 1.45;
   color: var(--color-meter-text-dim);
   margin: 0;
+}
+
+/* ========== 3D HOLOGRAPHIC PLASMA CORE & RADAR GRID STYLES ========== */
+
+/* Radar vector grid lines on the metal casing plate */
+.radar-grid-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 255, 136, 0.04);
+  transform: translate(-50%, -50%) translateZ(2px);
+  pointer-events: none;
+}
+
+body.light .radar-grid-ring {
+  border-color: rgba(13, 148, 136, 0.08);
+}
+
+.radar-axis-x {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.03), transparent);
+  transform: translateY(-50%) translateZ(1px);
+  pointer-events: none;
+}
+
+body.light .radar-axis-x {
+  background: linear-gradient(90deg, transparent, rgba(13, 148, 136, 0.06), transparent);
+}
+
+.radar-axis-y {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(0, 255, 136, 0.03), transparent);
+  transform: translateX(-50%) translateZ(1px);
+  pointer-events: none;
+}
+
+body.light .radar-axis-y {
+  background: linear-gradient(180deg, transparent, rgba(13, 148, 136, 0.06), transparent);
+}
+
+/* Plasma Core Glowing Orbs inside LCD */
+.lcd-plasma-core {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.plasma-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(14px);
+  opacity: 0.15;
+  transition: all 0.4s ease;
+}
+
+/* Backlight color mappings for the plasma orbs */
+.lcd-screen.color-green .plasma-orb {
+  background: radial-gradient(circle, #00ff88 0%, transparent 70%);
+}
+.lcd-screen.color-cyan .plasma-orb {
+  background: radial-gradient(circle, #00e5ff 0%, transparent 70%);
+}
+.lcd-screen.color-amber .plasma-orb {
+  background: radial-gradient(circle, #ffaa00 0%, transparent 70%);
+}
+
+.plasma-orb.core-inner {
+  width: 70px;
+  height: 70px;
+  animation: corePulse 2s ease-in-out infinite alternate;
+}
+
+.plasma-orb.core-outer {
+  width: 120px;
+  height: 120px;
+  border: 2px dashed currentColor;
+  opacity: 0.08;
+  filter: blur(2px);
+}
+
+@keyframes corePulse {
+  0% { transform: scale(0.85); opacity: 0.12; }
+  100% { transform: scale(1.15); opacity: 0.22; }
+}
+
+/* Waveform Oscilloscope Overlay inside LCD */
+.lcd-waveform-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.lcd-wave-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lcd-wave-svg path {
+  stroke-dasharray: 4 2;
+  animation: oscilloFlow 3s linear infinite;
+}
+
+.lcd-screen.color-green .lcd-wave-svg {
+  color: #00ff88;
+}
+.lcd-screen.color-cyan .lcd-wave-svg {
+  color: #00e5ff;
+}
+.lcd-screen.color-amber .lcd-wave-svg {
+  color: #ffaa00;
+}
+
+@keyframes oscilloFlow {
+  to { stroke-dashoffset: -12; }
+}
+
+/* Bezel capacitive circular touchpad buttons */
+.bezel-btn.circular-cap {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  background: radial-gradient(circle at 35% 35%, #4b5563 0%, #1f2937 100%);
+  border: 1px solid #111827;
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    0 2px 4px rgba(0,0,0,0.6),
+    inset 0 -2px 3px rgba(0,0,0,0.4);
+}
+
+body.light .bezel-btn.circular-cap {
+  background: radial-gradient(circle at 35% 35%, #e2e8f0 0%, #94a3b8 100%);
+  border-color: #cbd5e1;
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    0 2px 3px rgba(0,0,0,0.15),
+    inset 0 -2px 3px rgba(0,0,0,0.1);
+}
+
+.bezel-btn.circular-cap:active {
+  transform: translateY(1px) scale(0.96) translateZ(10px);
+  box-shadow: 
+    0 1px 1px rgba(0,0,0,0.6),
+    inset 0 2px 3px rgba(0,0,0,0.6);
+}
+
+.bezel-btn.circular-cap span {
+  font-size: 5px;
+  font-weight: 900;
+}
+
+/* Touch indicator glowing micro LEDs */
+.touch-led {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  transition: all 0.3s ease;
+}
+
+.bezel-btn.btn-light .touch-led {
+  color: var(--accent-color);
+}
+
+/* Mode dynamic LED indicator colors */
+.touch-led.mode-led-0 {
+  color: #00ff88;
+}
+.touch-led.mode-led-1 {
+  color: #00e5ff;
+}
+.touch-led.mode-led-2 {
+  color: #ffaa00;
+}
+.touch-led.mode-led-3 {
+  color: #ff007f;
+}
+
+body.light .touch-led.mode-led-0 {
+  color: #0d9488;
+}
+body.light .touch-led.mode-led-1 {
+  color: #0891b2;
+}
+body.light .touch-led.mode-led-2 {
+  color: #d97706;
+}
+body.light .touch-led.mode-led-3 {
+  color: #db2777;
+}
+
+.touch-led-red {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ff4444;
+  box-shadow: 0 0 6px #ff4444;
+}
+
+/* ========== CYBERPUNK PALETTE COLOR ADDITIONS ========== */
+
+/* Tick Glows */
+.tick-glow-pink {
+  background: #ff007f;
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.8), 0 0 20px rgba(255, 0, 127, 0.4);
+}
+.tick-glow-purple {
+  background: #9933ff;
+  box-shadow: 0 0 10px rgba(153, 51, 255, 0.8), 0 0 20px rgba(153, 51, 255, 0.4);
+}
+
+/* Plasma Orb color projections */
+.lcd-screen.color-pink .plasma-orb {
+  background: radial-gradient(circle, #ff007f 0%, transparent 70%);
+}
+.lcd-screen.color-purple .plasma-orb {
+  background: radial-gradient(circle, #9933ff 0%, transparent 70%);
+}
+.lcd-screen.color-red .plasma-orb {
+  background: radial-gradient(circle, #ff3333 0%, transparent 70%);
+}
+
+/* LCD Backlight Color Themes - Dark Mode */
+
+/* Pink Theme */
+.lcd-screen.color-pink {
+  background: linear-gradient(180deg, #240514 0%, #14020a 100%);
+  border-color: rgba(255, 0, 127, 0.35);
+}
+.lcd-screen.color-pink .lcd-digit-output {
+  color: #ff007f;
+  text-shadow: 0 0 10px rgba(255,0,127,0.8), 0 0 20px rgba(255,0,127,0.3);
+}
+.lcd-screen.color-pink .lcd-unit {
+  color: rgba(255,0,127,0.4);
+}
+.lcd-screen.color-pink .lcd-wave-svg {
+  color: #ff007f;
+}
+
+/* Purple Theme */
+.lcd-screen.color-purple {
+  background: linear-gradient(180deg, #150924 0%, #0d0517 100%);
+  border-color: rgba(153, 51, 255, 0.35);
+}
+.lcd-screen.color-purple .lcd-digit-output {
+  color: #9933ff;
+  text-shadow: 0 0 10px rgba(153,51,255,0.8), 0 0 20px rgba(153,51,255,0.3);
+}
+.lcd-screen.color-purple .lcd-unit {
+  color: rgba(153,51,255,0.4);
+}
+.lcd-screen.color-purple .lcd-wave-svg {
+  color: #9933ff;
+}
+
+/* Red Theme */
+.lcd-screen.color-red {
+  background: linear-gradient(180deg, #240909 0%, #140505 100%);
+  border-color: rgba(255, 51, 51, 0.35);
+}
+.lcd-screen.color-red .lcd-digit-output {
+  color: #ff3333;
+  text-shadow: 0 0 10px rgba(255,51,51,0.8), 0 0 20px rgba(255,51,51,0.3);
+}
+.lcd-screen.color-red .lcd-unit {
+  color: rgba(255,51,51,0.4);
+}
+.lcd-screen.color-red .lcd-wave-svg {
+  color: #ff3333;
+}
+
+
+/* LCD Backlight Color Themes - Light Mode Overrides */
+
+body.light .lcd-screen.color-pink {
+  background: linear-gradient(180deg, #ffeef6 0%, #ffd6eb 100%);
+  border-color: rgba(219, 39, 119, 0.3);
+}
+body.light .lcd-screen.color-pink .lcd-digit-output {
+  color: #db2777;
+  text-shadow: 0 0 6px rgba(219,39,119,0.2);
+}
+body.light .lcd-screen.color-pink .lcd-unit {
+  color: rgba(219,39,119,0.5);
+}
+body.light .lcd-screen.color-pink .lcd-wave-svg {
+  color: #db2777;
+}
+
+body.light .lcd-screen.color-purple {
+  background: linear-gradient(180deg, #f5f0ff 0%, #e8dbff 100%);
+  border-color: rgba(124, 58, 237, 0.3);
+}
+body.light .lcd-screen.color-purple .lcd-digit-output {
+  color: #7c3aed;
+  text-shadow: 0 0 6px rgba(124,58,237,0.2);
+}
+body.light .lcd-screen.color-purple .lcd-unit {
+  color: rgba(124,58,237,0.5);
+}
+body.light .lcd-screen.color-purple .lcd-wave-svg {
+  color: #7c3aed;
+}
+
+body.light .lcd-screen.color-red {
+  background: linear-gradient(180deg, #fff0f0 0%, #ffd6d6 100%);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+body.light .lcd-screen.color-red .lcd-digit-output {
+  color: #dc2626;
+  text-shadow: 0 0 6px rgba(220,38,38,0.2);
+}
+body.light .lcd-screen.color-red .lcd-unit {
+  color: rgba(220,38,38,0.5);
+}
+body.light .lcd-screen.color-red .lcd-wave-svg {
+  color: #dc2626;
+}
+
+/* ========== HUD DATA FLAGS ========== */
+.hud-data-flag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  z-index: 20;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.hud-flag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-color), 0 0 20px var(--accent-color);
+  position: relative;
+  transform: translate(-50%, -50%);
+}
+
+.hud-flag-dot::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 1px solid var(--accent-color);
+  border-radius: 50%;
+  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.hud-flag-card {
+  margin-left: 15px;
+  background: rgba(10, 14, 20, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--accent-color-glow);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--color-meter-text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+}
+
+body.light .hud-flag-card {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: var(--accent-color-glow);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.hud-flag-header {
+  font-size: 10px;
+  font-weight: bold;
+  color: var(--accent-color);
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+body.light .hud-flag-header {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.hud-flag-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9px;
+  color: var(--color-meter-text-dim);
+  text-transform: uppercase;
+}
+
+.right-flag {
+  flex-direction: row-reverse;
+}
+
+.right-flag .hud-flag-card {
+  margin-left: 0;
+  margin-right: 15px;
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
 }

@@ -154,7 +154,7 @@ export const MeterLanding = () => {
   // Backlight theme bezel button
   const cycleBacklight = () => {
     playClickSound(soundEnabled);
-    const colors = ['green', 'cyan', 'amber'];
+    const colors = ['green', 'cyan', 'pink', 'purple', 'amber', 'red'];
     const nextIdx = (colors.indexOf(backlight) + 1) % colors.length;
     setBacklight(colors[nextIdx]);
   };
@@ -179,7 +179,21 @@ export const MeterLanding = () => {
     }, 60);
   };
 
-  // Canvas electric bezier currents
+  const leftFlagRef = useRef(null);
+  const rightFlagRef = useRef(null);
+
+  // Refs to avoid canvas recreation on state updates
+  const loadInputRef = useRef(loadInput);
+  const backlightRef = useRef(backlight);
+  const themeRef = useRef(theme);
+  const mousePosRef = useRef(mousePos);
+
+  useEffect(() => { loadInputRef.current = loadInput; }, [loadInput]);
+  useEffect(() => { backlightRef.current = backlight; }, [backlight]);
+  useEffect(() => { themeRef.current = theme; }, [theme]);
+  useEffect(() => { mousePosRef.current = mousePos; }, [mousePos]);
+
+  // Canvas 3D wireframe grid & warp particle renderer
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -193,104 +207,230 @@ export const MeterLanding = () => {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Grid nodes / bezier flow generators
-    const sparks = [];
-    const maxSparks = 35;
+    // 3D wireframe grid parameters
+    const gridWidth = 24;
+    const gridDepth = 14;
+    const spacing = 70;
+    const focalLength = 650;
+    let time = 0;
 
-    class Spark {
+    let currentYaw = 0;
+    let currentPitch = 0.42;
+
+    // Warp speed speed particles
+    const particles = [];
+    const maxParticles = 40;
+
+    const rgbMap = {
+      green: '0, 255, 136',
+      cyan: '0, 229, 255',
+      pink: '255, 0, 127',
+      purple: '153, 51, 255',
+      amber: '255, 170, 0',
+      red: '255, 51, 51'
+    };
+
+    class Particle {
       constructor() {
-        this.history = [];
         this.reset();
       }
-
       reset() {
-        // Randomly choose an outer corner or side edge
-        const side = Math.floor(Math.random() * 4);
-        const w = canvas.width;
-        const h = canvas.height;
-
-        if (side === 0) { // Top
-          this.x = Math.random() * w;
-          this.y = -10;
-        } else if (side === 1) { // Right
-          this.x = w + 10;
-          this.y = Math.random() * h;
-        } else if (side === 2) { // Bottom
-          this.x = Math.random() * w;
-          this.y = h + 10;
-        } else { // Left
-          this.x = -10;
-          this.y = Math.random() * h;
-        }
-
-        // Center target point (where the meter core rests)
-        this.targetX = w / 2;
-        this.targetY = h / 2;
-
-        this.progress = 0;
-        this.history = [];
-        // speed scaling based on the load input
-        this.speed = (0.003 + Math.random() * 0.006) * (0.5 + loadInput / 100);
-        this.size = Math.random() * 1.5 + 1.2;
-        this.color = backlight === 'green' 
-          ? `rgba(0, 255, 136, ${Math.random() * 0.6 + 0.3})`
-          : backlight === 'cyan'
-            ? `rgba(0, 229, 255, ${Math.random() * 0.6 + 0.3})`
-            : `rgba(255, 170, 0, ${Math.random() * 0.6 + 0.3})`;
-
-        // Random control coordinates for curvy bezier path
-        const deviation = Math.random() * 200 - 100;
-        this.cp1x = (this.x + this.targetX) / 2 + deviation;
-        this.cp1y = (this.y + this.targetY) / 2 - deviation;
+        this.angle = Math.random() * Math.PI * 2;
+        this.dist = Math.random() * 100 + 10;
+        this.speed = (1.2 + Math.random() * 2.8) * (0.8 + loadInputRef.current * 0.012);
+        this.len = 8 + Math.random() * 24;
+        this.alpha = Math.random() * 0.45 + 0.08;
       }
-
-      update() {
-        this.progress += this.speed;
-        if (this.progress >= 1) {
+      update(w, h) {
+        this.dist += this.speed;
+        if (this.dist > Math.max(w, h) * 0.7) {
           this.reset();
-        } else {
-          // Quadratic Bezier interpolation formula to track history path
-          const t = this.progress;
-          const mt = 1 - t;
-          const currX = mt * mt * this.x + 2 * mt * t * this.cp1x + t * t * this.targetX;
-          const currY = mt * mt * this.y + 2 * mt * t * this.cp1y + t * t * this.targetY;
-          this.history.push({ x: currX, y: currY });
-          if (this.history.length > 5) {
-            this.history.shift();
-          }
         }
       }
+      draw(ctx, w, h, rgb) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const x1 = cx + Math.cos(this.angle) * this.dist;
+        const y1 = cy + Math.sin(this.angle) * this.dist;
+        const x2 = cx + Math.cos(this.angle) * (this.dist + this.len);
+        const y2 = cy + Math.sin(this.angle) * (this.dist + this.len);
 
-      draw() {
-        if (this.history.length < 2) return;
         ctx.beginPath();
-        ctx.moveTo(this.history[0].x, this.history[0].y);
-        for (let i = 1; i < this.history.length; i++) {
-          ctx.lineTo(this.history[i].x, this.history[i].y);
-        }
-        ctx.lineWidth = this.size;
-        ctx.strokeStyle = this.color;
-        ctx.lineCap = 'round';
-        ctx.shadowColor = this.color;
-        ctx.shadowBlur = 10;
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = `rgba(${rgb}, ${this.alpha * (1 - this.dist / (Math.max(w, h) * 0.7))})`;
+        ctx.lineWidth = 1.0;
         ctx.stroke();
-        ctx.shadowBlur = 0;
       }
     }
 
-    for (let i = 0; i < maxSparks; i++) {
-      sparks.push(new Spark());
+    for (let i = 0; i < maxParticles; i++) {
+      particles.push(new Particle());
     }
 
     const drawLoop = () => {
-      // Semi-transparent overlay to create a fluid tail trailing glow
-      ctx.fillStyle = theme === 'dark' ? 'rgba(10, 10, 10, 0.22)' : 'rgba(248, 250, 252, 0.22)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width;
+      const h = canvas.height;
+      const theme = themeRef.current;
+      const backlight = backlightRef.current;
+      const loadInput = loadInputRef.current;
+      const mousePos = mousePosRef.current;
+      const rgb = rgbMap[backlight] || '0, 255, 136';
 
-      sparks.forEach(s => {
-        s.update();
-        s.draw();
+      // Clear overlay with trailing glow effect
+      ctx.fillStyle = theme === 'dark' ? 'rgba(5, 7, 10, 0.25)' : 'rgba(248, 250, 252, 0.25)';
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. Draw speed lines
+      particles.forEach(p => {
+        p.update(w, h);
+        p.draw(ctx, w, h, rgb);
       });
+
+      // 2. Compute 3D wireframe mesh grid points
+      const projected = [];
+      const targetYaw = mousePos.x * 0.16;
+      const targetPitch = 0.40 + mousePos.y * 0.12;
+
+      currentYaw += (targetYaw - currentYaw) * 0.08;
+      currentPitch += (targetPitch - currentPitch) * 0.08;
+
+      const cosY = Math.cos(currentYaw);
+      const sinY = Math.sin(currentYaw);
+      const cosP = Math.cos(currentPitch);
+      const sinP = Math.sin(currentPitch);
+
+      const centerY = h / 2 + 130;
+      const amp = 10 + loadInput * 0.24;
+      const speedScale = 0.6 + loadInput * 0.006;
+      time += 0.015;
+
+      for (let gz = 0; gz < gridDepth; gz++) {
+        projected[gz] = [];
+        for (let gx = 0; gx < gridWidth; gx++) {
+          const xVal = (gx - (gridWidth - 1) / 2) * spacing;
+          const zVal = (gz - (gridDepth - 1) / 2) * spacing;
+          const dist = Math.sqrt(xVal * xVal + zVal * zVal);
+
+          // Grid elevation wave formula
+          let yVal = Math.sin(dist * 0.005 - time * speedScale) * Math.cos(xVal * 0.003 - time * 0.4) * amp;
+          yVal += Math.sin(xVal * 0.008 + time * 1.1) * Math.cos(zVal * 0.008 + time * 0.7) * (amp * 0.35);
+
+          // Flatten mesh edges
+          const edgeFactorX = Math.sin((gx / (gridWidth - 1)) * Math.PI);
+          const edgeFactorZ = Math.sin((gz / (gridDepth - 1)) * Math.PI);
+          yVal *= edgeFactorX * edgeFactorZ;
+
+          // 3D rotations
+          const rx1 = xVal * cosY - zVal * sinY;
+          const rz1 = xVal * sinY + zVal * cosY;
+          const ry2 = yVal * cosP - rz1 * sinP;
+          const rz2 = yVal * sinP + rz1 * cosP;
+          const rz3 = rz2 + 550;
+
+          // Perspective Projection
+          const scale = focalLength / rz3;
+          const sx = w / 2 + rx1 * scale;
+          const sy = centerY + ry2 * scale;
+
+          projected[gz][gx] = { x: sx, y: sy, z: rz3 };
+        }
+      }
+
+      // 3. Draw horizontal grid lines
+      for (let gz = 0; gz < gridDepth; gz++) {
+        ctx.beginPath();
+        for (let gx = 0; gx < gridWidth; gx++) {
+          const pt = projected[gz][gx];
+          if (gx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        const avgZ = projected[gz][Math.floor(gridWidth / 2)].z;
+        const alpha = Math.max(0.01, Math.min(0.55, (950 - avgZ) / 750));
+        ctx.strokeStyle = `rgba(${rgb}, ${alpha * (theme === 'dark' ? 1.0 : 0.65)})`;
+        ctx.lineWidth = avgZ < 450 ? 1.4 : 0.8;
+        ctx.stroke();
+      }
+
+      // 4. Draw vertical grid lines
+      for (let gx = 0; gx < gridWidth; gx++) {
+        for (let gz = 0; gz < gridDepth - 1; gz++) {
+          const pt1 = projected[gz][gx];
+          const pt2 = projected[gz+1][gx];
+          const avgZ = (pt1.z + pt2.z) / 2;
+          const alpha = Math.max(0.01, Math.min(0.55, (950 - avgZ) / 750));
+          ctx.beginPath();
+          ctx.moveTo(pt1.x, pt1.y);
+          ctx.lineTo(pt2.x, pt2.y);
+          ctx.strokeStyle = `rgba(${rgb}, ${alpha * (theme === 'dark' ? 1.0 : 0.65)})`;
+          ctx.lineWidth = avgZ < 450 ? 1.4 : 0.8;
+          ctx.stroke();
+        }
+      }
+
+      // 5. Draw HUD dashed anchors and position DOM telemetry flags
+      const leftAnchorGz = 6;
+      const leftAnchorGx = 4;
+      const rightAnchorGz = 8;
+      const rightAnchorGx = 19;
+
+      if (projected[leftAnchorGz] && projected[leftAnchorGz][leftAnchorGx]) {
+        const pt = projected[leftAnchorGz][leftAnchorGx];
+        const lineLen = 130;
+        
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(pt.x, pt.y - lineLen);
+        ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Node dot
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y - lineLen, 4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, 1.0)`;
+        ctx.shadowColor = `rgba(${rgb}, 0.8)`;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Position Left DOM card
+        if (leftFlagRef.current) {
+          leftFlagRef.current.style.transform = `translate(${pt.x}px, ${pt.y - lineLen}px)`;
+          leftFlagRef.current.style.opacity = 1;
+        }
+      }
+
+      if (projected[rightAnchorGz] && projected[rightAnchorGz][rightAnchorGx]) {
+        const pt = projected[rightAnchorGz][rightAnchorGx];
+        const lineLen = 150;
+        
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(pt.x, pt.y - lineLen);
+        ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Node dot
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y - lineLen, 4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, 1.0)`;
+        ctx.shadowColor = `rgba(${rgb}, 0.8)`;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Position Right DOM card
+        if (rightFlagRef.current) {
+          rightFlagRef.current.style.transform = `translate(${pt.x}px, ${pt.y - lineLen}px)`;
+          rightFlagRef.current.style.opacity = 1;
+        }
+      }
 
       animationFrameId = requestAnimationFrame(drawLoop);
     };
@@ -301,7 +441,7 @@ export const MeterLanding = () => {
       window.removeEventListener('resize', resizeCanvas);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [loadInput, backlight, theme]);
+  }, []);
 
   // Deep dive zoom enter trigger
   const handleDeepDive = () => {
@@ -336,7 +476,7 @@ export const MeterLanding = () => {
   }, [mousePos, transitioning]);
 
   return (
-    <div className={`meter-landing theme-${theme} ${transitioning ? 'portal-warp-active' : ''}`}>
+    <div className={`meter-landing theme-${theme} backlight-${backlight} ${transitioning ? 'portal-warp-active' : ''}`}>
       {/* Background Spark Canvas */}
       <canvas ref={canvasRef} className="electric-canvas-bg" />
 
@@ -414,14 +554,48 @@ export const MeterLanding = () => {
 
           {/* Internal Casing Plate */}
           <div className="internal-meter-plate">
-            
+            {/* Holographic Radar vector grids */}
+            <div className="radar-grid-ring" />
+            <div className="radar-axis-x" />
+            <div className="radar-axis-y" />
+
             {/* Title labels */}
             <div className="plate-brand">ac STATIC kWh METER</div>
             <div className="plate-desc">ELECTRACK SMART DOME</div>
 
-            {/* LCD Screen Backlight */}
-            <div className={`lcd-screen color-${backlight} ${resetPulse ? 'flash-pulse' : ''}`}>
+            {/* LCD Screen Backlight & Holographic Fusion Core */}
+            <div 
+              className={`lcd-screen color-${backlight} ${resetPulse ? 'flash-pulse' : ''}`}
+              style={{ '--core-speed': `${Math.max(0.25, (110 - loadInput) / 80)}s` }}
+            >
               <div className="lcd-grid-lines" />
+              
+              {/* Rotating Plasma Orbs in the background */}
+              <div className="lcd-plasma-core">
+                <div className="plasma-orb core-inner" />
+                <div className="plasma-orb core-outer animate-spin-slow" style={{ animationDuration: 'var(--core-speed)' }} />
+              </div>
+
+              {/* Real-time Oscillating Waveform Grid */}
+              <div className="lcd-waveform-overlay">
+                <svg className="lcd-wave-svg" viewBox="0 0 160 20" fill="none">
+                  <path 
+                    d="M 0 10 Q 20 2 40 10 T 80 10 T 120 10 T 160 10" 
+                    stroke="currentColor" 
+                    strokeWidth="1.2" 
+                    strokeLinecap="round" 
+                    opacity="0.35" 
+                  />
+                  <path 
+                    d="M 0 10 Q 20 18 40 10 T 80 10 T 120 10 T 160 10" 
+                    stroke="currentColor" 
+                    strokeWidth="0.8" 
+                    strokeLinecap="round" 
+                    opacity="0.2" 
+                  />
+                </svg>
+              </div>
+
               <div className="lcd-digit-output font-lcd">{displayValue}</div>
               
               <div className="lcd-unit font-lcd">
@@ -451,27 +625,30 @@ export const MeterLanding = () => {
               <span>Cl. 1.0</span>
             </div>
 
-            {/* Keypad bezel mechanical switches */}
+            {/* Keypad bezel capacitive touchpads */}
             <div className="plate-switches-box">
               <button 
                 onClick={cycleMode} 
-                className="bezel-btn btn-mode"
+                className="bezel-btn btn-mode circular-cap"
                 title="Cycle telemetry metrics"
               >
+                <span className={`touch-led mode-led-${activeMode}`} />
                 <span>MODE</span>
               </button>
               <button 
                 onClick={cycleBacklight} 
-                className="bezel-btn btn-light"
+                className="bezel-btn btn-light circular-cap"
                 title="Adjust LCD backlight colors"
               >
+                <span className="touch-led" />
                 <span>LIGHT</span>
               </button>
               <button 
                 onClick={resetHardware} 
-                className="bezel-btn btn-reset"
+                className="bezel-btn btn-reset circular-cap"
                 title="Perform hardware system diagnostic reset"
               >
+                <span className="touch-led-red" />
                 <span>RESET</span>
               </button>
             </div>
@@ -502,7 +679,7 @@ export const MeterLanding = () => {
 
           <div className="sandbox-slider-row">
             <span className="flex items-center gap-1.5 text-xs text-meter-text-dim font-bold uppercase tracking-wider">
-              <Sliders size={12} className="text-meter-green" />
+              <Sliders size={12} className="slider-icon-accent" />
               Adjust Grid Load Demand
             </span>
             <strong className="text-sm font-lcd text-white tracking-wide">
@@ -542,10 +719,10 @@ export const MeterLanding = () => {
           <div className="drawer-content animate-fade-in">
             <div className="drawer-header">
               <span className="drawer-tab-indicator">
-                {activeInfoTab === 'about' && <Sparkles size={14} className="text-meter-green" />}
-                {activeInfoTab === 'conserve' && <Leaf size={14} className="text-meter-green" />}
-                {activeInfoTab === 'analyze' && <Sliders size={14} className="text-meter-cyan" />}
-                {activeInfoTab === 'optimize' && <Zap size={14} className="text-meter-amber" />}
+                {activeInfoTab === 'about' && <Sparkles size={14} className="drawer-icon-accent" />}
+                {activeInfoTab === 'conserve' && <Leaf size={14} className="drawer-icon-accent" />}
+                {activeInfoTab === 'analyze' && <Sliders size={14} className="drawer-icon-accent" />}
+                {activeInfoTab === 'optimize' && <Zap size={14} className="drawer-icon-accent" />}
                 {activeInfoTab.toUpperCase()}
               </span>
               <button className="drawer-close-btn" onClick={() => toggleInfoTab(null)} title="Close Panel">
@@ -659,13 +836,13 @@ export const MeterLanding = () => {
                   <div className="drawer-stagger-item mini-flow-box">
                     <span className="text-[10px] font-bold text-meter-text-dim font-mono block mb-2">LOAD-BALANCING HARMONIC WAVE</span>
                     <div className="mini-flow-svg-wrapper">
-                      <svg className="mini-flow-svg" viewBox="0 0 120 20" fill="none">
+                      <svg className="mini-flow-svg harmonic-wave-svg" viewBox="0 0 120 20" fill="none">
                         <path d="M 0 10 Q 15 2 30 10 T 60 10 T 90 10 T 120 10" stroke="url(#wave-grad)" strokeWidth="1.5" strokeLinecap="round" />
                         <defs>
                           <linearGradient id="wave-grad" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#00ff88" stopOpacity="0.2" />
-                            <stop offset="50%" stopColor="#00ff88" stopOpacity="1" />
-                            <stop offset="100%" stopColor="#00ff88" stopOpacity="0.2" />
+                            <stop offset="0%" stopColor="currentColor" stopOpacity="0.2" />
+                            <stop offset="50%" stopColor="currentColor" stopOpacity="1" />
+                            <stop offset="100%" stopColor="currentColor" stopOpacity="0.2" />
                           </linearGradient>
                         </defs>
                       </svg>
@@ -682,6 +859,35 @@ export const MeterLanding = () => {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Floating HUD Telemetry Flags */}
+      <div ref={leftFlagRef} className="hud-data-flag left-flag" style={{ opacity: 0 }}>
+        <div className="hud-flag-dot" />
+        <div className="hud-flag-card">
+          <div className="hud-flag-header">● SYSTEM LOAD</div>
+          <div className="hud-flag-body">
+            <div>COOLERS: ACTIVE</div>
+            <div>VOLTAGE: 240.2 V</div>
+            <div>GBIS 30A | EEDA 50A</div>
+            <div>STABILITY: 99.8%</div>
+            <div>SYS STATUS: STABLE</div>
+          </div>
+        </div>
+      </div>
+
+      <div ref={rightFlagRef} className="hud-data-flag right-flag" style={{ opacity: 0 }}>
+        <div className="hud-flag-dot" />
+        <div className="hud-flag-card">
+          <div className="hud-flag-header">● GRID COST LOG</div>
+          <div className="hud-flag-body">
+            <div>RATE: ₹ 7.15 / kWh</div>
+            <div>EST. COST: ₹ {(loadInput * 2.45).toFixed(2)}</div>
+            <div>CO₂ EMIS: {(loadInput * 0.0054).toFixed(4)} t</div>
+            <div>ALLOWANCE: 82.4%</div>
+            <div>FREQUENCY: {(49.8 + loadInput * 0.004).toFixed(2)} Hz</div>
+          </div>
+        </div>
       </div>
     </div>
   );
