@@ -1704,11 +1704,11 @@ body.light .lcd-screen.color-red .lcd-wave-svg {
 }
 
 .hud-flag-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent-color);
-  box-shadow: 0 0 10px var(--accent-color), 0 0 20px var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-color), 0 0 16px var(--accent-color);
   position: relative;
   transform: translate(-50%, -50%);
 }
@@ -1716,47 +1716,47 @@ body.light .lcd-screen.color-red .lcd-wave-svg {
 .hud-flag-dot::after {
   content: '';
   position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
   border: 1px solid var(--accent-color);
   border-radius: 50%;
   animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .hud-flag-card {
-  margin-left: 15px;
+  margin-left: 12px;
   background: rgba(10, 14, 20, 0.7);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--accent-color-glow);
-  border-radius: 8px;
-  padding: 10px 14px;
+  border-radius: 6px;
+  padding: 6px 10px;
   font-family: 'Share Tech Mono', monospace;
   color: var(--color-meter-text);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 160px;
+  gap: 3px;
+  min-width: 125px;
 }
 
 body.light .hud-flag-card {
   background: rgba(255, 255, 255, 0.75);
   border-color: var(--accent-color-glow);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 .hud-flag-header {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: bold;
   color: var(--accent-color);
   letter-spacing: 0.1em;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom: 4px;
-  margin-bottom: 4px;
+  padding-bottom: 2px;
+  margin-bottom: 2px;
 }
 
 body.light .hud-flag-header {
@@ -1767,7 +1767,7 @@ body.light .hud-flag-header {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 9px;
+  font-size: 8px;
   color: var(--color-meter-text-dim);
   text-transform: uppercase;
 }
@@ -1778,12 +1778,12 @@ body.light .hud-flag-header {
 
 .right-flag .hud-flag-card {
   margin-left: 0;
-  margin-right: 15px;
+  margin-right: 12px;
 }
 
 @keyframes ping {
   75%, 100% {
-    transform: scale(2);
+    transform: scale(2.2);
     opacity: 0;
   }
 }

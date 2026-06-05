@@ -11,7 +11,8 @@ import {
   Menu, 
   X,
   Zap,
-  Shield
+  Shield,
+  HelpCircle
 } from 'lucide-react';
 
 export const Layout = ({ children }) => {
@@ -42,6 +43,7 @@ export const Layout = ({ children }) => {
     { label: 'Dashboard', path: '/dashboard', icon: BarChart3 },
     { label: 'History', path: '/history', icon: History },
     { label: 'Log Table', path: '/periods/new', icon: FileText },
+    { label: 'System Tour', path: '/?tour=active', icon: HelpCircle },
   ];
 
   if (user && user.role === 'admin') {

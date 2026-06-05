@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Volume2, VolumeX, Moon, Sun, Zap, Sparkles, Sliders, Leaf, X } from 'lucide-react';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { Volume2, VolumeX, Moon, Sun, Zap, Sparkles, Sliders, Leaf, X, HelpCircle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import './MeterLanding.css';
 
@@ -49,8 +49,9 @@ const barcode = [12, 6, 15, 8, 14, 5, 16, 9, 11, 4, 15, 7, 13, 6, 12, 9, 14, 5, 
 
 export const MeterLanding = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const canvasRef = useRef(null);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, login, register } = useAuth();
 
   // UI state
   const [displayValue, setDisplayValue] = useState('103.126');
@@ -62,6 +63,49 @@ export const MeterLanding = () => {
   const [resetPulse, setResetPulse] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [activeInfoTab, setActiveInfoTab] = useState(null); // 'about', 'conserve', 'analyze', 'optimize'
+
+  // Onboarding Tour State
+  const [tourActive, setTourActive] = useState(false);
+  const [tourStep, setTourStep] = useState(1);
+  const [tourLoading, setTourLoading] = useState(false);
+
+  const tourSteps = [
+    {
+      step: 1,
+      title: "Welcome to ElecTrack!",
+      description: "Discover how to track, manage, and optimize your household electricity consumption and subsidies. Let's take a quick guided tour of our dashboard systems!",
+      selector: null,
+      position: "center"
+    },
+    {
+      step: 2,
+      title: "Smart Meter Core LCD",
+      description: "This simulates your physical smart meter. The LCD screen displays active cumulative usage (kWh), live demand (kW), estimated billing (INR), and carbon offset (tCO2).",
+      selector: ".tour-target-lcd",
+      position: "right"
+    },
+    {
+      step: 3,
+      title: "Capacitive Touch Controls",
+      description: "Interact with the physical meter controls: click MODE to cycle active readings, LIGHT to change the LCD theme colors, and RESET to trigger system diagnostics.",
+      selector: ".tour-target-controls",
+      position: "right"
+    },
+    {
+      step: 4,
+      title: "Live Load Demand Simulator",
+      description: "Adjust this load demand slider to simulate home load spikes. Watch how gauge LED ticks light up, telemetry parameters change, and grid animations accelerate.",
+      selector: ".tour-target-slider",
+      position: "top"
+    },
+    {
+      step: 5,
+      title: "Analytical Dashboard Portal",
+      description: "Ready to explore the fully functional dashboard? Let's enter the control console! Click Next to log into our demo workspace and continue the tour.",
+      selector: ".tour-target-portal",
+      position: "top"
+    }
+  ];
 
   // Mouse parallax 3D rotation coordinates
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -115,6 +159,153 @@ export const MeterLanding = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [transitioning]);
 
+  // Onboarding Tour Trigger & Sync
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const isTourParam = params.get('tour') === 'active';
+    const isFirstVisit = !localStorage.getItem('electrack_visited');
+
+    if (isTourParam) {
+      setTourActive(true);
+      setTourStep(1);
+      // Clean query parameter to prevent loop
+      navigate('/', { replace: true });
+    } else if (isFirstVisit) {
+      const timer = setTimeout(() => {
+        setTourActive(true);
+        setTourStep(1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [location.search, navigate]);
+
+  const handleSkipTour = () => {
+    setTourActive(false);
+    localStorage.setItem('electrack_visited', 'true');
+  };
+
+  const handleNextStep = async () => {
+    if (tourStep < 5) {
+      setTourStep(prev => prev + 1);
+    } else {
+      setTourLoading(true);
+      if (!isAuthenticated) {
+        try {
+          await login('demo@electrack.com', 'demopass123');
+        } catch (err) {
+          try {
+            await register('Demo User', 'demo@electrack.com', 'demopass123', 'Demo-101');
+          } catch (regErr) {
+            console.error("Auto login/register failed:", regErr);
+          }
+        }
+      }
+      setTourLoading(false);
+      setTourActive(false);
+      localStorage.setItem('electrack_visited', 'true');
+      
+      // Trigger deep dive transition animation!
+      setTransitioning(true);
+      document.body.classList.add('exit-zoom-active');
+      setTimeout(() => {
+        navigate('/dashboard?tour=active&step=6');
+      }, 750);
+    }
+  };
+
+  const handleBackStep = () => {
+    if (tourStep > 1) {
+      setTourStep(prev => prev - 1);
+    }
+  };
+
+  const tourHighlightRef = useRef(null);
+  const tourTooltipRef = useRef(null);
+
+  useEffect(() => {
+    if (!tourActive) return;
+
+    const updatePosition = () => {
+      const stepConfig = tourSteps.find(s => s.step === tourStep);
+      if (!stepConfig) return;
+
+      const highlight = tourHighlightRef.current;
+      const tooltip = tourTooltipRef.current;
+      if (!highlight || !tooltip) return;
+
+      if (!stepConfig.selector) {
+        highlight.style.display = 'none';
+        tooltip.style.position = 'fixed';
+        tooltip.style.top = '50%';
+        tooltip.style.left = '50%';
+        tooltip.style.transform = 'translate(-50%, -50%)';
+        return;
+      }
+
+      const el = document.querySelector(stepConfig.selector);
+      if (!el) {
+        highlight.style.display = 'none';
+        tooltip.style.position = 'fixed';
+        tooltip.style.top = '50%';
+        tooltip.style.left = '50%';
+        tooltip.style.transform = 'translate(-50%, -50%)';
+        return;
+      }
+
+      const rect = el.getBoundingClientRect();
+      const scrollY = window.scrollY;
+      const scrollX = window.scrollX;
+
+      highlight.style.display = 'block';
+      highlight.style.top = `${rect.top + scrollY - 6}px`;
+      highlight.style.left = `${rect.left + scrollX - 6}px`;
+      highlight.style.width = `${rect.width + 12}px`;
+      highlight.style.height = `${rect.height + 12}px`;
+
+      tooltip.style.position = 'absolute';
+      tooltip.style.transform = 'none';
+
+      const gap = 16;
+      let top = 0;
+      let left = 0;
+
+      if (stepConfig.position === 'right') {
+        left = rect.right + scrollX + gap;
+        top = rect.top + scrollY + (rect.height - tooltip.offsetHeight) / 2;
+        if (left + tooltip.offsetWidth > window.innerWidth) {
+          left = rect.left + scrollX - tooltip.offsetWidth - gap;
+        }
+      } else if (stepConfig.position === 'left') {
+        left = rect.left + scrollX - tooltip.offsetWidth - gap;
+        top = rect.top + scrollY + (rect.height - tooltip.offsetHeight) / 2;
+      } else if (stepConfig.position === 'top') {
+        left = rect.left + scrollX + (rect.width - tooltip.offsetWidth) / 2;
+        top = rect.top + scrollY - tooltip.offsetHeight - gap;
+      } else {
+        left = rect.left + scrollX + (rect.width - tooltip.offsetWidth) / 2;
+        top = rect.bottom + scrollY + gap;
+      }
+
+      left = Math.max(12, Math.min(window.innerWidth - tooltip.offsetWidth - 12, left));
+      top = Math.max(12, Math.min(document.documentElement.scrollHeight - tooltip.offsetHeight - 12, top));
+
+      tooltip.style.top = `${top}px`;
+      tooltip.style.left = `${left}px`;
+    };
+
+    updatePosition();
+    const timer = setTimeout(updatePosition, 100);
+
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition);
+    };
+  }, [tourActive, tourStep]);
+
   // Dynamic LCD readout values based on loadInput and activeMode
   const calculatedReadout = useMemo(() => {
     if (activeMode === 0) {
@@ -164,7 +355,7 @@ export const MeterLanding = () => {
     playClickSound(soundEnabled);
     setResetPulse(true);
     setDisplayValue('SYS-INIT');
-    
+
     let frame = 0;
     const interval = setInterval(() => {
       frame++;
@@ -208,10 +399,10 @@ export const MeterLanding = () => {
     window.addEventListener('resize', resizeCanvas);
 
     // 3D wireframe grid parameters
-    const gridWidth = 24;
-    const gridDepth = 14;
-    const spacing = 70;
-    const focalLength = 650;
+    const gridWidth = 32;
+    const gridDepth = 18;
+    const spacing = 46;
+    const focalLength = 680;
     let time = 0;
 
     let currentYaw = 0;
@@ -238,7 +429,7 @@ export const MeterLanding = () => {
         this.angle = Math.random() * Math.PI * 2;
         this.dist = Math.random() * 100 + 10;
         this.speed = (1.2 + Math.random() * 2.8) * (0.8 + loadInputRef.current * 0.012);
-        this.len = 8 + Math.random() * 24;
+        this.len = 8 + Math.random() * 14;
         this.alpha = Math.random() * 0.45 + 0.08;
       }
       update(w, h) {
@@ -259,7 +450,7 @@ export const MeterLanding = () => {
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.strokeStyle = `rgba(${rgb}, ${this.alpha * (1 - this.dist / (Math.max(w, h) * 0.7))})`;
-        ctx.lineWidth = 1.0;
+        ctx.lineWidth = 0.5;
         ctx.stroke();
       }
     }
@@ -348,7 +539,7 @@ export const MeterLanding = () => {
         const avgZ = projected[gz][Math.floor(gridWidth / 2)].z;
         const alpha = Math.max(0.01, Math.min(0.55, (950 - avgZ) / 750));
         ctx.strokeStyle = `rgba(${rgb}, ${alpha * (theme === 'dark' ? 1.0 : 0.65)})`;
-        ctx.lineWidth = avgZ < 450 ? 1.4 : 0.8;
+        ctx.lineWidth = avgZ < 450 ? 0.8 : 0.45;
         ctx.stroke();
       }
 
@@ -356,40 +547,40 @@ export const MeterLanding = () => {
       for (let gx = 0; gx < gridWidth; gx++) {
         for (let gz = 0; gz < gridDepth - 1; gz++) {
           const pt1 = projected[gz][gx];
-          const pt2 = projected[gz+1][gx];
+          const pt2 = projected[gz + 1][gx];
           const avgZ = (pt1.z + pt2.z) / 2;
           const alpha = Math.max(0.01, Math.min(0.55, (950 - avgZ) / 750));
           ctx.beginPath();
           ctx.moveTo(pt1.x, pt1.y);
           ctx.lineTo(pt2.x, pt2.y);
           ctx.strokeStyle = `rgba(${rgb}, ${alpha * (theme === 'dark' ? 1.0 : 0.65)})`;
-          ctx.lineWidth = avgZ < 450 ? 1.4 : 0.8;
+          ctx.lineWidth = avgZ < 450 ? 0.8 : 0.45;
           ctx.stroke();
         }
       }
 
       // 5. Draw HUD dashed anchors and position DOM telemetry flags
-      const leftAnchorGz = 6;
-      const leftAnchorGx = 4;
-      const rightAnchorGz = 8;
-      const rightAnchorGx = 19;
+      const leftAnchorGz = 9;
+      const leftAnchorGx = 5;
+      const rightAnchorGz = 11;
+      const rightAnchorGx = 26;
 
       if (projected[leftAnchorGz] && projected[leftAnchorGz][leftAnchorGx]) {
         const pt = projected[leftAnchorGz][leftAnchorGx];
-        const lineLen = 130;
-        
+        const lineLen = 100;
+
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
         ctx.moveTo(pt.x, pt.y);
         ctx.lineTo(pt.x, pt.y - lineLen);
         ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 0.8;
         ctx.stroke();
         ctx.setLineDash([]);
 
         // Node dot
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y - lineLen, 4, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y - lineLen, 2.5, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${rgb}, 1.0)`;
         ctx.shadowColor = `rgba(${rgb}, 0.8)`;
         ctx.shadowBlur = 8;
@@ -405,20 +596,20 @@ export const MeterLanding = () => {
 
       if (projected[rightAnchorGz] && projected[rightAnchorGz][rightAnchorGx]) {
         const pt = projected[rightAnchorGz][rightAnchorGx];
-        const lineLen = 150;
-        
+        const lineLen = 120;
+
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
         ctx.moveTo(pt.x, pt.y);
         ctx.lineTo(pt.x, pt.y - lineLen);
         ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 0.8;
         ctx.stroke();
         ctx.setLineDash([]);
 
         // Node dot
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y - lineLen, 4, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y - lineLen, 2.5, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${rgb}, 1.0)`;
         ctx.shadowColor = `rgba(${rgb}, 0.8)`;
         ctx.shadowBlur = 8;
@@ -504,10 +695,22 @@ export const MeterLanding = () => {
             </Link>
           )}
 
+          <button
+            onClick={() => {
+              setTourStep(1);
+              setTourActive(true);
+              playClickSound(soundEnabled);
+            }}
+            className="nav-btn"
+            title="Start Onboarding Tour"
+          >
+            <HelpCircle size={16} />
+          </button>
+
           <button onClick={toggleSound} className="nav-btn" title="Toggle audio feedback">
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
-          
+
           <button onClick={toggleTheme} className="nav-btn" title="Toggle theme">
             {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-slate-600" />}
           </button>
@@ -516,9 +719,9 @@ export const MeterLanding = () => {
 
       {/* Main Core Viewport */}
       <div className="meter-center-viewport">
-        <div 
-          ref={meterRef} 
-          className="skeuo-meter-core" 
+        <div
+          ref={meterRef}
+          className="skeuo-meter-core"
           style={meterTransformStyle}
         >
           {/* Glass dome reflection overlay */}
@@ -534,7 +737,7 @@ export const MeterLanding = () => {
               const activeCount = Math.round((loadInput / 100) * 24);
               const isActive = i < activeCount;
               const angle = i * 15;
-              
+
               let glowClass = '';
               if (isActive) {
                 if (i >= 18) glowClass = 'tick-glow-red';
@@ -543,8 +746,8 @@ export const MeterLanding = () => {
               }
 
               return (
-                <div 
-                  key={i} 
+                <div
+                  key={i}
                   className={`gauge-led-tick ${glowClass}`}
                   style={{ transform: `rotate(${angle}deg) translateY(-135px)` }}
                 />
@@ -564,12 +767,12 @@ export const MeterLanding = () => {
             <div className="plate-desc">ELECTRACK SMART DOME</div>
 
             {/* LCD Screen Backlight & Holographic Fusion Core */}
-            <div 
-              className={`lcd-screen color-${backlight} ${resetPulse ? 'flash-pulse' : ''}`}
+            <div
+              className={`lcd-screen color-${backlight} ${resetPulse ? 'flash-pulse' : ''} tour-target-lcd`}
               style={{ '--core-speed': `${Math.max(0.25, (110 - loadInput) / 80)}s` }}
             >
               <div className="lcd-grid-lines" />
-              
+
               {/* Rotating Plasma Orbs in the background */}
               <div className="lcd-plasma-core">
                 <div className="plasma-orb core-inner" />
@@ -579,25 +782,25 @@ export const MeterLanding = () => {
               {/* Real-time Oscillating Waveform Grid */}
               <div className="lcd-waveform-overlay">
                 <svg className="lcd-wave-svg" viewBox="0 0 160 20" fill="none">
-                  <path 
-                    d="M 0 10 Q 20 2 40 10 T 80 10 T 120 10 T 160 10" 
-                    stroke="currentColor" 
-                    strokeWidth="1.2" 
-                    strokeLinecap="round" 
-                    opacity="0.35" 
+                  <path
+                    d="M 0 10 Q 20 2 40 10 T 80 10 T 120 10 T 160 10"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    opacity="0.35"
                   />
-                  <path 
-                    d="M 0 10 Q 20 18 40 10 T 80 10 T 120 10 T 160 10" 
-                    stroke="currentColor" 
-                    strokeWidth="0.8" 
-                    strokeLinecap="round" 
-                    opacity="0.2" 
+                  <path
+                    d="M 0 10 Q 20 18 40 10 T 80 10 T 120 10 T 160 10"
+                    stroke="currentColor"
+                    strokeWidth="0.8"
+                    strokeLinecap="round"
+                    opacity="0.2"
                   />
                 </svg>
               </div>
 
               <div className="lcd-digit-output font-lcd">{displayValue}</div>
-              
+
               <div className="lcd-unit font-lcd">
                 {activeMode === 0 && ' kWh'}
                 {activeMode === 1 && ' kW'}
@@ -626,25 +829,25 @@ export const MeterLanding = () => {
             </div>
 
             {/* Keypad bezel capacitive touchpads */}
-            <div className="plate-switches-box">
-              <button 
-                onClick={cycleMode} 
+            <div className="plate-switches-box tour-target-controls">
+              <button
+                onClick={cycleMode}
                 className="bezel-btn btn-mode circular-cap"
                 title="Cycle telemetry metrics"
               >
                 <span className={`touch-led mode-led-${activeMode}`} />
                 <span>MODE</span>
               </button>
-              <button 
-                onClick={cycleBacklight} 
+              <button
+                onClick={cycleBacklight}
                 className="bezel-btn btn-light circular-cap"
                 title="Adjust LCD backlight colors"
               >
                 <span className="touch-led" />
                 <span>LIGHT</span>
               </button>
-              <button 
-                onClick={resetHardware} 
+              <button
+                onClick={resetHardware}
                 className="bezel-btn btn-reset circular-cap"
                 title="Perform hardware system diagnostic reset"
               >
@@ -671,7 +874,7 @@ export const MeterLanding = () => {
         </div>
 
         {/* Interactive Loader Sandbox Slider */}
-        <div className="sandbox-panel animate-slide-up">
+        <div className="sandbox-panel tour-target-slider animate-slide-up">
           <div className="hud-corner tl" />
           <div className="hud-corner tr" />
           <div className="hud-corner bl" />
@@ -687,10 +890,10 @@ export const MeterLanding = () => {
             </strong>
           </div>
 
-          <input 
-            type="range" 
-            min="10" 
-            max="100" 
+          <input
+            type="range"
+            min="10"
+            max="100"
             value={loadInput}
             onChange={(e) => {
               setLoadInput(Number(e.target.value));
@@ -704,9 +907,9 @@ export const MeterLanding = () => {
           </div>
 
           {/* Call to action "Deep Dive" button */}
-          <button 
-            onClick={handleDeepDive} 
-            className="landing-portal-enter-btn"
+          <button
+            onClick={handleDeepDive}
+            className="landing-portal-enter-btn tour-target-portal"
           >
             {isAuthenticated ? 'Go to Dashboard' : 'Enter Control Console'}
           </button>
@@ -737,7 +940,7 @@ export const MeterLanding = () => {
                   <p className="drawer-lead-text drawer-stagger-item">
                     An intelligent energy management and subsidy tracking platform designed to optimize electricity consumption and monitor household budgets.
                   </p>
-                  
+
                   {/* Hologram status indicator */}
                   <div className="drawer-stagger-item hologram-status-badge">
                     <span className="pulse-dot green" />
@@ -755,7 +958,7 @@ export const MeterLanding = () => {
                         <p>Real-time alerts when approaching tier-limit caps to preserve subsidized utility rates.</p>
                       </div>
                     </div>
-                    
+
                     <div className="flow-node drawer-stagger-item">
                       <div className="node-indicator">
                         <span className="node-dot" />
@@ -889,6 +1092,57 @@ export const MeterLanding = () => {
           </div>
         </div>
       </div>
+
+      {/* Onboarding Tour Spotlight & Dialog */}
+      {tourActive && (
+        <>
+          <div className="tour-overlay-mask" onClick={handleSkipTour} />
+          <div ref={tourHighlightRef} className="tour-highlight-box" />
+          <div ref={tourTooltipRef} className="tour-tooltip-card">
+            <div className="tour-tooltip-header">
+              <span className="tour-tooltip-title">
+                {tourSteps.find(s => s.step === tourStep)?.title}
+              </span>
+              <span className="tour-tooltip-step">
+                Step {tourStep} of 9
+              </span>
+            </div>
+            <div className="tour-tooltip-description">
+              {tourSteps.find(s => s.step === tourStep)?.description}
+            </div>
+            <div className="tour-tooltip-buttons">
+              <button onClick={handleSkipTour} className="tour-btn-skip">
+                Skip Tour
+              </button>
+              <div className="tour-btn-nav">
+                <button
+                  onClick={handleBackStep}
+                  disabled={tourStep === 1 || tourLoading}
+                  className="tour-btn"
+                >
+                  Back
+                </button>
+                <button
+                  onClick={handleNextStep}
+                  disabled={tourLoading}
+                  className="tour-btn tour-btn-primary"
+                >
+                  {tourLoading ? (
+                    <>
+                      <span className="tour-loader-spinner" />
+                      Loading...
+                    </>
+                  ) : tourStep === 5 ? (
+                    'Enter Dashboard'
+                  ) : (
+                    'Next'
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

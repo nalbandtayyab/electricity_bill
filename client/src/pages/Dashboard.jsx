@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import apiClient from '../api/client';
 import { MetricCard } from '../components/Cards';
 import { AddReadingModal } from '../components/AddReadingModal';
@@ -26,7 +26,8 @@ import {
   TrendingUp, 
   TrendingDown, 
   Loader2,
-  Activity
+  Activity,
+  HelpCircle
 } from 'lucide-react';
 
 // Tiny inline chart for top cards
@@ -60,6 +61,199 @@ export const Dashboard = () => {
   const [error, setError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  
+  const location = useLocation();
+  const [tourActive, setTourActive] = useState(false);
+  const [tourStep, setTourStep] = useState(6);
+
+  const tourSteps = useMemo(() => {
+    if (!period) {
+      return [
+        {
+          step: 6,
+          title: "Initialize Tracking Period",
+          description: "It looks like you don't have an active billing period set up. Click here to initialize your first tracking period!",
+          selector: ".tour-target-init",
+          position: "bottom"
+        },
+        {
+          step: 7,
+          title: "Initialize Tracking Period",
+          description: "Once you set up a billing period, you can log meter readings and view full real-time usage curves, forecasts, and logs.",
+          selector: ".tour-target-init",
+          position: "bottom"
+        },
+        {
+          step: 8,
+          title: "Initialize Tracking Period",
+          description: "Once you set up a billing period, you can log meter readings and view full real-time usage curves, forecasts, and logs.",
+          selector: ".tour-target-init",
+          position: "bottom"
+        },
+        {
+          step: 9,
+          title: "Initialize Tracking Period",
+          description: "Once you set up a billing period, you can log meter readings and view full real-time usage curves, forecasts, and logs.",
+          selector: ".tour-target-init",
+          position: "bottom"
+        }
+      ];
+    }
+    return [
+      {
+        step: 6,
+        title: "Total kWh Used Card",
+        description: "This card displays your total active consumption (kWh) recorded for the current billing cycle.",
+        selector: ".tour-target-kwh-card",
+        position: "bottom"
+      },
+      {
+        step: 7,
+        title: "Conserved & Budget Caps",
+        description: "Keep track of your allowed average daily rate and remaining subsidy cap. Staying under the cap ensures you keep lower subsidized rates!",
+        selector: ".tour-target-remaining-card",
+        position: "bottom"
+      },
+      {
+        step: 8,
+        title: "Real-time Usage Curve",
+        description: "This interactive area chart compares your actual cumulative kWh against the expected uniform allowance. Staying below the cyan line preserves your subsidy benefits.",
+        selector: ".tour-target-curve",
+        position: "top"
+      },
+      {
+        step: 9,
+        title: "Projections & Audits",
+        description: "Review daily updates and month-end projections. Our forecast model helps you plan usage to avoid threshold penalty tiers.",
+        selector: ".tour-target-logs",
+        position: "top"
+      }
+    ];
+  }, [period]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const isTourParam = params.get('tour') === 'active';
+    const initialStep = parseInt(params.get('step') || '6', 10);
+    
+    if (isTourParam) {
+      setTourActive(true);
+      setTourStep(initialStep);
+      // Clean query parameters to keep URL clean
+      navigate('/dashboard', { replace: true });
+    }
+  }, [location.search, navigate]);
+
+  const handleSkipTour = () => {
+    setTourActive(false);
+    localStorage.setItem('electrack_visited', 'true');
+  };
+
+  const handleNextStep = () => {
+    if (tourStep < 9) {
+      setTourStep(prev => prev + 1);
+    } else {
+      setTourActive(false);
+      localStorage.setItem('electrack_visited', 'true');
+    }
+  };
+
+  const handleBackStep = () => {
+    if (tourStep > 6) {
+      setTourStep(prev => prev - 1);
+    } else {
+      // Step 6: Go back to Landing page step 5!
+      setTourActive(false);
+      navigate('/?tour=active');
+    }
+  };
+
+  const tourHighlightRef = useRef(null);
+  const tourTooltipRef = useRef(null);
+
+  useEffect(() => {
+    if (!tourActive) return;
+
+    const updatePosition = () => {
+      const stepConfig = tourSteps.find(s => s.step === tourStep);
+      if (!stepConfig) return;
+
+      const highlight = tourHighlightRef.current;
+      const tooltip = tourTooltipRef.current;
+      if (!highlight || !tooltip) return;
+
+      if (!stepConfig.selector) {
+        highlight.style.display = 'none';
+        tooltip.style.position = 'fixed';
+        tooltip.style.top = '50%';
+        tooltip.style.left = '50%';
+        tooltip.style.transform = 'translate(-50%, -50%)';
+        return;
+      }
+
+      const el = document.querySelector(stepConfig.selector);
+      if (!el) {
+        highlight.style.display = 'none';
+        tooltip.style.position = 'fixed';
+        tooltip.style.top = '50%';
+        tooltip.style.left = '50%';
+        tooltip.style.transform = 'translate(-50%, -50%)';
+        return;
+      }
+
+      const rect = el.getBoundingClientRect();
+      const scrollY = window.scrollY;
+      const scrollX = window.scrollX;
+
+      highlight.style.display = 'block';
+      highlight.style.top = `${rect.top + scrollY - 6}px`;
+      highlight.style.left = `${rect.left + scrollX - 6}px`;
+      highlight.style.width = `${rect.width + 12}px`;
+      highlight.style.height = `${rect.height + 12}px`;
+
+      tooltip.style.position = 'absolute';
+      tooltip.style.transform = 'none';
+
+      const gap = 16;
+      let top = 0;
+      let left = 0;
+
+      if (stepConfig.position === 'right') {
+        left = rect.right + scrollX + gap;
+        top = rect.top + scrollY + (rect.height - tooltip.offsetHeight) / 2;
+        if (left + tooltip.offsetWidth > window.innerWidth) {
+          left = rect.left + scrollX - tooltip.offsetWidth - gap;
+        }
+      } else if (stepConfig.position === 'left') {
+        left = rect.left + scrollX - tooltip.offsetWidth - gap;
+        top = rect.top + scrollY + (rect.height - tooltip.offsetHeight) / 2;
+      } else if (stepConfig.position === 'top') {
+        left = rect.left + scrollX + (rect.width - tooltip.offsetWidth) / 2;
+        top = rect.top + scrollY - tooltip.offsetHeight - gap;
+      } else {
+        left = rect.left + scrollX + (rect.width - tooltip.offsetWidth) / 2;
+        top = rect.bottom + scrollY + gap;
+      }
+
+      left = Math.max(12, Math.min(window.innerWidth - tooltip.offsetWidth - 12, left));
+      top = Math.max(12, Math.min(document.documentElement.scrollHeight - tooltip.offsetHeight - 12, top));
+
+      tooltip.style.top = `${top}px`;
+      tooltip.style.left = `${left}px`;
+    };
+
+    updatePosition();
+    const timer = setTimeout(updatePosition, 100);
+
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition);
+    };
+  }, [tourActive, tourStep, period]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -141,10 +335,50 @@ export const Dashboard = () => {
         <p className="text-sm text-meter-text-dim mt-3 max-w-[320px] leading-relaxed">
           Initialize a new billing period by setting your start date, starting meter reading, and monthly cap.
         </p>
-        <Link to="/periods/new" className="meter-btn-primary mt-8 flex items-center gap-2">
+        <Link to="/periods/new" className="meter-btn-primary tour-target-init mt-8 flex items-center gap-2">
           Initialize First Period
           <ArrowRight size={16} />
         </Link>
+
+        {/* Onboarding Tour Spotlight & Dialog */}
+        {tourActive && (
+          <>
+            <div className="tour-overlay-mask" onClick={handleSkipTour} />
+            <div ref={tourHighlightRef} className="tour-highlight-box" />
+            <div ref={tourTooltipRef} className="tour-tooltip-card">
+              <div className="tour-tooltip-header">
+                <span className="tour-tooltip-title">
+                  {tourSteps.find(s => s.step === tourStep)?.title}
+                </span>
+                <span className="tour-tooltip-step">
+                  Step {tourStep} of 9
+                </span>
+              </div>
+              <div className="tour-tooltip-description">
+                {tourSteps.find(s => s.step === tourStep)?.description}
+              </div>
+              <div className="tour-tooltip-buttons">
+                <button onClick={handleSkipTour} className="tour-btn-skip">
+                  Skip Tour
+                </button>
+                <div className="tour-btn-nav">
+                  <button
+                    onClick={handleBackStep}
+                    className="tour-btn"
+                  >
+                    Back
+                  </button>
+                  <button
+                    onClick={handleNextStep}
+                    className="tour-btn tour-btn-primary"
+                  >
+                    {tourStep === 9 ? 'Finish' : 'Next'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     );
   }
@@ -214,23 +448,27 @@ export const Dashboard = () => {
       
       {/* Top 4 Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-item delay-cards">
-        <MetricCard
-          title="Total KWh Used So Far"
-          value={formatKwh(latestRealReading.totalUsed)}
-          description={`baseline: ${period.startReading} kWh`}
-          icon={Zap}
-        >
-          <Sparkline data={sparklineData} dataKey="used" color="#00ff88" id="used" />
-        </MetricCard>
+        <div className="tour-target-kwh-card">
+          <MetricCard
+            title="Total KWh Used So Far"
+            value={formatKwh(latestRealReading.totalUsed)}
+            description={`baseline: ${period.startReading} kWh`}
+            icon={Zap}
+          >
+            <Sparkline data={sparklineData} dataKey="used" color="#00ff88" id="used" />
+          </MetricCard>
+        </div>
         
-        <MetricCard
-          title="KWh Remaining"
-          value={formatKwh(summary.kwhRemaining)}
-          description={`monthly cap: ${subsidyKwh} kWh`}
-          icon={Battery}
-        >
-          <Sparkline data={sparklineData} dataKey="remaining" color="#3b82f6" id="rem" />
-        </MetricCard>
+        <div className="tour-target-remaining-card">
+          <MetricCard
+            title="KWh Remaining"
+            value={formatKwh(summary.kwhRemaining)}
+            description={`monthly cap: ${subsidyKwh} kWh`}
+            icon={Battery}
+          >
+            <Sparkline data={sparklineData} dataKey="remaining" color="#3b82f6" id="rem" />
+          </MetricCard>
+        </div>
 
         <MetricCard
           title="Current Daily Rate"
@@ -264,7 +502,7 @@ export const Dashboard = () => {
       </div>
 
       {/* Billing Period Usage Curve (Glowing Hero Panel) */}
-      <div className="glass-panel-neon-green rounded-2xl flex flex-col overflow-hidden relative group stagger-item delay-charts">
+      <div className="glass-panel-neon-green tour-target-curve rounded-2xl flex flex-col overflow-hidden relative group stagger-item delay-charts">
         
         <div className="p-5 md:p-6 pb-0 flex flex-col md:flex-row items-start justify-between relative z-10 gap-3">
           <div>
@@ -361,7 +599,7 @@ export const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-item delay-footer">
         
         {/* Detailed Daily Log Panel */}
-        <div className="glass-panel p-5 rounded-2xl">
+        <div className="glass-panel tour-target-logs p-5 rounded-2xl">
           <div className="flex justify-between items-end mb-5">
             <div>
               <h3 className="text-sm font-bold text-white font-orbitron">Detailed Daily Log (Animated)</h3>
@@ -466,6 +704,46 @@ export const Dashboard = () => {
         period={period}
         onSuccess={fetchDashboardData}
       />
+
+      {/* Onboarding Tour Spotlight & Dialog */}
+      {tourActive && (
+        <>
+          <div className="tour-overlay-mask" onClick={handleSkipTour} />
+          <div ref={tourHighlightRef} className="tour-highlight-box" />
+          <div ref={tourTooltipRef} className="tour-tooltip-card">
+            <div className="tour-tooltip-header">
+              <span className="tour-tooltip-title">
+                {tourSteps.find(s => s.step === tourStep)?.title}
+              </span>
+              <span className="tour-tooltip-step">
+                Step {tourStep} of 9
+              </span>
+            </div>
+            <div className="tour-tooltip-description">
+              {tourSteps.find(s => s.step === tourStep)?.description}
+            </div>
+            <div className="tour-tooltip-buttons">
+              <button onClick={handleSkipTour} className="tour-btn-skip">
+                Skip Tour
+              </button>
+              <div className="tour-btn-nav">
+                <button
+                  onClick={handleBackStep}
+                  className="tour-btn"
+                >
+                  Back
+                </button>
+                <button
+                  onClick={handleNextStep}
+                  className="tour-btn tour-btn-primary"
+                >
+                  {tourStep === 9 ? 'Finish' : 'Next'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
