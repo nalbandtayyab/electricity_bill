@@ -16,29 +16,24 @@ const playClickSound = (soundEnabled) => {
       sharedAudioCtx.resume();
     }
     const audioCtx = sharedAudioCtx;
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
+    const osc = audioCtx.createOscillator();
     const gainNode = audioCtx.createGain();
 
-    osc1.type = 'triangle';
-    osc1.frequency.setValueAtTime(800, audioCtx.currentTime);
-    osc1.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+    osc.type = 'sine';
+    // Frequency sweeps smoothly like an electromagnetic wave
+    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(580, audioCtx.currentTime + 0.18);
 
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(1200, audioCtx.currentTime);
-    osc2.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.04);
+    // Gain envelope: smooth rise and decay to avoid pop/clicks
+    gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.05);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
 
-    gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.05);
-
-    osc1.connect(gainNode);
-    osc2.connect(gainNode);
+    osc.connect(gainNode);
     gainNode.connect(audioCtx.destination);
 
-    osc1.start();
-    osc2.start();
-    osc1.stop(audioCtx.currentTime + 0.06);
-    osc2.stop(audioCtx.currentTime + 0.06);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.24);
   } catch (e) {
     console.warn(e);
   }
