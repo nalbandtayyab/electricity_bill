@@ -662,3 +662,112 @@ body.light .tour-btn-primary {
   to { transform: rotate(360deg); }
 }
 
+/* ─── Wide tooltip for content-heavy steps (e.g. meter guide) ─── */
+.tour-tooltip-wide {
+  width: min(580px, 90vw);
+}
+
+.tour-tooltip-custom-content {
+  margin-bottom: 16px;
+}
+
+/* ─── Meter Reading Guide Styles ─── */
+.tour-meter-guide {
+  margin-top: 12px;
+}
+
+.tour-meter-guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 480px) {
+  .tour-meter-guide-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tour-meter-guide-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.tour-meter-guide-card:hover {
+  border-color: var(--color-meter-green);
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.15);
+}
+
+body.light .tour-meter-guide-card {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light .tour-meter-guide-card:hover {
+  border-color: #00cc6a;
+  box-shadow: 0 0 15px rgba(0, 204, 106, 0.15);
+}
+
+.tour-meter-guide-img {
+  width: 100%;
+  height: auto;
+  max-height: 180px;
+  object-fit: cover;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+body.light .tour-meter-guide-img {
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.tour-meter-guide-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-meter-green);
+  padding: 8px 0;
+  font-family: 'Outfit', sans-serif;
+}
+
+body.light .tour-meter-guide-label {
+  color: #009e52;
+}
+
+.tour-meter-guide-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tour-meter-guide-tips p {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--color-meter-text-dim);
+  margin: 0;
+  padding: 8px 12px;
+  background: rgba(0, 255, 136, 0.04);
+  border: 1px solid rgba(0, 255, 136, 0.1);
+  border-radius: 8px;
+}
+
+body.light .tour-meter-guide-tips p {
+  background: rgba(0, 204, 106, 0.05);
+  border-color: rgba(0, 204, 106, 0.12);
+  color: #475569;
+}
+
+.tour-meter-guide-tips strong {
+  color: #fff;
+}
+
+body.light .tour-meter-guide-tips strong {
+  color: #0f172a;
+}
