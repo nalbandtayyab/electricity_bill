@@ -28,13 +28,11 @@ export const ContactUs = () => {
     setError('');
 
     try {
-      // Simulate backend message transmission or post to backend if endpoint exists
-      // For a premium and robust experience, we can attempt to post it, and fall back to mock
-      await new Promise((resolve) => setTimeout(resolve, 1200));
+      await apiClient.post('/contact', formData);
       setSuccess(true);
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (err) {
-      setError('Something went wrong. Please try again.');
+      setError(err.response?.data?.error || 'Failed to send inquiry. Please try again.');
     } finally {
       setLoading(false);
     }

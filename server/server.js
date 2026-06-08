@@ -11,6 +11,7 @@ const authRoutes = require('./routes/authRoutes');
 const periodRoutes = require('./routes/periodRoutes');
 const readingRoutes = require('./routes/readingRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use('/api/periods', periodRoutes);
 // Mount readingRoutes on sub-path to correctly match /api/periods/:id/readings
 app.use('/api/periods/:id/readings', readingRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Base route
 app.get('/', (req, res) => {
