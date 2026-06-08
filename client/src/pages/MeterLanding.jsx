@@ -1099,7 +1099,7 @@ export const MeterLanding = () => {
                 {tourSteps.find(s => s.step === tourStep)?.title}
               </span>
               <span className="tour-tooltip-step">
-                Step {tourStep} of 11
+                Step {tourStep} of 14
               </span>
             </div>
             <div className="tour-tooltip-description">

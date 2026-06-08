@@ -771,3 +771,10 @@ body.light .tour-meter-guide-tips p {
 body.light .tour-meter-guide-tips strong {
   color: #0f172a;
 }
+
+/* Elevate interactive element target above spotlight mask */
+.tour-interactive-target {
+  position: relative !important;
+  z-index: 9999 !important;
+  pointer-events: auto !important;
+}

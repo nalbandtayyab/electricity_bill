@@ -1,8 +1,8 @@
 import React from 'react';
 
-export const MetricCard = ({ title, value, description, icon: Icon, children }) => {
+export const MetricCard = ({ title, value, description, icon: Icon, children, className = '' }) => {
   return (
-    <div className="glass-panel p-4 flex flex-col gap-1 relative overflow-hidden group hover:border-meter-green/45 hover:shadow-[0_0_20px_rgba(0,255,136,0.15)] transition-all duration-300 rounded-2xl h-[120px] justify-between">
+    <div className={`glass-panel p-4 flex flex-col gap-1 relative overflow-hidden group hover:border-meter-green/45 hover:shadow-[0_0_20px_rgba(0,255,136,0.15)] transition-all duration-300 rounded-2xl h-[120px] justify-between ${className}`}>
       <div className="flex items-center justify-between z-10">
         <span className="text-[11px] font-bold text-meter-text-dim/80">{title}</span>
         {Icon && (

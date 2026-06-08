@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import apiClient from '../api/client';
 import { MetricCard } from '../components/Cards';
@@ -33,6 +34,7 @@ import {
 // ─── Demo / Fake data for the tour ────────────────────────────────────
 const DEMO_PERIOD = {
   startReading: 12340,
+  startDate: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
   subsidyKwh: 200,
   totalDays: 30,
   dailyAvg: 6.67,
@@ -130,12 +132,16 @@ export const Dashboard = () => {
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(6);
 
+  // Support local state for demo data so we can update it in real-time
+  const [demoPeriod, setDemoPeriod] = useState(DEMO_PERIOD);
+  const [demoReadings, setDemoReadings] = useState(DEMO_READINGS);
+
   // In tour mode without real data, use demo data
   const isDemoMode = tourActive && !period;
-  const activePeriod = isDemoMode ? DEMO_PERIOD : period;
-  const activeReadings = isDemoMode ? DEMO_READINGS : readings;
+  const activePeriod = isDemoMode ? demoPeriod : period;
+  const activeReadings = isDemoMode ? demoReadings : readings;
 
-  const TOTAL_TOUR_STEPS = 11;
+  const TOTAL_TOUR_STEPS = 14;
 
   const tourSteps = [
     {
@@ -148,38 +154,48 @@ export const Dashboard = () => {
     },
     {
       step: 7,
-      title: "⚡ Total kWh Used",
-      description: "This card displays your total active consumption (kWh) recorded for the current billing cycle. The sparkline shows your usage trend over time.",
-      selector: ".tour-target-kwh-card",
-      position: "bottom"
+      title: "➕ Log Meter Reading",
+      description: "To record new daily consumption, click this highlighted 'Log Reading' button in the header navigation. (You can also click 'Next' to open the panel automatically).",
+      selector: ".tour-target-log-btn",
+      position: "bottom",
+      interactive: true
     },
     {
       step: 8,
-      title: "🔋 Remaining & Budget",
-      description: "Keep track of your remaining kWh allowance and subsidy cap. Staying under the cap ensures you keep lower subsidized rates!",
-      selector: ".tour-target-remaining-card",
-      position: "bottom"
+      title: "📝 Enter Meter Reading",
+      description: "Enter your current meter reading. For this demo, try typing 12420 and click 'Save Reading' to see the dashboard update dynamically!",
+      selector: ".tour-target-modal-content",
+      position: "center",
+      interactive: true
     },
     {
       step: 9,
-      title: "📈 Usage Curve",
-      description: "This interactive area chart compares your actual cumulative kWh (green) against the expected uniform allowance (cyan). Staying below the cyan line preserves your subsidy benefits.",
+      title: "⚡ Real-Time Metrics",
+      description: "Look at the cards! Total usage has updated to 80.0 kWh (a difference of 80 kWh from our baseline of 12340). Remaining allowance, daily rate, and days left are recalculated instantly.",
+      selector: ".tour-target-metrics-row",
+      position: "bottom"
+    },
+    {
+      step: 10,
+      title: "📈 Interactive Usage Curve",
+      description: "Notice that Day 16 is now plotted on the chart as a solid green node of actual usage! The forecasted future days (dashed) have also adjusted to reflect this new trend.",
       selector: ".tour-target-curve",
       position: "top"
     },
     {
-      step: 10,
-      title: "📊 Daily Log & Predictions",
-      description: "Review daily usage updates and month-end projections. Our forecast model helps you plan usage to avoid threshold penalty tiers.",
+      step: 11,
+      title: "📊 Detailed Daily Log",
+      description: "Here is your detailed daily log table. Your new entry is successfully recorded, showing its comparison to the target allowance budget.",
       selector: ".tour-target-logs",
       position: "top"
     },
     {
-      step: 11,
-      title: "✅ You're All Set!",
-      description: "That's the full tour! You now know how to read your meter, track usage, and stay within your subsidy cap. Start by initializing a billing period and logging your first reading.",
-      selector: null,
-      position: "center"
+      step: 12,
+      title: "🗓️ Billing Period History",
+      description: "You can compare multiple billing cycles side-by-side on the History page. Let's proceed to the History page to view your archive logs next!",
+      selector: ".tour-target-history-link",
+      position: "bottom",
+      interactive: true
     }
   ];
 
@@ -196,21 +212,104 @@ export const Dashboard = () => {
     }
   }, [location.search, navigate]);
 
+  // Synchronize modal and tour step 7 & 8
+  useEffect(() => {
+    if (tourActive && tourStep === 7 && isModalOpen) {
+      setTourStep(8);
+    }
+  }, [isModalOpen, tourActive, tourStep]);
+
+  useEffect(() => {
+    if (tourActive && tourStep === 8 && !isModalOpen) {
+      setTourStep(7);
+    }
+  }, [isModalOpen, tourActive, tourStep]);
+
+  const handleSuccess = (demoVal) => {
+    if (isDemoMode && demoVal) {
+      // User entered a new reading in demo mode!
+      // Let's add it as Day 16 (since Days 1-15 are real, Day 16 was estimated).
+      // We set Day 16 as a real reading with the entered value!
+      setDemoReadings(prev => {
+        const next = [...prev];
+        const day16Idx = next.findIndex(r => r.dayNumber === 16);
+        if (day16Idx !== -1) {
+          const start = DEMO_PERIOD.startReading;
+          const totalUsed = +(demoVal - start).toFixed(1);
+          next[day16Idx] = {
+            dayNumber: 16,
+            meterReading: demoVal,
+            totalUsed,
+            expectedByDay: +(6.67 * 16).toFixed(1),
+            difference: +(totalUsed - 6.67 * 16).toFixed(1),
+            isEstimated: false
+          };
+          
+          // Re-estimate future days (17 to 30) based on new day 16 rate
+          const rate = totalUsed / 16;
+          for (let d = 17; d <= 30; d++) {
+            const fIdx = next.findIndex(r => r.dayNumber === d);
+            if (fIdx !== -1) {
+              const futUsed = +(rate * d).toFixed(1);
+              next[fIdx] = {
+                dayNumber: d,
+                meterReading: start + futUsed,
+                totalUsed: futUsed,
+                expectedByDay: +(6.67 * d).toFixed(1),
+                difference: +(futUsed - 6.67 * d).toFixed(1),
+                isEstimated: true
+              };
+            }
+          }
+        }
+        return next;
+      });
+
+      // Update period summary metrics
+      setDemoPeriod(prev => ({
+        ...prev,
+        summary: {
+          ...prev.summary,
+          kwhRemaining: +(200 - (demoVal - 12340)).toFixed(1),
+          currentDailyRate: +((demoVal - 12340) / 16).toFixed(2),
+          projectedTotal: +(((demoVal - 12340) / 16) * 30).toFixed(1)
+        }
+      }));
+
+      // Move to Step 9
+      setTourStep(9);
+    } else {
+      fetchDashboardData();
+    }
+  };
+
   const handleSkipTour = () => {
     setTourActive(false);
+    setIsModalOpen(false);
     localStorage.setItem('electrack_visited', 'true');
   };
 
   const handleNextStep = () => {
-    if (tourStep < TOTAL_TOUR_STEPS) {
+    if (tourStep === 7) {
+      setIsModalOpen(true);
+      setTourStep(8);
+      return;
+    }
+    if (tourStep < 12) {
       setTourStep(prev => prev + 1);
     } else {
       setTourActive(false);
       localStorage.setItem('electrack_visited', 'true');
+      navigate('/history?tour=active&step=13');
     }
   };
 
   const handleBackStep = () => {
+    if (tourStep === 8) {
+      setIsModalOpen(false);
+      setTourStep(7);
+      return;
+    }
     if (tourStep > 6) {
       setTourStep(prev => prev - 1);
     } else {
@@ -224,7 +323,12 @@ export const Dashboard = () => {
   const tourTooltipRef = useRef(null);
 
   useEffect(() => {
-    if (!tourActive) return;
+    if (!tourActive) {
+      document.querySelectorAll('.tour-interactive-target').forEach(e => {
+        e.classList.remove('tour-interactive-target');
+      });
+      return;
+    }
 
     const updatePosition = () => {
       const stepConfig = tourSteps.find(s => s.step === tourStep);
@@ -233,6 +337,11 @@ export const Dashboard = () => {
       const highlight = tourHighlightRef.current;
       const tooltip = tourTooltipRef.current;
       if (!highlight || !tooltip) return;
+
+      // Clean up previous interactive targets
+      document.querySelectorAll('.tour-interactive-target').forEach(e => {
+        e.classList.remove('tour-interactive-target');
+      });
 
       if (!stepConfig.selector) {
         highlight.style.display = 'none';
@@ -251,6 +360,11 @@ export const Dashboard = () => {
         tooltip.style.left = '50%';
         tooltip.style.transform = 'translate(-50%, -50%)';
         return;
+      }
+
+      // Elevate target above mask if configured interactive
+      if (stepConfig.interactive) {
+        el.classList.add('tour-interactive-target');
       }
 
       const rect = el.getBoundingClientRect();
@@ -302,10 +416,13 @@ export const Dashboard = () => {
 
     return () => {
       clearTimeout(timer);
+      document.querySelectorAll('.tour-interactive-target').forEach(e => {
+        e.classList.remove('tour-interactive-target');
+      });
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition);
     };
-  }, [tourActive, tourStep, period]);
+  }, [tourActive, tourStep, activePeriod]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -464,28 +581,26 @@ export const Dashboard = () => {
     >
       
       {/* Top 4 Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-item delay-cards">
-        <div className="tour-target-kwh-card">
-          <MetricCard
-            title="Total KWh Used So Far"
-            value={formatKwh(latestRealReading.totalUsed)}
-            description={`baseline: ${dp.startReading} kWh`}
-            icon={Zap}
-          >
-            <Sparkline data={sparklineData} dataKey="used" color="#00ff88" id="used" />
-          </MetricCard>
-        </div>
+      <div className="tour-target-metrics-row grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-item delay-cards">
+        <MetricCard
+          className="tour-target-kwh-card"
+          title="Total KWh Used So Far"
+          value={formatKwh(latestRealReading.totalUsed)}
+          description={`baseline: ${dp.startReading} kWh`}
+          icon={Zap}
+        >
+          <Sparkline data={sparklineData} dataKey="used" color="#00ff88" id="used" />
+        </MetricCard>
         
-        <div className="tour-target-remaining-card">
-          <MetricCard
-            title="KWh Remaining"
-            value={formatKwh(summary.kwhRemaining)}
-            description={`monthly cap: ${subsidyKwh} kWh`}
-            icon={Battery}
-          >
-            <Sparkline data={sparklineData} dataKey="remaining" color="#3b82f6" id="rem" />
-          </MetricCard>
-        </div>
+        <MetricCard
+          className="tour-target-remaining-card"
+          title="KWh Remaining"
+          value={formatKwh(summary.kwhRemaining)}
+          description={`monthly cap: ${subsidyKwh} kWh`}
+          icon={Battery}
+        >
+          <Sparkline data={sparklineData} dataKey="remaining" color="#3b82f6" id="rem" />
+        </MetricCard>
 
         <MetricCard
           title="Current Daily Rate"
@@ -718,8 +833,9 @@ export const Dashboard = () => {
       <AddReadingModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        period={period || DEMO_PERIOD}
-        onSuccess={fetchDashboardData}
+        period={period || demoPeriod}
+        isDemoMode={isDemoMode}
+        onSuccess={handleSuccess}
       />
 
       {/* Demo mode banner */}
@@ -729,8 +845,8 @@ export const Dashboard = () => {
         </div>
       )}
 
-      {/* Onboarding Tour Spotlight & Dialog */}
-      {tourActive && (
+      {/* Onboarding Tour Spotlight & Dialog inside a Portal for perfect coordinate tracking */}
+      {tourActive && createPortal(
         <>
           <div className="tour-overlay-mask" onClick={handleSkipTour} />
           <div ref={tourHighlightRef} className="tour-highlight-box" />
@@ -773,6 +889,7 @@ export const Dashboard = () => {
             </div>
           </div>
         </>
+        , document.body
       )}
     </div>
   );

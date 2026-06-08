@@ -75,11 +75,12 @@ export const Layout = ({ children }) => {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
+            const targetClass = `tour-target-${item.label.toLowerCase().replace(/\s+/g, '-')}-link`;
             return (
               <Link
                 key={item.label}
                 to={item.path}
-                className={`nav-pill-link flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all duration-200 ${
+                className={`nav-pill-link flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all duration-200 ${targetClass} ${
                   isActive
                     ? 'active bg-[#002b16] text-meter-green shadow-[0_0_12px_rgba(0,255,136,0.15)]'
                     : 'text-white/50 hover:text-white hover:bg-white/[0.06]'
@@ -97,7 +98,7 @@ export const Layout = ({ children }) => {
           {/* Log Reading Button */}
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('open-log-reading-modal'))}
-            className="flex items-center gap-1.5 bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-xs px-4 py-2 rounded-full transition-all shadow-[0_0_14px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)]"
+            className="tour-target-log-btn flex items-center gap-1.5 bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-bold text-xs px-4 py-2 rounded-full transition-all shadow-[0_0_14px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)]"
           >
             <Plus size={14} />
             <span>Log Reading</span>
