@@ -46,7 +46,7 @@ export const MeterLanding = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const canvasRef = useRef(null);
-  const { isAuthenticated, login, register } = useAuth();
+  const { isAuthenticated, login, register, user, logout } = useAuth();
 
   // UI state
   const [displayValue, setDisplayValue] = useState('103.126');
@@ -174,9 +174,17 @@ export const MeterLanding = () => {
     }
   }, [location.search, navigate]);
 
-  const handleSkipTour = () => {
+  const handleSkipTour = async () => {
     setTourActive(false);
     localStorage.setItem('electrack_visited', 'true');
+    if (user?.email === 'demo@electrack.com') {
+      try {
+        await logout();
+      } catch (err) {
+        console.error("Logout during tour skip failed:", err);
+      }
+      navigate('/login');
+    }
   };
 
   const handleNextStep = async () => {

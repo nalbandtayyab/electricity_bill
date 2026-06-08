@@ -10,6 +10,7 @@ import { PeriodDetail } from './pages/PeriodDetail';
 import { History } from './pages/History';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { AdminUserDetail } from './pages/AdminUserDetail';
+import { ContactUs } from './pages/ContactUs';
 import { Loader2 } from 'lucide-react';
 
 const ProtectedRoute = ({ children }) => {
@@ -150,6 +151,14 @@ export default function App() {
               <ProtectedRoute>
                 <History />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <Layout>
+                <ContactUs />
+              </Layout>
             }
           />
 

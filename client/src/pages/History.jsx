@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import apiClient from '../api/client';
+import { useAuth } from '../hooks/useAuth';
 import { formatKwh, formatDate, getStatusColors } from '../utils/formatters';
 import { Calendar, Zap, ArrowRight, TrendingDown, TrendingUp, History as HistoryIcon, Loader2 } from 'lucide-react';
 
@@ -41,6 +42,7 @@ export const History = () => {
   const location = useLocation();
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(13);
+  const { user, logout } = useAuth();
 
   const TOTAL_TOUR_STEPS = 14;
 
@@ -190,15 +192,30 @@ export const History = () => {
     };
   }, [tourActive, tourStep, periods]);
 
-  const handleSkipTour = () => {
+  const handleSkipTour = async () => {
     setTourActive(false);
+    if (user?.email === 'demo@electrack.com') {
+      try {
+        await logout();
+      } catch (err) {
+        console.error("Logout during tour skip failed:", err);
+      }
+      navigate('/login');
+    }
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (tourStep < 14) {
       setTourStep(prev => prev + 1);
     } else {
       setTourActive(false);
+      if (user?.email === 'demo@electrack.com') {
+        try {
+          await logout();
+        } catch (err) {
+          console.error("Logout during tour finish failed:", err);
+        }
+      }
       navigate('/login');
     }
   };

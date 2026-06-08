@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import apiClient from '../api/client';
+import { useAuth } from '../hooks/useAuth';
 import { MetricCard } from '../components/Cards';
 import { AddReadingModal } from '../components/AddReadingModal';
 import { formatKwh } from '../utils/formatters';
@@ -131,6 +132,7 @@ export const Dashboard = () => {
   const location = useLocation();
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(6);
+  const { user, logout } = useAuth();
 
   // Support local state for demo data so we can update it in real-time
   const [demoPeriod, setDemoPeriod] = useState(DEMO_PERIOD);
@@ -280,13 +282,24 @@ export const Dashboard = () => {
       setTourStep(9);
     } else {
       fetchDashboardData();
+      if (tourActive) {
+        setTourStep(9);
+      }
     }
   };
 
-  const handleSkipTour = () => {
+  const handleSkipTour = async () => {
     setTourActive(false);
     setIsModalOpen(false);
     localStorage.setItem('electrack_visited', 'true');
+    if (user?.email === 'demo@electrack.com') {
+      try {
+        await logout();
+      } catch (err) {
+        console.error("Logout during tour skip failed:", err);
+      }
+      navigate('/login');
+    }
   };
 
   const handleNextStep = () => {
@@ -294,6 +307,10 @@ export const Dashboard = () => {
       setIsModalOpen(true);
       setTourStep(8);
       return;
+    }
+    // Close modal when leaving Step 8
+    if (tourStep === 8) {
+      setIsModalOpen(false);
     }
     if (tourStep < 12) {
       setTourStep(prev => prev + 1);
@@ -835,6 +852,7 @@ export const Dashboard = () => {
         onClose={() => setIsModalOpen(false)}
         period={period || demoPeriod}
         isDemoMode={isDemoMode}
+        tourActive={tourActive}
         onSuccess={handleSuccess}
       />
 

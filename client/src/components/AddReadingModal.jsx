@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import apiClient from '../api/client';
 import { X, Zap, Loader2, Calendar } from 'lucide-react';
 
-export const AddReadingModal = ({ isOpen, onClose, period, onSuccess, isDemoMode = false }) => {
+export const AddReadingModal = ({ isOpen, onClose, period, onSuccess, isDemoMode = false, tourActive = false }) => {
   const [reading, setReading] = useState('');
   const [dateStr, setDateStr] = useState('');
   const [loading, setLoading] = useState(false);
@@ -60,9 +60,9 @@ export const AddReadingModal = ({ isOpen, onClose, period, onSuccess, isDemoMode
   };
 
   return (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-meter-black/80 backdrop-blur-sm animate-fade-in">
+    <div className={`fixed inset-0 flex items-center justify-center p-4 ${tourActive ? 'z-[10002] pointer-events-none' : 'z-[10000] bg-meter-black/80 backdrop-blur-sm animate-fade-in'}`}>
       <div 
-        className="tour-target-modal-content glass-panel w-full max-w-md rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(0,255,136,0.15)] animate-slide-up"
+        className={`tour-target-modal-content glass-panel w-full max-w-md rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(0,255,136,0.15)] animate-slide-up ${tourActive ? 'pointer-events-auto' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

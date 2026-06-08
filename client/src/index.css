@@ -510,6 +510,8 @@ body.light .tour-highlight-box {
   opacity: 0;
   transform: scale(0.95);
   animation: tourTooltipShow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 body.light .tour-tooltip-card {
@@ -665,6 +667,8 @@ body.light .tour-btn-primary {
 /* ─── Wide tooltip for content-heavy steps (e.g. meter guide) ─── */
 .tour-tooltip-wide {
   width: min(580px, 90vw);
+  max-height: 85vh;
+  overflow-y: auto;
 }
 
 .tour-tooltip-custom-content {
@@ -718,7 +722,7 @@ body.light .tour-meter-guide-card:hover {
 .tour-meter-guide-img {
   width: 100%;
   height: auto;
-  max-height: 180px;
+  max-height: 140px;
   object-fit: cover;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }

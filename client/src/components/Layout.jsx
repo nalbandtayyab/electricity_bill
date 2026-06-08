@@ -12,7 +12,8 @@ import {
   X,
   Zap,
   Shield,
-  HelpCircle
+  HelpCircle,
+  Mail
 } from 'lucide-react';
 
 export const Layout = ({ children }) => {
@@ -44,6 +45,7 @@ export const Layout = ({ children }) => {
     { label: 'History', path: '/history', icon: History },
     { label: 'Log Table', path: '/periods/new', icon: FileText },
     { label: 'System Tour', path: '/?tour=active', icon: HelpCircle },
+    { label: 'Contact Us', path: '/contact', icon: Mail },
   ];
 
   if (user && user.role === 'admin') {
